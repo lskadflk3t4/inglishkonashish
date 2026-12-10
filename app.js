@@ -432,7 +432,24 @@ function toggle(id,label,key,def,on){
   const cb=h('input',{type:'checkbox',id});cb.checked=opt(key,def);cb.addEventListener('change',()=>{setOpt(key,cb.checked);on&&on()});
   return h('label',{class:'chk',for:id},cb,label);
 }
+/* renderPanel is built in layers. Each part of the app adds one with panelLayer({pre,post,fin}):
+   pre runs before the screen is drawn, newest layer first, and returns true if it drew the screen itself;
+   then the base screen is drawn (renderPanelBase), then every post runs, oldest layer first.
+   fin runs right before its layer's post, and also if drawing failed. */
+const PANEL_LAYERS=[];
+function panelLayer(l){PANEL_LAYERS.push(l)}
 function renderPanel(){
+  const L=PANEL_LAYERS;let stop=-1;
+  for(let i=L.length-1;i>=0;i--){if(L[i].pre&&L[i].pre()===true){stop=i;break}}
+  let i=stop+1;const finDone=new Set();
+  try{
+    if(stop<0)renderPanelBase();
+    for(;i<L.length;i++){const l=L[i];if(l.fin){finDone.add(l);l.fin()}if(l.post)l.post()}
+  }finally{
+    for(let j=stop+1;j<L.length;j++){const l=L[j];if(l.fin&&!finDone.has(l)){try{l.fin()}catch(e){}}}
+  }
+}
+function renderPanelBase(){
   ttsStop();const p=$('#panel');p.replaceChildren();
   if(S.tab==='map')S.tab='pics';   // the level map now lives inside tab 1
   if(['fill','fam','syn','trans','multi','mean','dlg','listen','cat'].includes(S.tab))S.tab='mix';
@@ -2138,7 +2155,11 @@ function armBtn(label,armedLabel,onGo){
   });
   return b;
 }
-function gProgPlus(p){
+/* the Аз screen: the base screen, then every section added with progLayer(fn), in order */
+const PROG_LAYERS=[];
+function progLayer(f){PROG_LAYERS.push(f)}
+function gProgPlus(p){gProgBase(p);for(const f of PROG_LAYERS)f(p)}
+function gProgBase(p){
   gProg(p);
   const open=Object.keys(S.run||{});
   const names=open.map(k=>GNAME[k]||k);
@@ -2581,8 +2602,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   }
   new MutationObserver(()=>decorate()).observe($('#panel'),{childList:true,subtree:true});
   decorate();
-  const _gpp=gProgPlus;
-  gProgPlus=function(p){_gpp(p);const r=p.querySelector('.rsect');p.insertBefore(backupSection(),r||null)};
+  progLayer(function(p){const r=p.querySelector('.rsect');p.insertBefore(backupSection(),r||null)});
 
   later();
 })();
@@ -2680,18 +2700,20 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   renderTabs=function(){_rt.apply(this,arguments);renderBnav()};
 
   /* ---------- panels: Днес and the games hub ---------- */
-  const _rp=renderPanel;
-  renderPanel=function(){
-    resetDock();
-    if(S.tab==='today'||S.tab==='games'){
-      ttsStop();const p=$('#panel');p.replaceChildren();
-      (S.tab==='today'?gToday:gGames)(p);dockLater();return;
+  panelLayer({
+    pre(){
+      resetDock();
+      if(S.tab==='today'||S.tab==='games'){
+        ttsStop();const p=$('#panel');p.replaceChildren();
+        (S.tab==='today'?gToday:gGames)(p);dockLater();return true;
+      }
+    },
+    post(){
+      if(GAMES.includes(S.tab)){const p=$('#panel');
+        p.prepend(h('button',{type:'button',class:'backpill',onclick:()=>go('games')},h('span',{'aria-hidden':'true'},'‹'),'Всички игри'))}
+      dockLater();
     }
-    _rp.apply(this,arguments);
-    if(GAMES.includes(S.tab)){const p=$('#panel');
-      p.prepend(h('button',{type:'button',class:'backpill',onclick:()=>go('games')},h('span',{'aria-hidden':'true'},'‹'),'Всички игри'))}
-    dockLater();
-  };
+  });
   function gGames(p){
     p.append(...head('Игри','Изберете игра. Всяка пази незавършения си рунд.',null));
     p.append(h('div',{class:'ghub'},GAMES.filter(g=>TABS.some(t=>t[0]===g)).map(g=>{
@@ -2826,8 +2848,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     if(dismissible)box.append(h('button',{type:'button',class:'btn alt',onclick:()=>{setOpt('a2hsOk',true);box.remove()}},'Разбрах'));
     return box;
   }
-  const _gpp=gProgPlus;
-  gProgPlus=function(p){_gpp(p);const t=a2hsTip(false);const r=p.querySelector('.rsect');t.classList.add('sect');p.insertBefore(t,r||null)};
+  progLayer(function(p){const t=a2hsTip(false);const r=p.querySelector('.rsect');t.classList.add('sect');p.insertBefore(t,r||null)});
 
   /* ---------- 1.3 + 2.1 action dock: pinned main button and the feedback sheet ---------- */
   const MAIN=new Set(['Провери','Напред →','Край →','Разкрий случая →','Следващ въпрос →','Следваща задача →']);
@@ -3022,15 +3043,13 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     metas.forEach((m,i)=>m.setAttribute('content',on?'#FFF8E3':orig[i]));
   }
   applyPastel();
-  const _gp=gProgPlus;
-  gProgPlus=function(p){
-    _gp(p);
+  progLayer(function(p){
     const sec=h('section',{class:'sect'},h('h3',null,'Външен вид'),
       h('p',{class:'muted'},'По подразбиране програмата следва тъмния или светлия режим на телефона. Пастелната тема е мека светла тема в жълто, зелено, коралово и светлосиньо.'),
       h('div',{class:'opts'},toggle('pastelSw','Пастелна тема','pastel',false,()=>{applyPastel();renderPanel()})));
     const first=p.querySelector('.bksect')||p.querySelector('.rsect');
     p.insertBefore(sec,first||null);
-  };
+  });
 
   /* ---------- app-icon shortcuts: ?go=today | miss | cards ---------- */
   try{
@@ -3274,9 +3293,7 @@ window.__offerUpdate=function(apply){
     };
   }
   /* ---- Аз → Глас: choose the voice ---- */
-  const _gp=gProgPlus;
-  gProgPlus=function(p){
-    _gp(p);
+  progLayer(function(p){
     if(!TTS.ok)return;
     const sel=h('select',{id:'voiceSel','aria-label':'Глас'});
     const fill=()=>{
@@ -3297,7 +3314,7 @@ window.__offerUpdate=function(apply){
       h('div',{class:'vpick'},sel,test,slow));
     const first=p.querySelector('.bksect')||p.querySelector('.rsect');
     p.insertBefore(sec,first||null);
-  };
+  });
 })();
 ;
 (function(){
@@ -3523,9 +3540,7 @@ window.__offerUpdate=function(apply){
   }
 
   /* ================= Аз: "Лесно използване" + "Какво вече можете да кажете" ================= */
-  const _gp=gProgPlus;
-  gProgPlus=function(p){
-    _gp(p);
+  progLayer(function(p){
     const easy=h('section',{class:'sect'},h('h3',null,'Лесно използване'),
       h('div',{class:'opts',style:'flex-direction:column;align-items:flex-start;gap:12px'},
         h('div',null,toggle('easySw','Лесен режим','easy',false,()=>{renderTabs();renderPanel()}),
@@ -3537,15 +3552,13 @@ window.__offerUpdate=function(apply){
     const saySec=h('section',{class:'sect'},h('h3',null,'Какво вече можете да кажете'),sayBox);drawSay();
     const first=p.querySelector('.bksect')||p.querySelector('.rsect');
     p.insertBefore(easy,first||null);p.insertBefore(saySec,easy);
-  };
+  });
 
   /* after every panel draw: remove the typing switch; on Днес show a waiting milestone */
-  const _rp=renderPanel;
-  renderPanel=function(){
-    _rp.apply(this,arguments);hideTypeSw();
+  panelLayer({post(){hideTypeSw();
     if(S.tab==='phr'&&opt('easy',false)){const b=$p().querySelector(':scope > .backpill');if(b)b.remove()}
     if(S.tab==='today'&&!(S.run&&S.run.today)){const a=$p().querySelector('.today');const st=a&&a.querySelector('.tstart');if(st&&st.parentNode)msShow(st.parentNode,st)}
-  };
+  }});
   try{renderTabs();hideTypeSw();msPending()}catch(e){}
 })();
 ;
@@ -3660,9 +3673,7 @@ window.__offerUpdate=function(apply){
         h('div',{class:'prog'},h('i',{style:`width:${100*Math.min(W.n,W.T)/W.T}%`}))),
       W.got?null:h('button',{type:'button',onclick:()=>startMistakes(Math.min(12,Math.max(W.T-W.n+2,6)))},'Започни'));
   }
-  const _rp=renderPanel;
-  renderPanel=function(){
-    _rp.apply(this,arguments);
+  panelLayer({post(){
     try{
       if(S.tab==='today'&&!(S.run&&S.run.today)){
         const a=$p().querySelector('.today');if(!a)return;
@@ -3674,16 +3685,14 @@ window.__offerUpdate=function(apply){
         const extra=[wchCard(),pile(false)].filter(Boolean);extra.reverse().forEach(x=>area.prepend(x));
       }
     }catch(e){}
-  };
+  }});
 })();
 ;
 (function(){
   const SZ=[['n','Нормален','Аа',16],['l','Голям','Аа',19],['xl','Много голям','Аа',22]];
   function applySize(){const v=opt('tsize','n');if(v==='n')document.documentElement.removeAttribute('data-tsize');else document.documentElement.setAttribute('data-tsize',v)}
   applySize();
-  const _gp=gProgPlus;
-  gProgPlus=function(p){
-    _gp(p);
+  progLayer(function(p){
     const cur=opt('tsize','n');
     const row=h('div',{class:'tsz',role:'group','aria-label':'Размер на текста'},SZ.map(([k,lb,aa,px])=>
       h('button',{type:'button','aria-pressed':cur===k?'true':'false',onclick:()=>{setOpt('tsize',k);applySize();renderAll();
@@ -3694,7 +3703,7 @@ window.__offerUpdate=function(apply){
     const ph=p.querySelector('.phead');let ref=ph?ph.nextSibling:p.firstChild;
     while(ref&&ref.classList&&ref.classList.contains('how'))ref=ref.nextSibling;
     p.insertBefore(sec,ref||null);
-  };
+  });
 })();
 ;
 /* v21: a Днес round saved by an older version may still hold Детектив / Турист tasks – drop the ones not answered yet */
@@ -3708,7 +3717,7 @@ window.__offerUpdate=function(apply){
 }catch(e){}})();
 ;
 (function(){const mark=()=>{try{document.body.dataset.tab=S.tab}catch(e){}};
-  const _rp=renderPanel;renderPanel=function(){_rp.apply(this,arguments);mark()};mark();})();
+  panelLayer({post(){mark()}});mark();})();
 ;
 (function(){
   const $p=()=>document.getElementById('panel');
@@ -4107,9 +4116,7 @@ function baiSVG(mood,lvl){
         h('span',{class:'wcp'},got?picOf(v,true):'?'),h('b',{lang:'en'},got?v.en:'· · ·'),h('small',null,got?v.bg:(v.l==='2'?'рядка':'обикновена')))})));
   };
   /* ---------------- Днес: Бай Ганьо + quests;  Аз: ranks ---------------- */
-  const _rp=renderPanel;
-  renderPanel=function(){
-    _rp.apply(this,arguments);
+  panelLayer({post(){
     try{
       if(S.rankPend!=null)showRankLater();
       if(S.tab==='today'&&!(S.run&&S.run.today)){
@@ -4124,7 +4131,7 @@ function baiSVG(mood,lvl){
         const ref=$p().querySelector('#tsizeSec');if(ref&&ref.nextSibling)ref.parentNode.insertBefore(sec,ref.nextSibling);else $p().append(sec);
       }
     }catch(e){}
-  };
+  }});
   window.__V25={STK,giveSticker,checkStickers,baiSVG,rankIx,mult:()=>mult(),combo:()=>combo,dayN,resetCombo:()=>{combo=0;showPill(false)}};
   /* first run: existing learners get what they already earned, quietly */
   try{if(!S.stkInit){if(S.tdN==null)S.tdN=(S.log||[]).filter(e=>e.g==='today').length;checkStickers(true);S.stkInit=1;save()}checkRank();dq();if(S.tab==='today')renderPanel()}catch(e){}
@@ -4162,9 +4169,7 @@ function baiSVG(mood,lvl){
   };
   try{if(typeof GNAME==='object')GNAME.drill='Упражнение от Смесена тренировка'}catch(e){}
   /* Игри: the list of exercises under the games */
-  const _rp=renderPanel;
-  renderPanel=function(){
-    _rp.apply(this,arguments);
+  panelLayer({post(){
     if(S.tab!=='games')return;
     try{
       const hub=$p().querySelector('.ghub');if(!hub)return;
@@ -4176,7 +4181,7 @@ function baiSVG(mood,lvl){
             h('span',{class:'dt'},h('b',null,n),e?h('span',{class:'tn'+(e.d===today()?' ok':'')},(e.d===today()?'✓ днес · ':'посл. ')+e.p+'%'):h('small',null,LISTEN_K.includes(k)?'слушане':' ')))})));
       hub.after(sec);
     }catch(e){}
-  };
+  }});
   /* remember which exercise a finished round was */
   const _ls=logSession;
   logSession=function(g){const r=_ls.apply(this,arguments);try{if(g==='drill'&&S.log.length){S.log[S.log.length-1].k=S.drillK;save()}}catch(e){}return r};
@@ -4442,10 +4447,9 @@ function baiSVG(mood,lvl){
     if(w===0)lastQ[key]=0;}).observe($p(),{childList:true,subtree:true});
 
   /* =============== Днес and Аз layout =============== */
-  const _rp=renderPanel;
-  renderPanel=function(){
-    if(S.tab!==lastTab){lastTab=S.tab;rc()}
-    _rp.apply(this,arguments);
+  panelLayer({
+    pre(){if(S.tab!==lastTab){lastTab=S.tab;rc()}},
+    post(){
     try{
       if(S.tab==='today'&&!(S.run&&S.run.today)){
         const a=$p().querySelector('.today');if(!a)return;
@@ -4460,7 +4464,8 @@ function baiSVG(mood,lvl){
       }
       if(S.roadPend!=null)later();
     }catch(e){}
-  };
+  }
+  });
   try{checkRoad();if(S.tab==='today'||S.tab==='prog')renderPanel()}catch(e){}
 })();
 ;
@@ -4512,9 +4517,7 @@ function baiSVG(mood,lvl){
     if(hr<18&&hr>=11)return pick(['Добър ден! Хайде на урока!','Добър ден, бе! Англичаните вече ни чакат.']);
     if(hr<22&&hr>=18)return pick(['Добър вечер! Едно рундче преди вечеря?','Добър вечер! Хайде, едно кратко!']);
     return pick(['Ей, още не спиш? Хайде, едно кратко!','Лека нощ почти… но първо едно рундче!']);}
-  const _rp=renderPanel;
-  renderPanel=function(){
-    _rp.apply(this,arguments);
+  panelLayer({post(){
     try{
       if(S.tab!=='today'||(S.run&&S.run.today))return;
       const card=$p().querySelector('.baicard');
@@ -4527,7 +4530,7 @@ function baiSVG(mood,lvl){
       if(q&&S.dqShown!==today()){S.dqShown=today();save();q.classList.add('reveal');
         [350,750,1150].forEach((t,i)=>setTimeout(()=>{if(q.isConnected){try{if(opt('sfx',true)&&window.__tick)window.__tick(20)}catch(e){}try{buzz(8)}catch(e){}}},t+200))}
     }catch(e){}
-  };
+  }});
   try{if(S.tab==='today')renderPanel()}catch(e){}
 })();
 ;
@@ -4553,9 +4556,7 @@ function baiSVG(mood,lvl){
   }
   apply();
   const OPTS=[['on','✨','Включени'],['auto','📱','Като телефона'],['off','⏸️','Изключени']];
-  const _gp=gProgPlus;
-  gProgPlus=function(p){
-    _gp(p);
+  progLayer(function(p){
     const cur=mode();
     const row=h('div',{class:'tsz',role:'group','aria-label':'Анимации'},OPTS.map(([k,ic,lb])=>
       h('button',{type:'button','aria-pressed':cur===k?'true':'false',onclick:()=>{setOpt('motion',k);apply();renderPanel();try{document.getElementById('motionSec').scrollIntoView({block:'center'})}catch(e){}}},
@@ -4563,7 +4564,7 @@ function baiSVG(mood,lvl){
     const sec=h('section',{class:'sect',id:'motionSec'},h('h3',null,'Анимации'),
       h('p',{class:'muted'},'Бай Ганьо, звездите, огънят и всички движения. „Като телефона" ги спира, ако на телефона е включено „Премахване на анимациите".'+(phoneReduce()?' На този телефон в момента тази настройка е включена.':'')),row);
     const ref=p.querySelector('#tsizeSec');if(ref&&ref.nextSibling)ref.parentNode.insertBefore(sec,ref.nextSibling);else p.append(sec);
-  };
+  });
 })();
 ;
 (function(){
@@ -5333,9 +5334,7 @@ function baiSVG(mood,lvl){
   checkUnl(true);
 
   /* ================= the app: path card on Днес, path in Игри, locks in Игри ================= */
-  const _rp=renderPanel;
-  renderPanel=function(){
-    _rp.apply(this,arguments);
+  panelLayer({post(){
     try{
       if(S.tab==='today'&&(live()||S.pathView)){
         const p=$p();p.replaceChildren();try{resetDock&&resetDock()}catch(e){}
@@ -5365,7 +5364,7 @@ function baiSVG(mood,lvl){
       }
       if(S.unlPend&&S.unlPend.length)laterU();
     }catch(e){}
-  };
+  }});
   try{if(S.tab==='today'||S.tab==='games')renderPanel()}catch(e){}
 })();
 ;
@@ -5506,8 +5505,7 @@ function baiSVG(mood,lvl){
   }
   /* the milestone card is placed before the start button – give it a handle so it can follow the hero */
   new MutationObserver(()=>{const m=document.querySelector('#panel .today > div > .mscard');if(m&&m.parentNode&&!m.parentNode.classList.contains('mscard-wrap'))m.parentNode.classList.add('mscard-wrap')}).observe(document.getElementById('panel'),{childList:true,subtree:true});
-  const _rp=renderPanel;
-  renderPanel=function(){_rp.apply(this,arguments);if(S.tab==='today'){try{redesign()}catch(e){console.error(e)}}};
+  panelLayer({post(){if(S.tab==='today'){try{redesign()}catch(e){console.error(e)}}}});
   try{if(S.tab==='today')renderPanel()}catch(e){}
 })();
 ;
@@ -5577,17 +5575,15 @@ function baiSVG(mood,lvl){
       h('p',{class:'muted'},'Изберете час. Календарът на телефона ще ви напомня всеки ден – дори когато програмата е затворена.'),
       h('div',{class:'remrow'},h('span',null,'Всеки ден в'),inp),h('div',{class:'rembtns'},g,f),ok);
   }
-  const _gp=gProgPlus;
-  gProgPlus=function(p){_gp.apply(this,arguments);try{const r=remSection();const first=p.querySelector('.sect');if(first&&first.nextSibling)first.after(r);else p.append(r)}catch(e){}};
+  progLayer(function(p){try{const r=remSection();const first=p.querySelector('.sect');if(first&&first.nextSibling)first.after(r);else p.append(r)}catch(e){}});
   /* a card in the Днес carousel until the reminder is set */
-  const _rp=renderPanel;
-  renderPanel=function(){_rp.apply(this,arguments);
+  panelLayer({post(){
     try{if(S.tab==='stories'&&S.stView){const bp=[...$p().querySelectorAll(':scope > .backpill')].find(b=>/Всички игри/.test(b.textContent));if(bp)bp.remove()}}catch(e){}
     try{if(S.tab!=='today'||S.remSet)return;const tr=$p().querySelector('.carousel .ctrack');if(!tr||tr.querySelector('.remslide'))return;
       const b=h('button',{type:'button',class:'remslide',onclick:()=>{goT('prog');setTimeout(()=>{const s=document.getElementById('remsec');if(s)try{s.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},250)}},
         h('span',{class:'ci'},'⏰'),h('span',{class:'ct'},h('b',null,'Напомняне всеки ден'),h('span',null,'Сложете го в календара – 10 секунди, и вече няма да забравяте.')),h('span',{class:'la'},'›'));
       const sl=h('div',{class:'cslide'},b);tr.prepend(sl);const dots=$p().querySelector('.carousel .cdots');
-      if(dots){dots.querySelectorAll('i').forEach(i=>i.classList.remove('on'));dots.prepend(h('i',{class:'on'}))}}catch(e){}};
+      if(dots){dots.querySelectorAll('i').forEach(i=>i.classList.remove('on'));dots.prepend(h('i',{class:'on'}))}}catch(e){}}});
   try{if(S.tab==='today'||S.tab==='stories'||S.tab==='prog'){renderTabs();renderPanel()}}catch(e){}
 })();
 ;
@@ -5642,12 +5638,15 @@ function baiSVG(mood,lvl){
   /* a held round: Днес / Преговор show their home screen with „Продължи" until the learner goes back in */
   const _sq=startQuiz;startQuiz=function(a,k){if(S.hold&&S.hold===k){delete S.hold}return _sq.apply(this,arguments)};
   const resume=k=>{delete S.hold;save();renderPanel();try{window.scrollTo({top:0})}catch(e){}};
-  const _rp=renderPanel;
-  renderPanel=function(){
-    const k=S.hold;let held=null;
-    if(k&&S.tab===k&&S.run&&S.run[k]){held=S.run[k];delete S.run[k]}
-    else if(k&&!(S.run&&S.run[k])){delete S.hold}
-    try{_rp.apply(this,arguments)}finally{if(held){if(!S.run[k])S.run[k]=held;save()}}
+  let k=null,held=null;
+  panelLayer({
+    pre(){
+      k=S.hold;held=null;
+      if(k&&S.tab===k&&S.run&&S.run[k]){held=S.run[k];delete S.run[k]}
+      else if(k&&!(S.run&&S.run[k])){delete S.hold}
+    },
+    fin(){if(held){if(!S.run[k])S.run[k]=held;save()}},
+    post(){
     if(held){try{
       const p=$p();
       if(k==='today'){const st=p.querySelector('.tstart');
@@ -5658,7 +5657,8 @@ function baiSVG(mood,lvl){
         const ph=p.querySelector(':scope > .phead');if(ph)ph.after(card);else p.prepend(card)}
     }catch(e){}}
     sync();
-  };
+  }
+  });
   try{sync()}catch(e){}
 })();
 ;
@@ -5693,9 +5693,7 @@ function baiSVG(mood,lvl){
   document.addEventListener('bipready',()=>{try{if((S.tab==='prog'||S.tab==='today')&&!document.body.classList.contains('playing'))renderPanel()}catch(e){}});
   /* 13 + 15: settings in one box on Аз */
   const SETS=['Размер на текста','Анимации','Външен вид','Глас','Лесно използване'];
-  const _gp=gProgPlus;
-  gProgPlus=function(p){
-    _gp.apply(this,arguments);
+  progLayer(function(p){
     try{
       p.querySelectorAll(':scope > .a2hs').forEach(x=>x.remove());
       const ib=installBox();
@@ -5713,11 +5711,9 @@ function baiSVG(mood,lvl){
       const keep=n=>n===bk||rs.includes(n)||secs.includes(n);
       new MutationObserver(()=>{[...body.children].forEach(n=>{if(!keep(n))box.before(n)})}).observe(body,{childList:true});
     }catch(e){console.error(e)}
-  };
+  });
   /* 7 + 9 + 1 on Днес */
-  const _rp=renderPanel;
-  renderPanel=function(){
-    _rp.apply(this,arguments);
+  panelLayer({post(){
     try{document.body.classList.toggle('on-prog',S.tab==='prog')}catch(e){}
     try{if(S.tab==='today'){const p=$p();
       p.querySelectorAll('.ilinks .tlink, .today > .sect .tlink').forEach(t=>{const b=(t.querySelector('b')||{}).textContent||'';if(/^(Всички игри|Преговор и грешки)$/.test(b.trim()))t.remove()});
@@ -5726,16 +5722,16 @@ function baiSVG(mood,lvl){
       if(ib&&!p.querySelector('.instb')){const x=h('button',{type:'button',class:'linkbtn'},'Не сега');x.onclick=()=>{setOpt('instOk',true);ib.remove()};ib.querySelector('.instb').append(x);
         const ref=p.querySelector('.today .ilinks')||p.querySelector('.today > .sect:last-of-type');if(ref)ref.after(ib);else{const t=p.querySelector('.today');t&&t.append(ib)}}
     }}catch(e){}
-  };
+  }});
   try{renderTabs();renderPanel()}catch(e){}
 })();
 ;
 /* v50: Match Madness among the links on Днес */
-(function(){const _rp=renderPanel;renderPanel=function(){_rp.apply(this,arguments);
+(function(){panelLayer({post(){
   try{if(S.tab!=='today')return;const tl=document.querySelector('#panel .today .ilinks .tlist');if(!tl||tl.querySelector('.mmlink'))return;
     const b=h('button',{type:'button',class:'tlink mmlink',onclick:()=>{S.tab='blitz';save();renderTabs();renderPanel();try{window.scrollTo({top:0})}catch(e){}}},
       h('span',{class:'li'},'🧱'),h('span',{class:'lt'},h('b',null,'Match Madness'),h('span',null,'Свържете думите')),h('span',{class:'la'},'›'));
-    tl.append(b)}catch(e){}};
+    tl.append(b)}catch(e){}}});
   try{if(S.tab==='today')renderPanel()}catch(e){}})();
 ;
 /* everyday audio scenes: lines [speaker, en, bg]; questions [q, right, wrong, wrong] or ['tf', statement, true|false] */
@@ -6129,20 +6125,22 @@ const LS_GQ={
 
   /* ---------------- wiring into the app ---------------- */
   GNAME.slush='Слушалня';TABINFO.slush='Сцени, истории и разговори за слушане – с въпроси и упражнения.';
-  const _rp=renderPanel;
-  renderPanel=function(){
-    if(S.tab==='slush'){
-      ttsStop();const p=$p();p.replaceChildren();document.body.classList.remove('lsdocked');
-      try{if(S.lsView){drawPart(p,S.lsView);document.body.classList.add('lsdocked')}else drawList(p)}catch(e){console.error(e);S.lsView=null;p.replaceChildren();drawList(p)}
-      try{window.dockLater&&window.dockLater()}catch(e){}return}
-    document.body.classList.remove('lsdocked');
-    _rp.apply(this,arguments);
+  panelLayer({
+    pre(){
+      if(S.tab==='slush'){
+        ttsStop();const p=$p();p.replaceChildren();document.body.classList.remove('lsdocked');
+        try{if(S.lsView){drawPart(p,S.lsView);document.body.classList.add('lsdocked')}else drawList(p)}catch(e){console.error(e);S.lsView=null;p.replaceChildren();drawList(p)}
+        try{window.dockLater&&window.dockLater()}catch(e){}return true}
+      document.body.classList.remove('lsdocked');
+    },
+    post(){
     if(S.tab==='games'){try{const hub=$p().querySelector('.ghub');if(hub&&!hub.querySelector('.lscard')){
       const c=h('button',{type:'button',class:'gmcard lscard',onclick:()=>{S.lsView=null;goT('slush')}},h('span',{class:'gi','aria-hidden':'true'},'🎧'),
         h('span',{class:'gt'},h('b',null,'Слушалня'),h('span',null,TABINFO.slush),doneN()?h('span',{class:'tn ok'},'✓ '+doneN()+' части · '+mins()+' мин'):null));
       c.style.setProperty('--gc','var(--tab-blue-soft)');
       const st=[...hub.children].find(x=>/Истории/.test(x.textContent));if(st)st.after(c);else hub.prepend(c)}}catch(e){}}
-  };
+  }
+  });
   /* the Игри button in the bottom bar stays lit */
   const _rt=renderTabs;
   renderTabs=function(){_rt.apply(this,arguments);try{if(S.tab==='slush'){const n=document.querySelector('.bnav');if(n)n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.getAttribute('aria-label')==='Игри'?'page':'false'))}}catch(e){}};
@@ -6153,15 +6151,14 @@ const LS_GQ={
     if(e.target.closest&&e.target.closest('.qxov .btn.quit')){ttsStop();S.lsView=null;save()}
   },true);
   /* ---------------- Аз: minutes listened ---------------- */
-  const _gp=gProgPlus;
-  gProgPlus=function(p){_gp.apply(this,arguments);try{
+  progLayer(function(p){try{
     const m=mins(),n=doneN(),N=build().length;const goal=m<10?10:m<60?60:Math.ceil((m+1)/60)*60;
     const s=h('div',{class:'sect lsme'},h('h3',null,'🎧 Слушане'),
       h('div',{class:'lsstat'},h('span',null,h('b',null,m+' мин'),' слушане'),h('span',null,h('b',null,n+' от '+N),' части с отговорени въпроси')),
       h('div',{class:'lsbar'},h('i',{style:'width:'+Math.min(100,Math.round(100*(S.ls.ms/60000)/goal))+'%'})),
       h('p',{class:'lsnote'},m<10?'До стикера „Слушател": още '+(10-m)+' мин.':m<60?'До стикера „Добро ухо": още '+(60-m)+' мин.':'Следваща цел: '+goal+' мин.'),
       h('button',{type:'button',class:'btn alt',onclick:()=>{S.lsView=null;goT('slush')}},'🎧 Към Слушалня'));
-    const r=p.querySelector('.rsect')||p.querySelector('#setbox');if(r&&r.parentNode)r.parentNode.insertBefore(s,r);else p.append(s)}catch(e){}};
+    const r=p.querySelector('.rsect')||p.querySelector('#setbox');if(r&&r.parentNode)r.parentNode.insertBefore(s,r);else p.append(s)}catch(e){}});
   /* ---------------- stickers ---------------- */
   try{const K=X().STK;if(K){
     if(!K.some(z=>z[0]==='ears'))K.push(['ears','🎧','Слушател','10 минути в Слушалня',()=>(S.ls&&S.ls.ms||0)>=600000]);
@@ -6204,17 +6201,19 @@ const LS_GQ={
       try{new ResizeObserver(fit).observe(d.body)}catch(e){setInterval(fit,600)}fit()}catch(e){}});
     f.src='scn.html';host.replaceChildren(f);try{window.scrollTo({top:0})}catch(e){}
   };
-  const _rp=renderPanel;
-  renderPanel=function(){
-    document.body.classList.remove('scnfsb');
-    if(S.tab==='scn'){try{ttsStop()}catch(e){}const p=document.getElementById('panel');p.replaceChildren();draw(p);try{window.dockLater&&window.dockLater()}catch(e){}return}
-    _rp.apply(this,arguments);
+  panelLayer({
+    pre(){
+      document.body.classList.remove('scnfsb');
+      if(S.tab==='scn'){try{ttsStop()}catch(e){}const p=document.getElementById('panel');p.replaceChildren();draw(p);try{window.dockLater&&window.dockLater()}catch(e){}return true}
+    },
+    post(){
     if(S.tab==='games'){try{const hub=document.querySelector('#panel .ghub');if(hub&&!hub.querySelector('.scncard')){const n=window.__scnCount();
       const c=h('button',{type:'button',class:'gmcard scncard',onclick:()=>goS('scn')},h('span',{class:'gi','aria-hidden':'true'},'🏞️'),
         h('span',{class:'gt'},h('b',null,'Живи картини'),h('span',null,TABINFO.scn),n?h('span',{class:'tn go'},n+(n===1?' дума чака':' думи чакат')):null));
       c.style.setProperty('--gc','var(--tab-green-soft)');
       const pc=[...hub.children].find(x=>/Думи и картинки/.test(x.textContent));if(pc)pc.after(c);else hub.prepend(c)}}catch(e){}}
-  };
+  }
+  });
   const _rt=renderTabs;
   renderTabs=function(){_rt.apply(this,arguments);try{if(S.tab==='scn'){const n=document.querySelector('.bnav');if(n)n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.getAttribute('aria-label')==='Игри'?'page':'false'))}}catch(e){}};
   try{renderTabs();if(S.tab==='scn'||S.tab==='games')renderPanel()}catch(e){}
@@ -6303,19 +6302,21 @@ const LS_GQ={
     });
     return true;
   }
-  const _rp=renderPanel;
-  renderPanel=function(){
-    document.body.classList.remove('refreev');
-    if(S.tab==='slush'&&S.reView){
-      try{ttsStop()}catch(e){}const p=$p();p.replaceChildren();document.body.classList.remove('lsdocked');
-      try{if(view(p)){document.body.classList.add('refreev');return}}catch(e){console.error(e);S.reView=null}
-      p.replaceChildren();
-    }
-    if(S.tab!=='slush')S.reView=null;
-    _rp.apply(this,arguments);
+  panelLayer({
+    pre(){
+      document.body.classList.remove('refreev');
+      if(S.tab==='slush'&&S.reView){
+        try{ttsStop()}catch(e){}const p=$p();p.replaceChildren();document.body.classList.remove('lsdocked');
+        try{if(view(p)){document.body.classList.add('refreev');return true}}catch(e){console.error(e);S.reView=null}
+        p.replaceChildren();
+      }
+      if(S.tab!=='slush')S.reView=null;
+    },
+    post(){
     if(S.tab==='slush'&&!S.lsView){try{const p=$p();if(!p.querySelector('.refgrp')){const g=group();const f=p.querySelector('.lsgrp');
       if(f)f.before(...g);else p.append(...g)}}catch(e){}}
-  };
+  }
+  });
   try{if(S.tab==='slush')renderPanel()}catch(e){}
 })();
 ;
