@@ -2178,3 +2178,22 @@ body.lsdocked .gfab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!importan
 .tr-ne{margin-left:auto;color:var(--rose);font-size:14px;font-weight:600}
 .tr-m{font-size:14px;color:var(--muted)}
 .tr-m b{color:var(--ink)}
+
+/* ===== grammar lessons ===== */
+.lesl{display:flex;flex-direction:column;gap:8px}
+.les{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.les > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700}
+.les > summary::-webkit-details-marker{display:none}
+.les > summary::after{content:"›";margin-left:6px;color:var(--muted);font-size:20px;transition:transform .2s}
+.les[open] > summary::after{transform:rotate(90deg)}
+.les .lest{flex:1;min-width:0}
+.lesb{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.lesr{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;line-height:1.45}
+.lesbg{background:var(--gold-soft);border-radius:12px;padding:10px 12px;line-height:1.45;font-size:14.5px}
+.lesx{display:flex;flex-direction:column;gap:8px}
+.lese{border-left:3px solid var(--ok);padding-left:10px}
+.lese .muted{font-size:14px}
+.lesw{display:flex;flex-direction:column;gap:2px;font-size:14.5px}
+.lesw .no{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
+.lesw .yes{color:var(--ok);font-weight:600}
+.lesb > .btn{align-self:flex-start}

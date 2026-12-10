@@ -1429,6 +1429,7 @@ function tourStep(c,i,q,done){
 }
 /* ---------- 10. grammar guide ---------- */
 function gGram(p){
+  if(gramResume(p))return;
   p.append(...head('Бързи обяснения','Кратки обяснения на граматичните термини, които срещате в игрите. Същите обяснения се отварят, когато натиснете термин с ⓘ в задачите.',null));
   const q=h('input',{class:'search',type:'search',id:'gsearch',placeholder:'Търсене на термин (напр. член, past, глагол)…','aria-label':'Търсене'});
   const list=h('div',{class:'glist'});p.append(h('div',{class:'opts'},q),list);
@@ -1438,6 +1439,7 @@ function gGram(p){
         h('div',{class:'gt'},h('strong',null,i[2]),h('span',{class:'gen'},i[1])),h('p',null,i[3]),h('p',{class:'gex'},h('span',{class:'lbl'},'Пример'),' ',h('i',null,i[4]))))))});
     if(!list.children.length)list.append(h('p',{class:'empty'},'Няма такъв термин.'))};
   q.addEventListener('input',draw);draw();
+  gramLessons(p);
 }
 /* ---------- vocab list ---------- */
 function gVocabList(p){
@@ -1573,7 +1575,7 @@ const TABINFO={stories:'Бай Ганьо пътува до Лондон: 4 ис
   det:'Прочетете полицейско досие и отговорете на въпросите на детектива: Who, Where, How long…',
   trap:'Лъжливи приятели (magazine не е магазин) и грешките, които българите правят най-често: I am agree, explain me…',
   tour:'Питайте и давайте упътване, описвайте мястото и планирайте времето си.',
-  gram:'Прости обяснения на граматичните термини с примери.',
+  gram:'18 кратки урока по граматика – с разликите от българския и упражнение към всеки – и обяснения на термините.',
   vocab:'Всички думи с превод, теми и вашия напредък.',
   miss:'Днешният преговор и всичко, което сте сбъркали. Упражнете го, докато изчезне.',
   prog:'Дни подред, дневна цел, резултати от рундовете по игри.',
@@ -5706,6 +5708,7 @@ function baiSVG(mood,lvl){
   fab.onclick=openG;document.body.append(fab);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&pop){e.stopPropagation();closeG()}},true);
   window.__openGram=openG;
+  window.__closeGram=closeG;
   /* 1: the browser's own install button (Android and PC Chrome / Edge) */
   const installed=()=>{try{return matchMedia('(display-mode: standalone)').matches||opt('installed',false)}catch(e){return false}};
   addEventListener('appinstalled',()=>{setOpt('installed',true);document.querySelectorAll('.instb').forEach(x=>x.closest('section')&&x.closest('section').remove())});
@@ -6410,6 +6413,61 @@ window.gTrap=function(p){
     h('div',{class:'tr-m'},h('span',null,f.b+' = '),h('b',null,f.r)))));
   area.append(h('section',{class:'sect'},h('h3',null,'Лъжливи приятели'),h('p',{class:'muted'},'Изглеждат като български думи, но значат друго.'),list));
 };
+
+;
+/* ===== grammar lessons in Бързи обяснения: rule, how Bulgarian differs, examples, a common mistake, and a drill ===== */
+function lessonItems(l){
+  const d=l.d||{},out=[];
+  DATA.M.forEach((x,i)=>{if((d.M||[]).includes(x[1]))out.push({k:'multi',i})});(d.Mi||[]).forEach(i=>DATA.M[i]&&out.push({k:'multi',i}));
+  DATA.TR.forEach((x,i)=>{if((d.TR||[]).includes(x[1]))out.push({k:'trans',i})});(d.TRi||[]).forEach(i=>DATA.TR[i]&&out.push({k:'trans',i}));
+  (d.F||[]).forEach(i=>DATA.F[i]&&out.push({k:'fill',i}));
+  (d.BT||[]).forEach(id=>{const sp=btSpec('e',id);if(sp)out.push(sp)});
+  return out;
+}
+/* a drill: tasks you got wrong first, then a mix; up to 12 */
+function lessonDrill(id){
+  const l=(DATA.LES||[]).find(x=>x.id===id);if(!l)return;
+  const all=lessonItems(l);const key=sp=>sp.k==='multi'?'§M'+sp.i:sp.k==='trans'?'§T'+sp.i:sp.k==='fill'?'§F'+sp.i:'§B'+sp.t+sp.id;
+  const wrong=shuffle(all.filter(sp=>S.miss[key(sp)])),rest=shuffle(all.filter(sp=>!S.miss[key(sp)]));
+  const items=[...wrong,...rest].slice(0,12);
+  try{window.__closeGram&&window.__closeGram()}catch(e){}
+  S.gramLes=id;S.tab='gram';S.run.gram={kind:'quiz',items,res:[],retry:0,t0:Date.now()};save();renderTabs();renderPanel();
+  try{window.scrollTo({top:0})}catch(e){}
+}
+function lessonCards(){
+  const L=DATA.LES||[];if(!L.length)return null;
+  const open=S.gramLes;
+  return h('div',{class:'lesl'},L.map(l=>{
+    const n=Math.min(12,lessonItems(l).length);
+    const det=h('details',{class:'les',id:'les-'+l.id},
+      h('summary',null,h('span',{class:'lest'},l.t),h('span',{class:'tag'},l.lv)),
+      h('div',{class:'lesb'},
+        h('ul',{class:'lesr'},l.r.map(x=>h('li',null,x))),
+        h('div',{class:'lesbg'},h('b',null,'🇧🇬 За българи: '),l.bg),
+        h('div',{class:'lesx'},l.ex.map(([en,bg])=>h('div',{class:'lese'},h('div',null,h('b',null,en),' ',spkBtn(en)),h('div',{class:'muted'},bg)))),
+        h('div',{class:'lesw'},h('span',{class:'no'},'✗ '+l.warn[0]),h('span',{class:'yes'},'✓ '+l.warn[1])),
+        n?h('button',{class:'btn rose',type:'button',onclick:()=>lessonDrill(l.id)},`▶ Упражни това · ${n} задачи`):null));
+    if(open===l.id)det.open=true;
+    return det}));
+}
+/* the Бързи обяснения page: a lesson drill in progress takes the page; otherwise the lessons go above the terms */
+function gramResume(p){
+  if(p.id!=='panel')return false;
+  const R=S.run&&S.run.gram;
+  if(R&&R.kind==='quiz'){const l=(DATA.LES||[]).find(x=>x.id===S.gramLes);
+    p.append(...head(l?l.t:'Граматика','Упражнение към урока.',null));const rb=h('div'),area=h('div',{id:'gramdrill'});p.append(rb,area);
+    if(R.res.some(x=>x!=null))rb.replaceChildren(resumeBar('gram',renderPanel));resumeQuiz(area,'gram',renderPanel);return true}
+  if(R)delete S.run.gram;
+  return false;
+}
+function gramLessons(p){
+  const cards=lessonCards();if(!cards)return;
+  const sec=h('section',{class:'sect lessec'},h('h3',null,'📘 Уроци по граматика'),
+    h('p',{class:'muted'},'Кратко правило, какво е различно от българския, примери и упражнение само по тази тема.'),cards);
+  const anchor=p.querySelector(':scope > .opts');
+  if(anchor)anchor.before(sec,h('h3',{class:'gsec'},'📖 Термини'));else p.append(sec);
+  if(p.id==='panel')sec.before(h('div',{id:'gramdrill'}));
+}
 
 ;
 /* PWA: offline + автоматично обновяване */
