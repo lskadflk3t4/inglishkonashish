@@ -2217,3 +2217,30 @@ body.lsdocked .gfab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!importan
 .sessmore{align-self:center;font:inherit;font-size:14.5px;font-weight:700;border:0;background:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);text-decoration:underline;padding:6px 10px;cursor:pointer}
 .sesstop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .sesstop .sessst{font-weight:700;color:var(--rose)}
+
+/* Днес = the whole path, with the day's session on top */
+.sessbar{position:sticky;top:0;z-index:30;margin:-4px -4px 12px;padding:10px 10px 8px;border-radius:0 0 18px 18px;background:var(--surface);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.sessbar .tstart{width:100%;margin:0;padding:10px 14px;min-height:0}
+.sessbar .tstart .tsw b{font-size:20px}
+.sessbar .tstart .tsw span{font-size:13px}
+.sessbar .tstart .tpl{width:40px;height:40px;font-size:18px}
+.sessbar .sessline{margin:8px 2px 0}
+.sessbar .sessmore{color:var(--rose);text-shadow:none}
+
+/* Аз: settings in a drawer */
+.setbtn{margin-left:8px;flex:none;font:inherit;font-size:20px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.setrow{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 4px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.setrow span:first-child{font-weight:700}.setrow small{flex:1;color:var(--muted)}.setrow .la{font-size:20px;color:var(--muted)}
+.setscrim{position:fixed;inset:0;z-index:20000;background:rgba(10,14,20,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+.setscrim.on{opacity:1;pointer-events:auto}
+.setdrawer{position:fixed;left:0;right:0;bottom:0;z-index:20001;max-height:88vh;display:flex;flex-direction:column;background:var(--ground,var(--surface));border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.2);transform:translateY(105%);transition:transform .25s ease;padding-bottom:env(safe-area-inset-bottom,0px)}
+.setdrawer.on{transform:none}
+.setdrawer.quick{transition:none}
+.setdh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.setdh b{font-size:18px}
+.setx{font:inherit;font-size:18px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.setdb{overflow:auto;padding:8px 16px 24px;-webkit-overflow-scrolling:touch}
+.setdb .setbody{display:block}
+body.setopen{overflow:hidden}
+@media (min-width:760px){.setdrawer{left:auto;top:0;bottom:0;width:420px;max-height:none;border-radius:20px 0 0 20px;transform:translateX(105%)}.setdrawer.on{transform:none}}
+@media (prefers-reduced-motion:reduce){.setdrawer,.setscrim{transition:none}}
