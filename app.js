@@ -1175,10 +1175,12 @@ document.addEventListener('click',ev=>{
 addEventListener('keydown',e=>{if(e.key==='Escape')twClose()});
 function auSplit(t){const out=[];let cur=0;const re=/[.!?]["”]?\s+(?=["“A-Z0-9])/g;let m;while((m=re.exec(t))){out.push(t.slice(cur,m.index+m[0].length).trim());cur=m.index+m[0].length}out.push(t.slice(cur).trim());return out.filter(Boolean)}
 const auFmt=s=>{s=Math.max(0,Math.round(s||0));return (s/60|0)+':'+String(s%60).padStart(2,'0')};
-function audioText(text,key){
-  const meta=AUD[key],parts=auSplit(text);
+function audioText(text,key,upto){
+  const meta=AUD[key],all=auSplit(text),parts=upto?all.slice(0,upto):all;
   const p=h('p',{class:'ctext atext'});p.dataset.sp='1';          /* dataset.sp: no robotic "read aloud" button on top of the real recording */
-  if(!meta||meta.s.length!==parts.length){p.append(...twWords(text));return p}
+  if(!meta||meta.s.length!==all.length){p.append(...twWords(parts.join(' ')));return p}
+  /* upto: only the beginning of the recording (the case file before the solution) */
+  const END=upto&&meta.s[upto]!=null?meta.s[upto]-0.06:null;
   const au=new Audio();au.preload='auto';
   const url='audio/'+key+'.ogg';
   let ready=null;
@@ -1199,16 +1201,50 @@ function audioText(text,key){
   btn.addEventListener('click',()=>{if(!au.paused){au.pause();return}load().then(play).catch(()=>{btn.textContent='Няма звук'})});
   au.addEventListener('play',()=>{btn.textContent='⏸ Пауза'});
   au.addEventListener('pause',()=>{btn.textContent=au.ended?'↺ Отново':'▶ Слушай'});
-  au.addEventListener('ended',()=>{btn.textContent='↺ Отново';cur=-2;spans.forEach(sp=>sp.classList.remove('on'));au.currentTime=0;rng.value=0;tm.textContent=auFmt(au.duration)});
+  const DUR=()=>END!=null?END:au.duration;
+  const atEnd=()=>{btn.textContent='↺ Отново';cur=-2;spans.forEach(sp=>sp.classList.remove('on'));au.currentTime=0;rng.value=0;tm.textContent=auFmt(DUR())};
+  au.addEventListener('ended',atEnd);
+  if(END!=null){const chk=()=>{if(au.paused)return;if(au.currentTime>=END){au.pause();atEnd();return}requestAnimationFrame(chk)};au.addEventListener('play',()=>requestAnimationFrame(chk))}
   au.addEventListener('timeupdate',()=>{if(!wrap.isConnected){au.pause();return}
-    if(au.duration){rng.value=Math.round(1000*au.currentTime/au.duration);tm.textContent=auFmt(au.currentTime)+' / '+auFmt(au.duration)}mark(au.currentTime)});
-  rng.addEventListener('input',()=>{load().then(()=>{au.currentTime=au.duration*rng.value/1000;mark(au.currentTime)}).catch(()=>{})});
+    if(DUR()){rng.value=Math.round(1000*Math.min(1,au.currentTime/DUR()));tm.textContent=auFmt(au.currentTime)+' / '+auFmt(DUR())}mark(au.currentTime)});
+  rng.addEventListener('input',()=>{load().then(()=>{au.currentTime=DUR()*rng.value/1000;mark(au.currentTime)}).catch(()=>{})});
   load().catch(()=>{});                                            /* small files: fetch now so the first tap plays at once (and gets cached for offline) */
   return wrap;
 }
+/* Детектив: first only the case file up to the turn, then the detective's questions (who? where? how do you know?),
+   and only then the whole story with the detail questions. c.f = [English sentences, Bulgarian sentences] of the case file,
+   c.d = [[question, question in Bulgarian, right, wrong, wrong], …] */
+const bgSplit=t=>{const out=[];let cur=0;const re=/[.!?][“"”]?\s+(?=[„"“А-ЯA-Z0-9])/g;let m;while((m=re.exec(t))){out.push(t.slice(cur,m.index+m[0].length).trim());cur=m.index+m[0].length}out.push(t.slice(cur).trim());return out.filter(Boolean)};
+function detDeduce(c,area,R,done,head){
+  const D=c.d||[];if(!Array.isArray(R.ded))R.ded=[];
+  const trEl=h('p',{class:'ctr'},bgSplit(c.b).slice(0,c.f[1]).join(' '));trEl.hidden=true;
+  const trBtn=h('button',{class:'btn alt',type:'button',onclick:()=>{trEl.hidden=!trEl.hidden;trBtn.textContent=trEl.hidden?'Покажи превода':'Скрий превода'}},'Покажи превода');
+  const file=h('div',{class:'casefile'},h('div',{class:'chead'},h('span',{class:'cno'},'ДОСИЕ № '+(DATA.K.indexOf(c)+101)),h('span',{class:'stamp'},c.s)),h('h3',null,c.t),
+    audioText(c.x,'det-'+c.id,c.f[0]),h('p',{class:'dedend'},'🔍 Досието свършва тук. Какво се е случило според вас?'),trEl,h('div',null,trBtn));
+  const qa=h('div');area.replaceChildren(...(head||[]),file,qa);
+  const ask=()=>{
+    if(!area.isConnected)return;
+    const i=R.ded.length;
+    if(i>=D.length){qa.replaceChildren(h('div',{class:'dedgo'},h('p',null,'Сега прочетете и чуйте целия случай – вижте дали сте прави.'),
+      h('button',{class:'btn rose huge',type:'button',onclick:()=>{R.rev=1;try{save()}catch(e){}done()}},'📂 Разкрий случая →')));return}
+    const [qe,qb,right,...wr]=D[i];
+    const q=h('div',{class:'q dedq'});
+    q.append(h('div',{class:'bar',style:'width:100%'},h('span',null,'Заключение '+(i+1)+' / '+D.length),h('div',{class:'prog'},h('i',{style:`width:${100*i/D.length}%`})),h('span',null,'Верни: '+R.ded.filter(Boolean).length)),
+      h('div',{class:'kind'},'🕵️ Детективът пита'),h('div',{class:'sent',lang:'en'},qe),h('div',{class:'tr'},qb));
+    const pool=h('div',{class:'pool dedpool'});
+    shuffle([right,...wr]).forEach(o=>{const t=h('button',{class:'tile',type:'button',lang:'en'},o);t.addEventListener('click',()=>{
+      if(t.disabled)return;const ok=o===right;pool.querySelectorAll('.tile').forEach(x=>x.disabled=true);t.classList.add(ok?'ok':'bad');
+      if(!ok)pool.querySelectorAll('.tile').forEach(x=>{if(x.textContent===right)x.classList.add('ok')});
+      R.ded.push(ok);try{save()}catch(e){}try{sfx(ok?'ok':'bad')}catch(e){}
+      q.append(h('div',{class:'fb '+(ok?'ok':'bad')},h('span',{class:'h'},ok?'Добро заключение!':'Не съвсем. Погледнете уликите отново.'),h('span',null,'Отговор: ',h('b',{lang:'en'},right))),
+        h('button',{class:'btn rose',type:'button',onclick:ask},i+1<D.length?'Следващ въпрос →':'Готово →'));try{q.lastChild.focus()}catch(e){}});pool.append(t)});
+    q.append(pool);qa.replaceChildren(q);
+  };
+  ask();
+}
 function gDet(p){
   p.append(...head('Детектив','Прочетете полицейското досие и разкрийте случая, като отговорите на въпросите на детектива.',
-    '<b>Как се играе:</b> изберете случай. Прочетете текста внимателно – можете да отворите превода на български. После отговорете на въпросите с блокчетата с думи. Етикетът показва въпросителната дума и какво пита тя. Преводът на въпроса се отваря само ако натиснете бутона „Превод на въпроса". Всеки верен отговор влиза в бележника на детектива.'));
+    '<b>Как се играе:</b> изберете случай. Първо получавате само досието – до момента, в който случаят още не е разкрит. Помислете като детектив и отговорете кой, къде или защо според уликите. После се отваря целият случай. Прочетете текста внимателно – можете да отворите превода на български. После отговорете на въпросите с блокчетата с думи. Етикетът показва въпросителната дума и какво пита тя. Преводът на въпроса се отваря само ако натиснете бутона „Превод на въпроса". Всеки верен отговор влиза в бележника на детектива.'));
   const area=h('div');p.append(area);
   const list=()=>{
     const cs=DATA.K.slice().sort((a,b)=>String(a.l).localeCompare(String(b.l)));   // every case is shown, whatever the level
@@ -1218,6 +1254,7 @@ function gDet(p){
   };
   const openC=(c,R)=>{
     if(!R){R={kind:'case',id:c.id,total:c.q.length,res:[]};S.run.det=R;save();renderTabs()}
+    if(c.d&&c.f&&!R.rev&&!R.res.length){detDeduce(c,area,R,()=>openC(c,R),[h('div',{class:'opts'},h('button',{class:'btn alt',onclick:list},'← Всички случаи'),h('span',{class:'tag'},c.l))]);return}
     const no=String(DATA.K.indexOf(c)+101);
     const trEl=h('p',{class:'ctr'},c.b);trEl.hidden=true;
     const trBtn=h('button',{class:'btn alt',type:'button',onclick:()=>{trEl.hidden=!trEl.hidden;trBtn.textContent=trEl.hidden?'Покажи превода':'Скрий превода'}},'Покажи превода');
@@ -1233,9 +1270,10 @@ function gDet(p){
       const i=R.res.length,score=R.res.filter(Boolean).length;
       if(i>=qs.length){S.det=S.det||{};S.det[c.id]=Math.max(S.det[c.id]||0,score);
         delete S.run.det;rb.replaceChildren();
-        const p=logSession('det',score,qs.length,0);
+        const dd=(R.ded||[]),dOk=dd.filter(Boolean).length;
+        const p=logSession('det',score+dOk,qs.length+dd.length,0);
         const wrong=qs.map((_,j)=>j).filter(j=>R.res[j]===false);
-        qa.replaceChildren(h('div',{class:'done-card'},h('div',{class:'big'},`${score}/${qs.length}`),
+        qa.replaceChildren(h('div',{class:'done-card'},h('div',{class:'big'},`${score}/${qs.length}`),dd.length?h('div',{class:'sub'},`Заключения преди развръзката: ${dOk} от ${dd.length}`):null,
           h('div',null,score===qs.length?'Случаят е разкрит! Отлична детективска работа.':score>=qs.length*0.7?'Случаят е разкрит! Прегледайте бележника, за да видите всички факти.':'Случаят е почти разкрит. Прочетете текста отново и опитайте пак.'),
           h('div',{class:'sub'},`Резултат: ${p}%`),
           h('div',{class:'opts',style:'justify-content:center'},
@@ -1480,7 +1518,7 @@ function describe(sp){
 }
 function whenTxt(due){const d=due-tnum();return d<=0?'за преговор днес':d===1?'преговор утре':`преговор след ${d} дни`}
 function gMiss(p){
-  p.append(...head('Преговор и грешки','Тук се събира всичко, което сте сбъркали: думи, изречения, въпроси от досиетата и задачи от пътешествията.',
+  p.append(...head('Преговор и грешки','Тук се събира всичко за преговор: сбъркани думи, изречения, въпроси от досиетата, задачи от пътешествията и думите от Живи картини.',
     '<b>Как работи:</b> всяка грешка идва тук. Сбърканата задача се връща за преговор след 1, 3, 7, 16, 35 и 90 дни. Всяка нова дума, която познаете, също влиза в този график. Тя излиза от списъка с грешки, когато я решите вярно в <b>два различни дни</b>.'));
   const rb=h('div'),area=h('div',{class:'mwrap'});p.append(rb,area);
   const R=S.run.miss;
@@ -2649,7 +2687,9 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
   const unb64=s=>Uint8Array.from(atob(s.replace(/\s+/g,'')),c=>c.charCodeAt(0));
   async function pipe(u8,Stream){const st=new Blob([u8]).stream().pipeThrough(new Stream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())}
-  function pack(){S.bk=Date.now();save();return JSON.stringify({app:'Инглишко на шиш',v:1,saved:new Date().toISOString(),state:S})}
+  const SCNKEY='inm-scn-v1';
+  function pack(){S.bk=Date.now();save();let scn=null;try{scn=JSON.parse(localStorage.getItem(SCNKEY)||'null')}catch(e){}
+    return JSON.stringify({app:'Инглишко на шиш',v:1,saved:new Date().toISOString(),state:S,scn})}
   async function toCode(json){
     const raw=new TextEncoder().encode(json);
     if(typeof CompressionStream==='function'){try{return PFX+b64(await pipe(raw,CompressionStream))}catch(e){}}
@@ -2661,7 +2701,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     else if(txt.startsWith('INSH0:'))json=new TextDecoder().decode(unb64(txt.slice(6)));
     const o=JSON.parse(json);const st=o&&o.state&&typeof o.state==='object'?o.state:o;
     if(!st||typeof st!=='object'||typeof st.xp!=='number'||typeof st.days!=='object'||typeof st.w!=='object')throw new Error('shape');
-    return {st,when:o.saved||(st.ts?new Date(st.ts).toISOString():null)};
+    return {st,scn:o&&o.state&&o.scn&&typeof o.scn==='object'?o.scn:null,when:o.saved||(st.ts?new Date(st.ts).toISOString():null)};
   }
   const fmtD=iso=>{try{const d=new Date(iso);return `${d.getDate()}.${pad(d.getMonth()+1)}.${d.getFullYear()} г., ${pad(d.getHours())}:${pad(d.getMinutes())}`}catch(e){return ''}};
   const ago=t=>{const n=Math.floor((Date.now()-t)/864e5);return n<=0?'днес':n===1?'вчера':`преди ${n} дни`};
@@ -2698,7 +2738,9 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     const apply=armBtn('Замени напредъка с копието','Сигурни ли сте? Натиснете отново',()=>{
       if(!pending)return;const keepOpt=S.opt;
       S=Object.assign(DEF(),pending.st);if(!S.opt)S.opt=keepOpt;S.tab='prog';
-      try{migrate()}catch(e){}save();renderAll();
+      try{migrate()}catch(e){}save();
+      if(pending.scn){try{localStorage.setItem(SCNKEY,JSON.stringify(pending.scn))}catch(e){}}
+      renderAll();
       toast('✅ Напредъкът е възстановен');
       const m=$('#panel .bkrest');if(m){m.textContent=`Възстановено копие от ${fmtD(pending.when)||'файл'}.`;m.hidden=false}
       pending=null});
@@ -2719,7 +2761,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
       h('summary',null,h('span',{class:'bkpill'},'💾 Резервно копие'),last),
       h('div',{class:'rrow bkrow'},
         h('div',{class:'rtxt'},h('strong',null,'Запази копие'),
-          h('span',null,'Целият напредък – точки, дни подред, научени думи, грешки, история и незавършени рундове – във файл или като код. Така го пренасяте на друг телефон или в друга версия на програмата.')),
+          h('span',null,'Целият напредък – точки, дни подред, научени думи, грешки, история, незавършени рундове и Живи картини – във файл или като код. Така го пренасяте на друг телефон или в друга версия на програмата.')),
         h('div',{class:'bkbtns'},fileBtn,codeBtn),outBox,out,outMsg),
       h('div',{class:'rrow bkrow'},
         h('div',{class:'rtxt'},h('strong',null,'Възстанови от копие'),
@@ -2832,7 +2874,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     nav.replaceChildren(...items.map(([k,ic,lb])=>{
       let dot=false;
       try{
-        if(k==='miss')dot=dueKeys().length>0||!!(S.run&&S.run.miss);
+        if(k==='miss')dot=dueKeys().length>0||!!(S.run&&S.run.miss)||!!(window.__scnCount&&window.__scnCount()>0);
         else if(k==='today')dot=!!(S.run&&S.run.today);
         else if(k==='games')dot=GAMES.some(g=>{const n=TABS.some(t=>t[0]===g)&&tabNote(g);return !!(n&&n.classList&&n.classList.contains('go'))});
       }catch(e){}
@@ -4802,7 +4844,7 @@ function baiSVG(mood,lvl){
     u4:['Градът',['street','bridge','river','museum','park','square','map','city','church','building']],
     u5:['Дрехи и цени',['shirt','jacket','dress','hat','trousers','cheap','expensive','size','price','buy']],
     u6:['Времето',['weather','sun','rain','snow','cold','hot','warm','wind','cloud','weekend']],
-    u7:['В ресторанта',['menu','table','waiter','order','soup','fish','meat','bill','tip','chicken']],
+    u7:['Менюто и сметката',['menu','table','waiter','order','soup','fish','meat','bill','tip','chicken']],
     u8:['Чувства',['happy','sad','tired','angry','excited','bored','interesting','beautiful','wonderful','terrible']]};
   /* grammar: [title, explanation html, [[sentence with ___, answer, [wrong, wrong], bg], …]] */
   const G2={
@@ -4886,7 +4928,36 @@ function baiSVG(mood,lvl){
       <ul class="gl"><li><b>because</b> = защото, <b>but</b> = но, <b>so</b> = затова.</li><li>⚠ „Съгласен съм" е глагол: <i>I agree</i> – не <i>I am agree</i>.</li></ul>`,
       [['I ___ London is wonderful.','think',['thinks','thinking'],'Мисля, че Лондон е прекрасен.'],['What do you ___ about the hotel?','think',['thinks','thought'],'Какво мислиш за хотела?'],
        ["I don't ___ it is expensive.",'think',['thinks','agree'],'Не мисля, че е скъпо.'],['I like it ___ it is beautiful.','because',['but','or'],'Харесва ми, защото е красиво.'],
-       ['Yes, I ___ with you.','agree',['think','agrees'],'Да, съгласен съм с теб.'],['The trip was long, ___ it was interesting.','but',['because','so'],'Пътуването беше дълго, но беше интересно.']]]};
+       ['Yes, I ___ with you.','agree',['think','agrees'],'Да, съгласен съм с теб.'],['The trip was long, ___ it was interesting.','but',['because','so'],'Пътуването беше дълго, но беше интересно.']]],
+    /* A2 grammar inside the Слушалня blocks (see LSU) – each one comes right before the recordings that use it */
+    perf:['Бил съм, загубил съм – Present Perfect',`<div class="gform">have / has + 3-та форма (been, seen, lost, worked…)</div><p class="gex"><i>I have been to London.</i> – Бил съм в Лондон.<br><i>She has lost her phone.</i> – Изгубила си е телефона (и сега го няма).</p>
+      <ul class="gl"><li>Опит в живота, без да казваме кога: <i>Have you <b>ever</b> been to Paris? – No, <b>never</b>.</i></li><li>Нещо е станало и се вижда сега: <i>I've lost my keys.</i></li><li><b>for</b> + колко време, <b>since</b> + от кога: <i>I have worked here for two years / since 2020.</i></li><li>⚠ С точно време в миналото (yesterday, last week, in 2019) – Past Simple: <i>I saw him yesterday</i>, не <i>have seen</i>.</li></ul>`,
+      [['I ___ never been to Scotland.','have',['has','am'],'Никога не съм бил в Шотландия.'],['She ___ lost her phone again!','has',['have','is'],'Пак си е изгубила телефона!'],
+       ['Have you ever ___ sushi?','eaten',['ate','eat'],'Ял ли си някога суши?'],['I have worked here ___ two years.','for',['since','from'],'Работя тук от две години.'],
+       ['We have lived in Sofia ___ 2015.','since',['for','from'],'Живеем в София от 2015 г.'],['I ___ him yesterday at the station.','saw',['have seen','see'],'Видях го вчера на гарата.']]],
+    pc:['Беше в процес – Past Continuous',`<div class="gform">was / were + глагол<b>-ing</b></div><p class="gex"><i>I was sitting on the bus.</i> – Седях в автобуса (в онзи момент).<br><i>When the phone rang, I was cooking.</i> – Когато телефонът звънна, готвех.</p>
+      <ul class="gl"><li>I / he / she / it → <b>was</b>; we / you / they → <b>were</b>.</li><li>Дългото действие е с -ing, краткото, което го прекъсва – в Past Simple: <i>While I was walking, I <b>saw</b> a bear.</i></li><li>Въпрос: <i>Were you sleeping?</i> Отрицание: <i>I wasn't listening.</i></li></ul>`,
+      [['I ___ sitting on the bus when it started to rain.','was',['were','am'],'Седях в автобуса, когато заваля.'],["They ___ watching TV at nine o'clock.",'were',['was','did'],'В девет часа гледаха телевизия.'],
+       ['What were you ___ at eight last night?','doing',['do','did'],'Какво правеше снощи в осем?'],['While she was cooking, the phone ___.','rang',['was ringing','rings'],'Докато тя готвеше, телефонът звънна.'],
+       ["Sorry, I ___ listening. Can you say it again?","wasn't",["weren't","didn't"],'Извинявай, не слушах. Можеш ли да го кажеш пак?'],['___ it raining when you left?','Was',['Were','Did'],'Валеше ли, когато излезе?']]],
+    modal:['Трябва… – must, have to, should',`<table class="gtab"><tr><td><b>must</b></td><td>трябва – правило или моето решение: <i>You must wear a seatbelt.</i></td></tr><tr><td><b>have to / has to</b></td><td>трябва – така е, нямам избор: <i>I have to work on Saturday.</i></td></tr><tr><td><b>should</b></td><td>трябва, би трябвало – съвет: <i>You should see a doctor.</i></td></tr></table>
+      <ul class="gl"><li><b>mustn't</b> = не бива, забранено е. <b>don't have to</b> = не е нужно.</li><li>⚠ След must и should – без to: <i>You must go</i>, не <i>must to go</i>.</li><li>Минало: <b>had to</b> – <i>I had to wait an hour.</i></li></ul>`,
+      [['You ___ wear a seatbelt in the car.','must',['must to','are'],'Трябва да носиш колан в колата.'],['She ___ to get up at six for work.','has',['have','must'],'Тя трябва да става в шест за работа.'],
+       ['You look tired. You ___ go to bed.','should',['should to','have'],'Изглеждаш уморен. Трябва да си легнеш.'],["You ___ smoke in the hospital.","mustn't",["don't have to",'should'],'В болницата не бива да се пуши.'],
+       ["It's Sunday, so I ___ go to work today!","don't have to",["mustn't","shouldn't"],'Неделя е, така че днес не е нужно да ходя на работа!'],['Yesterday I ___ to wait an hour for the bus.','had',['must','have'],'Вчера трябваше да чакам автобуса цял час.']]],
+    count:['Много, малко – a few, a little, a lot of',`<table class="gtab"><tr><td>броими: <i>eggs, people, bags</i></td><td><b>many</b> · <b>a few</b> (няколко)</td></tr><tr><td>неброими: <i>water, money, time, bread</i></td><td><b>much</b> · <b>a little</b> (малко)</td></tr><tr><td>и за двете</td><td><b>a lot of</b> · <b>some</b> · <b>any</b></td></tr></table>
+      <ul class="gl"><li><b>many / much</b> – най-вече във въпрос и с „не": <i>Do you have much time? I don't have many friends.</i></li><li>Учтива молба с <b>some</b>: <i>Can I have some water?</i></li><li>⚠ <i>bread, money, information, advice, luggage</i> са неброими: <i>some bread</i>, не <i>a bread</i> или <i>breads</i>.</li></ul>`,
+      [['Can I have ___ water, please?','some',['a','many'],'Може ли малко вода, моля?'],['There are only ___ eggs in the fridge.','a few',['a little','much'],'В хладилника има само няколко яйца.'],
+       ['Add ___ salt to the soup.','a little',['a few','many'],'Сложи малко сол в супата.'],["We don't have ___ time.",'much',['many','a few'],'Нямаме много време.'],
+       ['How ___ people are coming to dinner?','many',['much','a lot'],'Колко души идват на вечеря?'],['I need some ___ about the trains.','information',['informations','an information'],'Трябва ми информация за влаковете.']]],
+    if2:['Ако имах… – If I won, I would…',`<div class="gform"><b>If</b> + минало време, … <b>would</b> + глагол</div><p class="gex"><i>If I won a million, I would buy a house.</i> – Ако спечеля милион, бих си купил къща.<br><i>If I were you, I would save some money.</i> – Ако бях на твое място, бих спестил пари.</p>
+      <ul class="gl"><li>За мечти и за неща, които не са истина сега.</li><li>След <b>if</b> глаголът е в минало време (won, had, lived), но мисълта е за сега и бъдещето.</li><li>⚠ Без would след if: <i>If I had money</i>, не <i>If I would have money</i>.</li></ul>`,
+      [['If I ___ a million, I would buy a big house.','won',['win','would win'],'Ако спечеля милион, бих си купил голяма къща.'],['If I had more time, I ___ travel more.','would',['will','am'],'Ако имах повече време, щях да пътувам повече.'],
+       ['If I ___ you, I would save some money.','were',['am','would be'],'Ако бях на твое място, бих спестил малко пари.'],['What ___ you do if you were rich?','would',['will','did'],'Какво би направил, ако беше богат?'],
+       ['If she ___ in London, she would visit museums every day.','lived',['lives','would live'],'Ако живееше в Лондон, щеше да ходи в музеи всеки ден.'],["I ___ buy a new sofa. I'd buy a big TV!","wouldn't",["won't","don't"],'Не бих си купил нов диван. Бих си купил голям телевизор!']]]};
+  /* grammar lessons outside ORDER2: they sit inside a Слушалня block or a recording chapter of „Пътят напред" */
+  const EXG=new Set(['G:perf','G:pc','G:modal','G:count','G:if2']);
+  const inP2c=c=>ORDER2.includes(c)||EXG.has(c);
   /* stories and dialogues: lines [speaker|'' , en, bg]; questions [q, right, wrong, wrong] */
   const STORIES={
     s1:['История','Бай Ганьо стяга куфара',0,[
@@ -5065,12 +5136,12 @@ function baiSVG(mood,lvl){
     if(t==='H'){const ws=hParts()[+a-1]||[];return {code,icon:'⭐',title:'Първите 100 · част '+a,sub:'Най-честите английски думи.',kind:'word',items:ws.map(wordItem)}}
     if(t==='X'){return {code,icon:'🔄',title:'Превърни изречението',sub:'Отрицание, въпрос и обратно – с думите от Първите 100.',kind:'tr',items:TR30.map((x,i)=>({k:'x',en:x[1],src:x[0],ty:x[2],bg:x[3],key:'§X'+i}))}}
     if(t==='W'){const u=+a.slice(1)-1;const L=W2[a];return {code,icon:UNITS[u][0],title:L[0],sub:'Нови думи за пътуването.',kind:'word',unit:u,items:L[1].filter(w=>byEn[w]||XW[w]).map(wordItem)}}
-    if(t==='G'){const L=G2[a];return {code,icon:'📐',title:L[0],sub:'Кратко обяснение и упражнение.',kind:'gram',unit:Math.floor(ORDER2.indexOf(code)/4),items:L[2].map((x,i)=>({k:'g',s:x[0],ans:x[1],wr:x[2],en:x[0].replace('___',x[1]),bg:x[3],key:'§G'+a+i}))}}
+    if(t==='G'){const L=G2[a];return {code,icon:'📐',title:L[0],sub:'Кратко обяснение и упражнение.',kind:'gram',unit:ORDER2.includes(code)?Math.floor(ORDER2.indexOf(code)/4):exUnit(code),items:L[2].map((x,i)=>({k:'g',s:x[0],ans:x[1],wr:x[2],en:x[0].replace('___',x[1]),bg:x[3],key:'§G'+a+i}))}}
     if(t==='Y'){const L=STORIES[a];return {code,icon:L[0]==='Диалог'?'💬':'📖',title:L[1],sub:L[0]+' и въпроси към него',kind:'story',sid:a,unit:L[2],items:L[4].map((x,i)=>({k:'sq',q:x[0],en:x[1],wr:[x[2],x[3]],bg:'',key:'§Y'+a+i}))}}
     if(t==='L'){const [g,ix]=a.split('-');const P=window.__lsParts?window.__lsParts().filter(x=>x.g===g):[];const part=P[+ix];const u=LSU.findIndex(x=>x.includes(a));
       if(!part||u<0)return {code,kind:'listen',items:[]};return {code,icon:part.e,title:part.t,sub:'Слушалня · '+part.kind+' · нужни са 90%',kind:'listen',unit:8+u,part:part.id,items:null}}
     if(t==='E'){return window.__reLesson?window.__reLesson(code):{code,kind:'listen',items:[]}}
-    if(t==='D'){const c=DATA.K.find(x=>x.id===a);if(!c)return {code,kind:'case',items:[]};return {code,icon:'🕵️',title:c.t,sub:'Досие · '+c.q.length+' въпроса · нужни са 90%',kind:'case',cid:a,unit:100,items:null}}
+    if(t==='D'){const c=DATA.K.find(x=>x.id===a);if(!c)return {code,kind:'case',items:[]};return {code,icon:'🕵️',title:c.t,sub:'Досие · '+(c.d?c.d.length+' заключения и ':'')+c.q.length+' въпроса · нужни са 90%',kind:'case',cid:a,unit:100,items:null}}
     if(t==='O'){const c=DATA.TO.find(x=>x.id===a);if(!c)return {code,kind:'trip',items:[]};return {code,icon:'🧭',title:c.t,sub:c.s+' · '+c.st.length+' задачи · нужни са 90%',kind:'trip',cid:a,unit:101,items:null}}
     if(t==='B'){const [k,r]=a.split('/');
       if(k==='E')return window.__reLesson?window.__reLesson(code):{code,kind:'sb',items:[]};
@@ -5082,12 +5153,22 @@ function baiSVG(mood,lvl){
     if(t==='R'){return {code,icon:'🎓',title:'Голям преговор',sub:'Всичко от „Първи стъпки" – последната стъпка!',kind:'rev',items:null}}
   }
   /* Слушалня inside „Пътят напред": after every unit, a listening unit; each recording needs 90% to unlock the next lesson */
-  const LSU=[['sc-7','dl-0','dl-11','dl-12','dl-4','bg-0'],['sc-0','sc-4','dl-8','dl-20','bg-1'],['sc-8','dl-21','dl-18','dl-9','bg-2'],['sc-1','dl-3','dl-13','dl-10','bg-3'],
-    ['dl-2','dl-19','dl-16','bg-4'],['sc-5','dl-15','dl-6','bg-5'],['sc-3','sc-2','dl-1','dl-7','bg-6'],['sc-9','sc-6','dl-5','dl-14','dl-17','bg-7']];
-  const ORDER2X=()=>{const o=[];for(let u=0;u<8;u++){o.push(...ORDER2.slice(u*4,u*4+4));if(window.__lsParts)LSU[u].forEach(c=>o.push('L:'+c,'B:L/'+c))}const byL=a=>a.map((c,i)=>[c,i]).sort((x,y)=>String(x[0].l).localeCompare(String(y[0].l))||x[1]-y[1]).map(x=>x[0].id);
+  /* every recording comes after the grammar it uses: „Как мина уикендът?" (past simple) after Part 4, the job interview
+     and the lost phone (present perfect, past continuous) after the new grammar lessons; „G:…" entries are grammar lessons */
+  const LSU=[['sc-7','dl-0','dl-12','dl-4','bg-0'],['sc-0','sc-4','dl-8','dl-20','bg-1'],['sc-8','dl-21','dl-1','bg-2'],['sc-1','dl-3','dl-11','dl-13','dl-10','bg-3'],
+    ['G:perf','dl-9','G:pc','dl-16','dl-2','bg-4'],['sc-5','dl-15','G:modal','dl-18','dl-19','dl-6','bg-5'],['sc-3','sc-2','G:count','dl-7','bg-6'],['sc-9','sc-6','dl-5','dl-14','dl-17','bg-7']];
+  /* the if + would lesson comes right before the recording „If I Won a Million" */
+  const IF2_BEFORE='E:million-1';
+  function exUnit(code){
+    const u=LSU.findIndex(x=>x.includes(code));if(u>=0)return 8+u;
+    if(code==='G:if2'){try{const L=window.__reLesson&&window.__reLesson(IF2_BEFORE);if(L&&L.unit!=null)return L.unit}catch(e){}}
+    return null;
+  }
+  const ORDER2X=()=>{const o=[];for(let u=0;u<8;u++){o.push(...ORDER2.slice(u*4,u*4+4));LSU[u].forEach(c=>{if(c.startsWith('G:'))o.push(c);else if(window.__lsParts)o.push('L:'+c,'B:L/'+c)})}const byL=a=>a.map((c,i)=>[c,i]).sort((x,y)=>String(x[0].l).localeCompare(String(y[0].l))||x[1]-y[1]).map(x=>x[0].id);
     const dB=[],oB=[];byL(DATA.K).forEach(id=>dB.push('D:'+id,'B:D/'+id));byL(DATA.TO).forEach(id=>oB.push('O:'+id,'B:O/'+id));
     /* the recordings, Детектив and Изгубеният турист are ordered together from short and easy to long and hard (see ree.js) */
     if(window.__reCodes)o.push(...window.__reCodes({D:dB,O:oB}));else o.push(...dB,...oB);
+    {const k=o.indexOf(IF2_BEFORE);if(k>=0)o.splice(k,0,'G:if2')}
     sbMigrate(o);return o};
   /* students who are already past a listening do not have to go back for its new sentence-building step (once) */
   function sbMigrate(o){try{if(S.sbMig)return;const d=pst(2).done;let last=-1;o.forEach((c,i)=>{if(d[c]&&c[0]!=='B')last=i});
@@ -5154,6 +5235,8 @@ function baiSVG(mood,lvl){
     const isC=L.kind==='case',c=(isC?DATA.K:DATA.TO).find(x=>x.id===L.cid);
     if(!c){finish();return}
     const qs=isC?c.q:c.st;if(!Array.isArray(st.res))st.res=[];
+    if(isC&&c.d&&c.f&&!st.rev&&!st.res.length){detDeduce(c,area,st,()=>caseRun(area,st,L,finish),[h('div',{class:'lesbar'},h('span',null,L.icon+' Детектив'),h('span',null,'нужни са 90%'))]);return}
+    const dd=isC&&Array.isArray(st.ded)?st.ded:[];
     const trEl=h('p',{class:'ctr'},isC?c.b:c.y);trEl.hidden=true;
     const trBtn=h('button',{class:'btn alt',type:'button',onclick:()=>{trEl.hidden=!trEl.hidden;trBtn.textContent=trEl.hidden?'Покажи превода':'Скрий превода'}},'Покажи превода');
     const card=h('div',{class:'casefile'+(isC?'':' tourfile')},
@@ -5164,7 +5247,7 @@ function baiSVG(mood,lvl){
     const ask=()=>{
       if(!area.isConnected)return;
       const i=st.res.length,score=st.res.filter(Boolean).length;
-      if(i>=qs.length){st.first=qs.length;st.firstOk=score;save();finish();return}
+      if(i>=qs.length){st.first=qs.length+dd.length;st.firstOk=score+dd.filter(Boolean).length;save();finish();return}
       const q=h('div',{class:'q'});
       q.append(h('div',{class:'bar',style:'width:100%'},h('span',null,(isC?'Въпрос ':'Задача ')+(i+1)+' / '+qs.length),h('div',{class:'prog'},h('i',{style:`width:${100*i/qs.length}%`})),h('span',null,'Верни: '+score)));
       let said=false;
@@ -5243,7 +5326,7 @@ function baiSVG(mood,lvl){
     const st=S.run.lesson;const L0=lesson(st.code);
     if(!L0){delete S.run.lesson;save();return drawPath(p)}
     const L=L0.kind==='rev'?Object.assign({},L0,{items:(st.items||[]).map(findItem).filter(Boolean),kind:'mixrev'}):L0;
-    p.append(h('button',{type:'button',class:'backpill',onclick:()=>{st.paused=1;save();renderPanel()}},h('span',{'aria-hidden':'true'},'‹'),PNAME(ORDER2.includes(st.code)||/^[LEDOB]:/.test(st.code)?2:1)));
+    p.append(h('button',{type:'button',class:'backpill',onclick:()=>{st.paused=1;save();renderPanel()}},h('span',{'aria-hidden':'true'},'‹'),PNAME(inP2c(st.code)||/^[LEDOB]:/.test(st.code)?2:1)));
     const area=h('div',{class:'les'});p.append(area);
     const typesFor=it=>it.k==='g'?['gf','build']:it.k==='p'?['hear','build']:(it.ex&&L.kind!=='word')?['en2bg','fill']:['en2bg','bg2en'];
     /* ---- explanation ---- */
@@ -5375,9 +5458,9 @@ function baiSVG(mood,lvl){
     }
     function finish(){
       const pct=st.first?Math.round(100*st.firstOk/st.first):100,pass=L.kind==='story'||((L.kind==='sb'||L.sbr)?(st.first-st.firstOk)<=(st.first>=5?1:0)&&st.first>0:pct>=90&&!(L.kind==='listen'&&!st.first)),stars=pct>=100?3:pct>=95?2:1;
-      const inP2=ORDER2.includes(L.code)||L.kind==='listen'||L.kind==='case'||L.kind==='trip'||L.kind==='sb';
+      const inP2=inP2c(L.code)||L.kind==='listen'||L.kind==='case'||L.kind==='trip'||L.kind==='sb';
       /* Живи картини: in „Пътят напред" a passed lesson ends with 10 correct answers in pictures */
-      if(inP2&&pass&&!st.picOk&&L.kind!=='listen'&&L.kind!=='case'&&L.kind!=='trip'&&L.kind!=='sb'&&window.__scnGate){try{const ui=L.unit|0,pos=ORDER2.indexOf(L.code)%4;
+      if(inP2&&ORDER2.includes(L.code)&&pass&&!st.picOk&&L.kind!=='listen'&&L.kind!=='case'&&L.kind!=='trip'&&L.kind!=='sb'&&window.__scnGate){try{const ui=L.unit|0,pos=ORDER2.indexOf(L.code)%4;
         const SC=[['day','kitchen','bedroom','day'],['terminal','airport','station','hotel'],['park','library','classroom','living'],['town','oldtown','street','harbour'],
           ['clothes','market','clothes','cafe'],['weather','seasons','weather','park'],['restaurant','cafe','restaurant','kitchen'],['faces','party','wedding','concert']][ui]||['kitchen'];
         const sc=SC.slice(pos).concat(SC.slice(0,pos));
@@ -5456,14 +5539,39 @@ function baiSVG(mood,lvl){
   const UNL=[['fill',30,'Попълни празното място'],['cat',30,'Категории'],['ln',30,'Числа, часове, цени'],['mix',30,'Смесена тренировка'],
     ['lm',50,'Чуй разликата'],['mean',50,'Значения'],['syn',80,'Синоними и антоними'],['lf',80,'Чуй определението'],['ld',100,'Диктовка'],['dlg',100,'Диалози'],
     ['multi',120,'Дълги изречения'],['fam',150,'Словоформи'],['trans',200,'Трансформация'],['det',200,'Детектив'],['tour',200,'Изгубеният турист']];
-  UNL.forEach(u=>{u[1]*=3});   // v49: three times as many learned words to unlock each game
-  const need=k=>{const u=UNL.find(x=>x[0]===(k==='pair'?'syn':k));return u?u[1]:0};
-  const isOpen=k=>learnedN()>=need(k);
+  /* every game opens when the path has taught what it needs (not by how many words are learned):
+     [game, path lesson that opens it]. 'D' / 'O' = when the path reaches its Детектив / Изгубеният турист chapter */
+  const UNLP={fill:'F:be',cat:'T:colors',ln:'T:nums',mix:'F:art',lm:'S:2',mean:'H:3',syn:'H:6',lf:'H:6',ld:'P:dialog',dlg:'P:dialog',
+    multi:'R',trans:'X:tr',fam:'G:comp',det:'D',tour:'O'};
+  const ukey=k=>k==='pair'?'syn':k;
+  const P1SET=new Set(ORDER);
+  let RCK='',RCV={};
+  function reached(code){
+    const ck=PV()+':'+Object.keys(pst(1).done).length+':'+Object.keys(pst(2).done).length;
+    if(ck!==RCK){RCK=ck;RCV={}}
+    if(code in RCV)return RCV[code];
+    return RCV[code]=reached0(code);
+  }
+  function reached0(code){
+    try{
+      if(P1SET.has(code))return !!pst(1).done[code]||PV()===2;
+      if(code==='D'||code==='O'){const o=ORDER2X(),k=o.findIndex(c=>c.startsWith(code+':'));if(k<0)return fin(2);const d=pst(2).done;
+        return PV()===2&&o.slice(0,k).every(c=>d[c]||!lesson(c)||(lesson(c).items&&!lesson(c).items.length))}
+      return PV()===2&&!!pst(2).done[code];
+    }catch(e){return false}
+  }
+  /* games opened before (by the old word-count rule) stay open */
+  const isOpen=k=>{k=ukey(k);if(!UNLP[k])return true;return !!(S.unl&&S.unl[k])||reached(UNLP[k])};
+  const lockText=k=>{const c=UNLP[ukey(k)];if(!c)return '';
+    if(c==='D')return 'Отключва се, когато пътят стигне до „Детектив"';
+    if(c==='O')return 'Отключва се, когато пътят стигне до „Изгубеният турист"';
+    let t='';try{t=lesson(c).title}catch(e){}
+    return 'Отключва се след урок „'+t+'" от '+(P1SET.has(c)?'„Първи стъпки"':'„Пътят напред"')};
   window.__isOpen=isOpen;
   const _ci=chainItems;
   chainItems=function(){return _ci.apply(this,arguments).filter(sp=>isOpen(sp.k))};
   function checkUnl(quiet){
-    S.unl=S.unl||{};const fresh=UNL.filter(u=>!S.unl[u[0]]&&learnedN()>=u[1]);
+    S.unl=S.unl||{};const fresh=UNL.filter(u=>!S.unl[u[0]]&&reached(UNLP[u[0]]||'')&&UNLP[u[0]]);
     fresh.forEach(u=>S.unl[u[0]]=today());if(!fresh.length)return;save();
     if(!quiet){S.unlPend=(S.unlPend||[]).concat(fresh.map(u=>u[0]));save();laterU()}
   }
@@ -5505,9 +5613,9 @@ function baiSVG(mood,lvl){
       if(S.tab==='games'){
         $p().querySelectorAll('.gmcard').forEach(c=>{const t=(c.querySelector('b')||{}).textContent||'';
           const u=UNL.find(x=>['mix','det','tour'].includes(x[0])&&x[2]===t);if(u&&!isOpen(u[0])){c.classList.add('locked');c.disabled=true;
-            const s=c.querySelector('.gt');if(s)s.append(h('span',{class:'lockn'},`🔒 Отключва се при ${u[1]} научени думи (сега ${learnedN()})`))}});
+            const s=c.querySelector('.gt');if(s)s.append(h('span',{class:'lockn'},'🔒 '+lockText(u[0])))}});
         $p().querySelectorAll('.drcard').forEach(c=>{const t=(c.querySelector('b')||{}).textContent||'';const u=UNL.find(x=>x[2]===t);
-          if(u&&!isOpen(u[0])){c.classList.add('locked');c.disabled=true;const s=c.querySelector('.dt');if(s){s.querySelectorAll('small,.tn').forEach(x=>x.remove());s.append(h('small',null,`🔒 при ${u[1]} думи`))}}});
+          if(u&&!isOpen(u[0])){c.classList.add('locked');c.disabled=true;const s=c.querySelector('.dt');if(s){s.querySelectorAll('small,.tn').forEach(x=>x.remove());s.append(h('small',null,'🔒 '+lockText(u[0])))}}});
       }
       if(S.unlPend&&S.unlPend.length)laterU();
     }catch(e){}
@@ -5884,7 +5992,7 @@ function baiSVG(mood,lvl){
 ;
 /* everyday audio scenes: lines [speaker, en, bg]; questions [q, right, wrong, wrong] or ['tf', statement, true|false] */
 const LS_SC=[
- {id:'station',t:'Съобщение на гарата',e:'🚆',l:[
+ {id:'station',t:'Влакът за Оксфорд',e:'🚆',l:[
   ['Високоговорител','Attention, please.','Внимание, моля.'],
   ['Високоговорител','The train to Oxford at ten fifteen will leave from platform four.','Влакът за Оксфорд в десет и петнайсет ще тръгне от четвърти перон.'],
   ['Високоговорител','The train is ten minutes late.','Влакът закъснява с десет минути.'],
@@ -5916,7 +6024,7 @@ const LS_SC=[
   ['Сервитьорът','And what would you like to drink?','А какво ще пиете?'],
   ['Мъжът','Just water, please.','Само вода, моля.']],
   q:[['What does the man order in the end?','Pasta with vegetables','Chicken soup','Fish and chips'],['tf','He wants a glass of wine.',false]]},
- {id:'gate',t:'Последно повикване',e:'✈️',l:[
+ {id:'gate',t:'Полетът за София',e:'✈️',l:[
   ['Високоговорител','Good afternoon.','Добър ден.'],
   ['Високоговорител','This is the last call for flight BA eight seven oh to Sofia.','Това е последно повикване за полет BA 870 за София.'],
   ['Високоговорител','Please go to gate twenty-one now.','Моля, отидете веднага на изход двайсет и едно.'],
@@ -6325,12 +6433,33 @@ const LS_GQ={
   const st=document.createElement('style');
   st.textContent='iframe.scnframe{display:block;width:100%;border:0;min-height:640px;background:transparent;color-scheme:normal}'+
     'iframe.scnframe.scnfs{position:fixed;inset:0;width:100vw;height:100vh!important;min-height:0;z-index:10000;background:var(--ground)}body.scnfsb{overflow:hidden}'+
-    '.gmcard.scncard .gi{font-size:28px}';
+    '.gmcard.scncard .gi{font-size:28px}'+
+    '.scnrev .scnnpd{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--muted)}.scnrev .scnnpd select{width:auto!important;flex:0 0 auto;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}';
   document.head.append(st);
   try{GNAME.scn='Живи картини';TABINFO.scn='Всички думи от речника в живи картини: какво виждаш, намери, къде е, какъв цвят, кой какво прави и какво казва – с преговор по график.'}catch(e){}
   try{if(!TABS.some(t=>t[0]==='scn')){const i=TABS.findIndex(t=>t[0]==='pics');TABS.splice(i>=0?i+1:TABS.length,0,['scn','Живи картини'])}}catch(e){}
   const _tn=tabNote;
-  tabNote=function(k){if(k==='scn'){const n=window.__scnCount();return n?h('span',{class:'tn go'},n+(n===1?' дума чака':' думи чакат')):null}return _tn.apply(this,arguments)};
+  tabNote=function(k){if(k==='scn')return null;return _tn.apply(this,arguments)};
+  /* one review queue: the picture words are reviewed from the app's „Преговор", which opens the pictures in the right mode */
+  const scnState=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
+  const dkey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  function scnInfo(){const s=scnState()||{};const now=Date.now(),cards=s.cards||{};
+    const due=Object.keys(cards).filter(k=>{const c=cards[k];return c&&!c.q&&c.d<=now}).length,miss=Object.keys(s.miss||{}).length;
+    const npd=(s.set&&s.set.newPerDay)||10,nl=Math.max(0,npd-((s.nd||{})[dkey()]||0));return {due,miss,npd,nl,started:!!Object.keys(cards).length}}
+  window.__scnToReview=()=>goS('miss');
+  function scnSection(){
+    const I=scnInfo();const start=m=>{window.__scnAuto=m;goS('scn')};
+    const sel=h('select',{'aria-label':'Нови думи на ден'},[5,10,15,20,30].map(n=>{const o=h('option',{value:n},String(n));if(n===I.npd)o.selected=true;return o}));
+    sel.addEventListener('change',()=>{const st=scnState()||{};st.set=st.set||{};st.set.newPerDay=+sel.value;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}renderPanel()});
+    const txt=I.due||I.miss?`${I.due} ${I.due===1?'дума чака':'думи чакат'} преговор`+(I.miss?` · ${I.miss} ${I.miss===1?'грешка':'грешки'}`:'')+` · ${I.nl} нови за днес`
+      :I.started?`Днес няма думи за преговор в картините · ${I.nl} нови за днес`:`Още не сте учили думи в картини · ${I.nl} нови за днес`;
+    return h('section',{class:'sect scnrev'},h('h3',null,'🏞️ Думи в картини'),h('p',null,txt),
+      h('div',{class:'opts'},h('button',{class:'btn rose',type:'button',onclick:()=>start('all')},'▶ Преговор, нови думи и грешки'),
+        I.due?h('button',{class:'btn alt',type:'button',onclick:()=>start('due')},'Само преговор'):null,
+        I.miss?h('button',{class:'btn alt',type:'button',onclick:()=>start('miss')},'Само грешките'):null,
+        I.nl?h('button',{class:'btn alt',type:'button',onclick:()=>start('new')},'Само нови думи'):null),
+      h('label',{class:'scnnpd'},'Нови думи на ден ',sel));
+  }
   const goS=k=>{S.tab=k;save();renderTabs();renderPanel();try{window.scrollTo({top:0})}catch(e){}};
   let tm=null;window.__scnChanged=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{if(!document.querySelector('iframe.scnframe.scnfs'))renderTabs()}catch(e){}},600)};
   window.__scnFS=on=>{document.body.classList.toggle('scnfsb',!!on)};
@@ -6355,7 +6484,8 @@ const LS_GQ={
       if(S.tab==='scn'){try{ttsStop()}catch(e){}const p=document.getElementById('panel');p.replaceChildren();draw(p);try{window.dockLater&&window.dockLater()}catch(e){}return true}
     },
     post(){
-    if(S.tab==='games'){try{const hub=document.querySelector('#panel .ghub');if(hub&&!hub.querySelector('.scncard')){const n=window.__scnCount();
+    if(S.tab==='miss'){try{const p=document.getElementById('panel');if(p&&!p.querySelector('.scnrev')&&!p.querySelector('.q')){const s1=p.querySelector('.sect');const sec=scnSection();if(s1)s1.after(sec);else p.append(sec)}}catch(e){}}
+    if(S.tab==='games'){try{const hub=document.querySelector('#panel .ghub');if(hub&&!hub.querySelector('.scncard')){const n=0;
       const c=h('button',{type:'button',class:'gmcard scncard',onclick:()=>goS('scn')},h('span',{class:'gi','aria-hidden':'true'},'🏞️'),
         h('span',{class:'gt'},h('b',null,'Живи картини'),h('span',null,TABINFO.scn),n?h('span',{class:'tn go'},n+(n===1?' дума чака':' думи чакат')):null));
       c.style.setProperty('--gc','var(--tab-green-soft)');

@@ -2197,3 +2197,11 @@ body.lsdocked .gfab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!importan
 .lesw .no{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
 .lesw .yes{color:var(--ok);font-weight:600}
 .lesb > .btn{align-self:flex-start}
+
+/* Детектив: the case file before the solution */
+.casefile .dedend{margin:10px 0 4px;font-weight:700;color:var(--rose)}
+.dedq .tr{margin:4px 0 10px;color:var(--muted)}
+.dedpool{flex-direction:column;align-items:stretch}
+.dedpool .tile{text-align:left;white-space:normal}
+.dedgo{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0;text-align:center}
+.dedgo p{margin:0;color:var(--muted)}
