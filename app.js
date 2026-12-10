@@ -319,7 +319,7 @@ function srMark(k,ok){
 }
 function migrate(){
   for(const k of Object.keys(S.miss)){
-    if(!k.startsWith('§')||/^§(F\d+|W\d+\|\d+|Y.+|T\d+|M\d+|G\S+|K.+\|\d+|O.+\|\d+|L.+)$/.test(k)&&!k.includes(' '))continue;
+    if(!k.startsWith('§')||/^§(F\d+|W\d+\|\d+|Y.+|T\d+|M\d+|G\S+|K.+\|\d+|O.+\|\d+|L.+|B[sme].+)$/.test(k)&&!k.includes(' '))continue;
     const s=k.slice(1);let nk=null,i;
     if((i=DATA.F.findIndex(x=>x[2]===s))>=0)nk='§F'+i;
     else if((i=DATA.M.findIndex(x=>x[2]===s))>=0)nk='§M'+i;
@@ -410,7 +410,7 @@ function renderStats(){
       'aria-label':'Звукови ефекти',onclick:()=>{setOpt('sfx',!opt('sfx',true));renderStats();if(opt('sfx',true))sfx('ding')}},opt('sfx',true)?'🔔':'🔕'));
 }
 /* ---------- session history ---------- */
-const GNAME={pics:'Думи и картинки',mix:'Смесена тренировка',cat:'Категории',det:'Детектив',tour:'Изгубеният турист',miss:'Преговор и грешки'};
+const GNAME={trap:'Капани за българи',pics:'Думи и картинки',mix:'Смесена тренировка',cat:'Категории',det:'Детектив',tour:'Изгубеният турист',miss:'Преговор и грешки'};
 function logSession(g,c,n,retry){
   const p=n?Math.round(100*c/n):0;
   S.log.push({d:today(),ts:Date.now(),g,c,n,p,l:S.lvl,r:retry?1:0});
@@ -424,7 +424,7 @@ function setOpt(k,v){S.opt[k]=v;save()}
 function renderLevels(){const lb=$('#levels');if(lb){lb.replaceChildren();lb.hidden=true}}
 /* ---------- tabs ---------- */
 const TABS=[
-  ['path','Първи стъпки'],['stories','Истории и диалози'],['pics','Думи и картинки'],['mix','Смесена тренировка'],['phr','Фрази за всеки ден'],['blitz','Match Madness'],['cat','Категории'],['det','Детектив'],['tour','Изгубеният турист'],['gram','Бързи обяснения'],['vocab','Речник'],['miss','Преговор и грешки'],['prog','Напредък']];
+  ['path','Първи стъпки'],['stories','Истории и диалози'],['pics','Думи и картинки'],['mix','Смесена тренировка'],['phr','Фрази за всеки ден'],['blitz','Match Madness'],['cat','Категории'],['det','Детектив'],['tour','Изгубеният турист'],['trap','Капани за българи'],['gram','Бързи обяснения'],['vocab','Речник'],['miss','Преговор и грешки'],['prog','Напредък']];
 function dueKeys(){const tn=tnum();return Object.keys(S.sr).filter(k=>S.sr[k].due<=tn&&specOf(k)).sort((a,b)=>S.sr[a].due-S.sr[b].due)}
 function tabNote(k){
   if(S.run&&S.run[k])return h('span',{class:'tn go'},S.run[k].retry&&S.redo&&S.redo[k]?'поправка на грешки':'незавършен рунд');
@@ -471,7 +471,7 @@ function renderPanelBase(){
   ttsStop();const p=$('#panel');p.replaceChildren();
   if(S.tab==='map')S.tab='pics';   // the level map now lives inside tab 1
   if(['fill','fam','syn','trans','multi','mean','dlg','listen','cat'].includes(S.tab))S.tab='mix';
-  (({stories:p=>window.gStories(p),path:p=>window.gPath(p),road:p=>window.gRoad(p),boss:p=>window.gBoss(p),drill:p=>window.gDrill(p),phr:p=>window.gPhr(p),blitz:p=>window.gBlitz(p),album:p=>window.gAlbum(p),pics:gPicsMix,mix:gMixChain,cat:gCat,det:gDet,tour:gTour,gram:gGram,vocab:gVocab,miss:gMiss,prog:gProgPlus,map:gMap})[S.tab]||gPics)(p);
+  (({trap:p=>window.gTrap(p),stories:p=>window.gStories(p),path:p=>window.gPath(p),road:p=>window.gRoad(p),boss:p=>window.gBoss(p),drill:p=>window.gDrill(p),phr:p=>window.gPhr(p),blitz:p=>window.gBlitz(p),album:p=>window.gAlbum(p),pics:gPicsMix,mix:gMixChain,cat:gCat,det:gDet,tour:gTour,gram:gGram,vocab:gVocab,miss:gMiss,prog:gProgPlus,map:gMap})[S.tab]||gPics)(p);
 }
 function renderAll(){renderStats();renderLevels();renderTabs();renderPanel()}
 /* a bar shown when a saved round is picked up again */
@@ -697,7 +697,7 @@ function runQuiz(host,tab,again){
   };
   next();
 }
-const SC_KINDS=['word','fill','fam','syn','trans','multi','lp','lm','ln','ld','lf'];
+const SC_KINDS=['word','fill','fam','syn','trans','multi','lp','lm','ln','ld','lf','bt'];
 const KINDS={mean:'Значения',dlg:'Диалози',fill:'Попълни празното място',fam:'Словоформи',syn:'Синоними и антоними',pair:'Синоними и антоними',trans:'Трансформация',multi:'Дълги изречения',word:'Дума',det:'Детектив',tour:'Изгубеният турист'};
 function renderSpec(sp,card,score,next){
   const q=h('div',{class:'q'});card.append(q);const typed=opt('mixTy',false);
@@ -740,6 +740,7 @@ function specOf(k){
   if(m=k.match(/^§K(.+)\|(\d+)$/)){const c=DATA.K.find(x=>x.id===m[1]);return c&&c.q[+m[2]]?{k:'det',c:m[1],q:+m[2]}:null}
   if(m=k.match(/^§O(.+)\|(\d+)$/)){const c=DATA.TO.find(x=>x.id===m[1]);return c&&c.st[+m[2]]?{k:'tour',c:m[1],s:+m[2]}:null}
   if(k.startsWith('§L'))return lSpec(k);
+  if(m=k.match(/^§B([sme])(.+)$/))return btSpec(m[1],m[2]);
   return null;
 }
 function rWord(v,q,score,next){
@@ -1468,6 +1469,7 @@ function describe(sp){
     if(sp.k==='trans'){const t=DATA.TR[sp.i];return {a:`${t[3]} → ${t[4]}`,b:t[6]}}
     if(sp.k==='multi'){const m=DATA.M[sp.i];return {a:fillAll(m[2]),b:m[3]}}
     if(sp.k==='dlg'){const g=DATA.G[sp.i];return {a:'Диалог: '+g.t,b:g.d}}
+    if(sp.k==='bt')return btDescribe(sp);
     if(sp.k==='det'){const c=DATA.K.find(x=>x.id===sp.c);const q=c.q[sp.q];return {a:`${q[1]} → ${q[2][0]}`,b:'Досие: '+c.t}}
     if(sp.k==='tour'){const c=DATA.TO.find(x=>x.id===sp.c);const st=c.st[sp.s];
       return {a:st.k==='C'?`${st.q} → ${st.o[0]}`:st.k==='B'?st.c.join(' '):fillAll(st.q),b:'Ситуация: '+c.t}}
@@ -1569,6 +1571,7 @@ const TABINFO={stories:'Бай Ганьо пътува до Лондон: 4 ис
   mix:'Всички упражнения, смесени в рунд от 14 задачи: значения, диалози, попълване, словоформи, синоними и антоними, трансформации, дълги изречения.',
   cat:'Подредете блокчета с думи в групи – по теми или по граматика.',
   det:'Прочетете полицейско досие и отговорете на въпросите на детектива: Who, Where, How long…',
+  trap:'Лъжливи приятели (magazine не е магазин) и грешките, които българите правят най-често: I am agree, explain me…',
   tour:'Питайте и давайте упътване, описвайте мястото и планирайте времето си.',
   gram:'Прости обяснения на граматичните термини с примери.',
   vocab:'Всички думи с превод, теми и вашия напредък.',
@@ -2662,9 +2665,9 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   const MQ=window.matchMedia('(max-width:700px)');
   const RM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   if(!S.lw||typeof S.lw!=='object')S.lw={};
-  const GAMES=['path','stories','pics','mix','phr','blitz','cat','det','tour','drill','gram'];
-  const GICON={stories:'📖',path:'👣',pics:'🖼️',mix:'🔀',phr:'🧳',blitz:'⚡',cat:'🗂️',det:'🕵️',tour:'🧭',gram:'💡'};
-  const GCOL={stories:'var(--tab-blue-soft)',path:'var(--rose-soft)',pics:'var(--tab-red-soft)',mix:'var(--rose-soft)',phr:'var(--tab-green-soft)',blitz:'var(--gold-soft)',cat:'var(--gold-soft)',det:'var(--tab-blue-soft)',tour:'var(--tab-green-soft)',gram:'var(--gold-soft)'};
+  const GAMES=['path','stories','pics','mix','phr','blitz','cat','det','tour','trap','drill','gram'];
+  const GICON={trap:'🪤',stories:'📖',path:'👣',pics:'🖼️',mix:'🔀',phr:'🧳',blitz:'⚡',cat:'🗂️',det:'🕵️',tour:'🧭',gram:'💡'};
+  const GCOL={trap:'var(--tab-red-soft)',stories:'var(--tab-blue-soft)',path:'var(--rose-soft)',pics:'var(--tab-red-soft)',mix:'var(--rose-soft)',phr:'var(--tab-green-soft)',blitz:'var(--gold-soft)',cat:'var(--gold-soft)',det:'var(--tab-blue-soft)',tour:'var(--tab-green-soft)',gram:'var(--gold-soft)'};
   GNAME.today='Днес';
   TABINFO.today='Един бутон: рунд от 30 задачи – преговор, грешки, нови думи и задачи от всички игри. Пази се, ако го прекъснете.';
   const tabName=k=>(TABS.find(t=>t[0]===k)||[k,GNAME[k]||k])[1];
@@ -6341,6 +6344,73 @@ const LS_GQ={
   });
   try{if(S.tab==='slush')renderPanel()}catch(e){}
 })();
+;
+/* ===== Капани за българи: false friends and the mistakes Bulgarians make most often =====
+   Tasks (review keys): §Bs<id> false friend in a sentence · §Bm<id> what does the false friend mean · §Be<id> find the mistake */
+const BTF=new Map(((DATA.BT&&DATA.BT.f)||[]).map(x=>[x.id,x])),BTE=new Map(((DATA.BT&&DATA.BT.e)||[]).map(x=>[x.id,x]));
+function btSpec(t,id){if(t==='e')return BTE.has(id)?{k:'bt',t,id}:null;const f=BTF.get(id);return f&&!(t==='m'&&f.nom)?{k:'bt',t,id}:null}
+const btKey=sp=>'§B'+sp.t+sp.id;
+const btToks=s=>s.split(' ').map(w=>({w:w.replace(/\*/g,''),bad:/^\*.*\*[.,!?]?$/.test(w)}));
+function btDescribe(sp){
+  if(sp.t==='e'){const e=BTE.get(sp.id);return {a:e.fix?e.s.replace(/\*/g,'')+' → '+e.fix:e.s,b:'Намери грешката · '+e.tr}}
+  const f=BTF.get(sp.id);return sp.t==='m'?{a:`${f.w} = ${f.wb}`,b:`Лъжлив приятел (не е „${f.b}")`}:{a:f.s.replace('___',f.r),b:f.tr};
+}
+KINDS.bt='Капани за българи';
+LREND.bt=function(sp,q,score,next){
+  const done=(ok,parts)=>{score(ok);rec(null,ok,btKey(sp));
+    q.append(h('div',{class:'fb '+(ok?'ok':'bad')},h('span',{class:'h'},ok?'Вярно!':'Не съвсем.'),...parts.filter(Boolean)),h('button',{class:'btn rose',onclick:next},'Напред →'));
+    q.lastChild.focus()};
+  if(sp.t==='e'){
+    const e=BTE.get(sp.id);const toks=btToks(e.s);let locked=false;
+    q.append(h('p',{class:'tr-ask'},'Докоснете грешната дума. Ако изречението е вярно – „Няма грешка".'));
+    const pool=h('div',{class:'pool tr-pool'});const none=h('button',{type:'button',class:'btn alt tr-none'},'✓ Няма грешка');
+    const finish=(ok,el)=>{if(locked)return;locked=true;
+      pool.querySelectorAll('.tile').forEach((t,i)=>{t.disabled=true;if(toks[i].bad)t.classList.add(el===t?'ok':'miss')});
+      if(el&&el!==none&&!ok)el.classList.add('bad');none.disabled=true;if(el===none)none.classList.add(ok?'ok':'bad');
+      done(ok,[e.fix?h('span',null,'Правилно: ',h('b',null,e.fix),' ',spkBtn(e.fix)):h('span',null,h('b',null,e.s),' ',spkBtn(e.s)),h('span',{class:'tr'},e.tr),h('span',{class:'tip'},e.n)])};
+    toks.forEach(t=>{const b=h('button',{type:'button',class:'tile'},t.w);b.addEventListener('click',()=>finish(t.bad,b));pool.append(b)});
+    none.addEventListener('click',()=>finish(!e.fix,none));
+    q.append(pool,h('div',{class:'opts'},none));
+    return;
+  }
+  const f=BTF.get(sp.id);
+  if(sp.t==='m'){
+    q.append(h('div',{class:'sent'},'Какво означава ',h('b',null,f.w),'?'));
+    answerUI(q,{options:f.ob,answer:f.ob[0],typed:false,gapEl:h('span'),onAnswer:ok=>done(ok,[h('span',null,h('b',null,`${f.w} = ${f.wb}`)),h('span',{class:'tip'},f.n)])});
+    return;
+  }
+  const sn=sentNode(f.s);q.append(sn.node);
+  answerUI(q,{options:f.o,answer:f.o[0],typed:false,gapEl:sn.gap,onAnswer:ok=>done(ok,[h('span',null,'Правилно: ',h('b',null,f.s.replace('___',f.r)),' ',spkBtn(f.s.replace('___',f.r))),h('span',{class:'tr'},f.tr),h('span',{class:'tip'},f.n)])});
+};
+/* a round: items you got wrong first, then ones you have not met, then the rest */
+function btRound(kind,n){
+  const all=[];
+  if(kind!=='e'){BTF.forEach(f=>{all.push({k:'bt',t:'s',id:f.id});if(!f.nom)all.push({k:'bt',t:'m',id:f.id})})}
+  if(kind!=='f'){BTE.forEach(e=>all.push({k:'bt',t:'e',id:e.id}))}
+  const rank=sp=>{const k=btKey(sp);return S.miss[k]?0:S.sr[k]?2:1};
+  const pick=[];
+  [0,1,2].forEach(r=>shuffle(all.filter(sp=>rank(sp)===r)).forEach(sp=>{if(pick.length<n&&!(sp.t!=='e'&&pick.some(x=>x.t!=='e'&&x.id===sp.id)))pick.push(sp)}));
+  return shuffle(pick);
+}
+window.gTrap=function(p){
+  p.append(...head('Капани за българи','Думи, които звучат познато, но значат друго, и грешките, които българите правят най-често.',
+    '<b>Как работи:</b> „Лъжливи приятели" са английски думи, които приличат на български, но значат нещо друго (magazine е списание, а не магазин). В „Намери грешката" докосвате думата, която е сгрешена – или „Няма грешка". Грешките отиват в „Преговор и грешки".'));
+  const rb=h('div'),area=h('div');p.append(rb,area);
+  const R=S.run.trap;
+  if(R&&R.kind==='quiz'){rb.replaceChildren(resumeBar('trap',renderPanel));resumeQuiz(area,'trap',renderPanel);return}
+  if(R)delete S.run.trap;
+  const go=(kind,n)=>startQuiz(area,'trap',btRound(kind,n),renderPanel);
+  area.append(h('section',{class:'sect'},h('h3',null,'Упражнения'),
+    h('div',{class:'opts'},h('button',{class:'btn rose',type:'button',onclick:()=>go('all',12)},'▶ Смесен рунд · 12'),
+      h('button',{class:'btn alt',type:'button',onclick:()=>go('f',10)},'🪤 Лъжливи приятели · 10'),
+      h('button',{class:'btn alt',type:'button',onclick:()=>go('e',10)},'🔍 Намери грешката · 10'))));
+  const list=h('div',{class:'tr-list'},[...BTF.values()].map(f=>h('div',{class:'tr-card'},
+    h('div',{class:'tr-w'},h('b',null,f.w),' ',spkBtn(f.w),h('span',{class:'tr-ne'},'≠ '+f.b)),
+    h('div',{class:'tr-m'},h('span',null,h('b',null,f.w),' = '+f.wb)),
+    h('div',{class:'tr-m'},h('span',null,f.b+' = '),h('b',null,f.r)))));
+  area.append(h('section',{class:'sect'},h('h3',null,'Лъжливи приятели'),h('p',{class:'muted'},'Изглеждат като български думи, но значат друго.'),list));
+};
+
 ;
 /* PWA: offline + автоматично обновяване */
 if('serviceWorker' in navigator){(function(){var had=!!navigator.serviceWorker.controller,done=false;

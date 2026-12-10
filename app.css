@@ -2165,3 +2165,16 @@ body.lsdocked .gfab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!importan
 .lsme h3{margin:0}
 .lsme .btn{align-self:flex-start}
 @media (prefers-reduced-motion:reduce){.lsen,.lw{transition:none}}
+
+/* ===== Капани за българи ===== */
+.tr-ask{margin:4px 0 8px;color:var(--muted);font-size:14px}
+.tr-pool .tile{font-weight:600}
+.tr-pool .tile.miss{outline:2px dashed var(--bad);outline-offset:2px}
+.tr-none.ok{background:var(--ok-soft);border-color:var(--ok)}
+.tr-none.bad{background:var(--bad-soft);border-color:var(--bad)}
+.tr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tr-card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.tr-w{display:flex;align-items:center;gap:6px;font-size:18px;flex-wrap:wrap}
+.tr-ne{margin-left:auto;color:var(--rose);font-size:14px;font-weight:600}
+.tr-m{font-size:14px;color:var(--muted)}
+.tr-m b{color:var(--ink)}
