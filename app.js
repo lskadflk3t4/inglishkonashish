@@ -302,14 +302,17 @@ const FIX=IX(DATA.F),TRIX=IX(DATA.TR),MIX=IX(DATA.M),WIX=IX(DATA.W);
    keys: an English word, or "§" + type + reference for whole tasks:
    §F12 fill-in · §W3|1 word form · §Y<a|b|lv|syn> synonym · §T5 transformation · §M7 long sentence
    §G<id> dialogue · §K<case>|<q> detective question · §O<trip>|<step> tourist task */
-const IV=[1,3,7];
+/* review ladder in days. A wrong answer starts the ladder again from 1 day. A new word answered
+   right for the first time also gets on the ladder, so every word you meet comes back until it sticks.
+   After the 90-day step the item is retired. */
+const IV=[1,3,7,16,35,90];
 function srMark(k,ok){
   const tn=tnum();const r=S.sr[k];
   if(!ok){S.miss[k]=(S.miss[k]||0)+1;S.sr[k]={b:0,due:tn+1,ok:0};return}
-  if(!r)return;
+  if(!r){if(!k.startsWith('§')&&byEn[k])S.sr[k]={b:0,due:tn+IV[0],ok:tn};return}
   if(S.miss[k]&&r.ok&&r.ok!==tn)delete S.miss[k];   // right on two different days → off the list
   if(r.due<=tn){
-    if((r.b||0)>=IV.length-1){if(!S.miss[k]){delete S.sr[k];return}}   // passed the 7-day review → done
+    if((r.b||0)>=IV.length-1){if(!S.miss[k]){delete S.sr[k];return}}   // passed the 90-day review → done
     else r.b=(r.b||0)+1;
   }
   r.ok=tn;r.due=tn+IV[r.b||0];
@@ -329,6 +332,9 @@ function migrate(){
   for(const k of ['log','days','sr','run','frz','badges','redo','fzw'])if(!S[k]||typeof S[k]!=='object')S[k]=DEF()[k];
   if(!Array.isArray(S.log))S.log=[];
   for(const k in S.sr){if((S.sr[k].b||0)>IV.length-1)S.sr[k].b=IV.length-1}
+  /* v2 of the review ladder: words you already got right once (before every word went on the ladder) come back
+     too – spread over three weeks, so the review list does not explode on the day of the update */
+  if((S.srv||0)<2){let i=0;for(const w of Object.keys(S.w||{})){if((S.w[w]||0)>=1&&!S.sr[w]&&byEn[w]){S.sr[w]={b:1,due:tn+1+(i++%21),ok:0}}}S.srv=2}
   S.goal=goalTier(S.goal);applyFreeze();
   if(!S.badges||typeof S.badges!=='object')S.badges={};
   DATA.T.forEach((t,i)=>{if(!S.badges[i]){const ws=V.filter(v=>v.t===i);if(ws.length&&ws.every(learnedW))S.badges[i]=today()}});
@@ -1471,7 +1477,7 @@ function describe(sp){
 function whenTxt(due){const d=due-tnum();return d<=0?'за преговор днес':d===1?'преговор утре':`преговор след ${d} дни`}
 function gMiss(p){
   p.append(...head('Преговор и грешки','Тук се събира всичко, което сте сбъркали: думи, изречения, въпроси от досиетата и задачи от пътешествията.',
-    '<b>Как работи:</b> всяка грешка идва тук. Сбърканата задача се връща за преговор след 1, 3 и 7 дни. Тя излиза от списъка с грешки, когато я решите вярно в <b>два различни дни</b>.'));
+    '<b>Как работи:</b> всяка грешка идва тук. Сбърканата задача се връща за преговор след 1, 3, 7, 16, 35 и 90 дни. Всяка нова дума, която познаете, също влиза в този график. Тя излиза от списъка с грешки, когато я решите вярно в <b>два различни дни</b>.'));
   const rb=h('div'),area=h('div',{class:'mwrap'});p.append(rb,area);
   const R=S.run.miss;
   if(R&&R.kind==='quiz'){rb.replaceChildren(resumeBar('miss',renderPanel));resumeQuiz(area,'miss',renderPanel);return}
@@ -1524,7 +1530,7 @@ function gProg(p){
     h('div',{class:'pcell'},h('span',{class:'lbl'},'Научени думи'),h('strong',null,learned),h('span',{class:'muted'},`от ${V.length}`)),
     h('div',{class:'pcell'},h('span',{class:'lbl'},'Точки'),h('strong',null,S.xp),h('span',{class:'muted'},`най-дълга серия верни: ${S.best}`))));
   p.append(h('div',{class:'opts'},h('span',{class:'lbl'},'Дневна цел'),h('div',{class:'gtiers'},GOALS.map(([n,t])=>
-    h('button',{class:'gtier',type:'button','aria-pressed':goal===n?'true':'false',onclick:()=>{S.goal=n;save();renderStats();renderPanel()}},h('b',null,t),h('span',null,n+' отговора на ден'))))));
+    h('button',{class:'gtier',type:'button','aria-pressed':goal===n?'true':'false',onclick:()=>{S.goal=n;save();renderStats();renderPanel()}},h('b',null,t),h('span',null,n+' отговора на ден'),h('span',null,(n<=40?5:n<=100?8:12)+' нови думи'))))));
   p.append(freezeBox());
   // last 14 days
   const days=[];for(let i=13;i>=0;i--){const t=new Date();t.setDate(t.getDate()-i);days.push(t)}
@@ -2748,6 +2754,9 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   }
   /* Днес: a 40-task round. Reviews and new words first, the rest from every task type, spread out */
   const TODAY_N=30,LISTEN=['lp','lm','ln','ld','lf'];
+  /* new words a day follow the daily goal: Лесна 5 · Нормална 8 · Сериозна 12 */
+  const newPerDay=()=>{const g=S.goal||100;return g<=40?5:g<=100?8:12};
+  window.__newPerDay=newPerDay;
   const CB=()=>!!(window.__comeback&&window.__comeback()),TN=()=>CB()?15:TODAY_N;
   function todayPlan(){
     const okT=k=>{const sp=specOf(k);return sp&&sp.k!=='det'&&sp.k!=='tour'};const BIG=!CB()&&Object.keys(S.miss||{}).filter(okT).length>=30;const due=dueKeys().filter(okT).slice(0,CB()?7:12);
@@ -2755,7 +2764,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     const rev=[...due,...extra].map(specOf).filter(sp=>sp&&sp.k!=='det'&&sp.k!=='tour');
     let nv=0;try{nv=(TTS.v&&TTS.v.length)||speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).length}catch(e){}
     const canHear=!!(TTS&&TTS.ok&&nv);
-    const nw=newWords(CB()?2:BIG?3:5);
+    const nw=newWords(CB()?2:BIG?3:newPerDay());
     const core=rev.length+nw.length+(canHear?nw.filter(v=>v.em).length:0);   // a hear-and-point intro exists only for words with a picture
     return {rev,nw,canHear,mixN:Math.max(0,TN()-core),due:due.length,miss:extra.length};
   }
