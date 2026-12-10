@@ -5227,7 +5227,7 @@ function baiSVG(mood,lvl){
         const resume=cur&&cur.code===L.code;
         const li=h('li',{class:'pn '+st+(z++%2?' r':'')},
           h('button',{type:'button',class:'pnb','aria-label':L.title,onclick:()=>{if(st==='lock'){try{toast(n===2&&pv===1?'🔒 Първо завършете „Първи стъпки"':'🔒 Първо завършете предишния урок')}catch(e){}return}
-              if(resume){S.run.lesson.paused=0;save();renderPanel();return}beginLesson(L.code)}},
+              if(resume){S.run.lesson.paused=0;save();renderPanel();return}if(st==='cur'&&window.__sessGate&&window.__sessGate())return;beginLesson(L.code)}},
             h('span',{class:'pni'},st==='lock'?'🔒':L.icon),st==='done'?h('span',{class:'pns'},'⭐'.repeat(d[L.code])):null),
           h('div',{class:'pnt'},h('b',null,L.title),h('small',null,resume?'▶ Продължете урока':st==='cur'?'▶ Следващ урок':st==='opt'?'По желание':L.sub||'')));
         if(st==='cur')li.append(h('div',{class:'pnbai',html:baiSVG('happy',rankIx())}));
@@ -6665,6 +6665,8 @@ navigator.serviceWorker.ready.then(function(r){
     const nx=nextLesson();if(nx){s.inLes=1;save();window.__P.begin(nx.code);return}
     let it=[];try{it=(window.__todayItems()||[]).slice(0,10)}catch(e){}
     s.run='round';s.items=it;s.res=[];save();draw()}
+  /* tapping the next lesson on the path: the review comes first */
+  window.__sessGate=()=>{const s=settle();if(!s.rev||!s.pic){go();return true}return false};
   window.__sessLessonPassed=()=>{const s=sess();if(s.rev&&s.pic){s.les=1}s.inLes=0;save()};
   window.__sessDoneBtn=()=>{const s=sess();if(!(s.rev&&s.pic&&s.les))return null;
     return h('button',{class:'btn rose huge',type:'button',onclick:()=>goT('today')},'✓ Готово за днес →')};
@@ -6725,6 +6727,11 @@ navigator.serviceWorker.ready.then(function(r){
     let st=0;try{st=dayStreak()}catch(e){}
     return h('div',{class:'sessline'},h('span',{class:'sstreak'},'🔥 '+st+' '+(st===1?'ден':'дни')+' подред'),h('span',{class:'ssteps'},...stepChips()));
   }
+  /* ---------- the bar on top of the path: the day's button + one line ---------- */
+  function sessBar(){
+    const b=h('div',{class:'sessbar'},heroButton(),statusLine());
+    return b;
+  }
   /* ---------- Днес: keep the greeting with Бай Ганьо, the button and one line ---------- */
   function cleanToday(){
     const p=$p();const a=p&&p.querySelector('.today');if(!a||a.dataset.sess)return;
@@ -6740,14 +6747,22 @@ navigator.serviceWorker.ready.then(function(r){
   }
   panelLayer({
     pre(){
-      if(S.tab!=='today'||S.pathView)return;
+      document.querySelectorAll('.setdrawer,.setscrim').forEach(x=>x.remove());document.body.classList.remove('setopen');
+      if(S.tab!=='prog')window.__setKeep=false;
+      if(S.tab!=='today')return;
       const s=sess();
+      /* Днес is the whole path („Първи стъпки" + „Пътят напред"), scrolled to the current lesson */
+      if(!S.pathView&&s.run!=='rev'&&s.run!=='round'&&s.run!=='pic'){S.pathView=1;save()}
+      if(S.pathView)return;
       if(s.run==='rev'||s.run==='round'){const p=$p();try{ttsStop()}catch(e){}p.replaceChildren();runner(p);return true}
       if(s.run==='pic'){const p=$p();try{ttsStop()}catch(e){}p.replaceChildren();pictures(p);return true}
     },
     post(){
       try{
         if(S.tab==='today'&&!S.pathView)cleanToday();
+        if(S.tab==='today'&&S.pathView){const p=$p();if(p.querySelector('.pth')&&!p.querySelector('.sessbar')){
+          const bp=p.querySelector(':scope > .backpill');if(bp)bp.remove();
+          p.prepend(sessBar())}}
         if(S.tab==='games'){const p=$p();const ph=p.querySelector('.phead h2');if(ph&&ph.textContent==='Игри'){ph.textContent='Упражнения';
           const sub=p.querySelector('.phead p');if(sub)sub.textContent='Всичко по желание: допълнителен преговор, флашкарти, слушане и игри.'}
           const hub=p.querySelector('.ghub');
@@ -6776,6 +6791,34 @@ navigator.serviceWorker.ready.then(function(r){
       put();setTimeout(()=>{if(sec.isConnected&&p.querySelector('.azhero')&&sec.previousElementSibling!==p.querySelector('.azhero'))put()},0);
     }catch(e){console.error(e)}
   });
+  /* ---------- Аз: all settings in one drawer (closed by default) ---------- */
+  progLayer(function(p){
+    try{
+      const box=p.querySelector('#setbox');if(!box)return;
+      const body=box.querySelector('.setbody');if(!body)return;
+      /* the reminder and the daily goal are settings too */
+      const rem=p.querySelector(':scope > .remsec');
+      const goal=[...p.querySelectorAll(':scope > .opts')].find(x=>/ДНЕВНА ЦЕЛ|Дневна цел/i.test(x.textContent));
+      const extra=[rem,goal].filter(Boolean);
+      box.hidden=true;box.open=true;
+      const close=h('button',{type:'button',class:'setx','aria-label':'Затвори настройките'},'✕');
+      const panel=h('div',{class:'setdrawer',role:'dialog','aria-modal':'true','aria-label':'Настройки'},
+        h('div',{class:'setdh'},h('b',null,'⚙️ Настройки'),close),h('div',{class:'setdb'},...extra,body));
+      const scrim=h('div',{class:'setscrim'});
+      document.body.append(scrim,panel);
+      const open=quick=>{window.__setKeep=true;document.body.classList.add('setopen');if(quick)panel.classList.add('quick');
+        requestAnimationFrame(()=>{scrim.classList.add('on');panel.classList.add('on')});try{close.focus({preventScroll:true})}catch(e){}};
+      const shut=()=>{window.__setKeep=false;scrim.classList.remove('on');panel.classList.remove('on','quick');document.body.classList.remove('setopen')};
+      close.onclick=shut;scrim.onclick=shut;
+      panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();shut()}});
+      const btn=h('button',{type:'button',class:'setbtn','aria-label':'Настройки',title:'Настройки',onclick:()=>open(false)},'⚙️');
+      const ph=p.querySelector(':scope > .phead');if(ph)ph.append(btn);else p.prepend(btn);
+      p.append(h('button',{type:'button',class:'setrow',onclick:()=>open(false)},h('span',null,'⚙️ Настройки'),h('small',null,'напомняне, дневна цел, глас, текст, тема, резервно копие'),h('span',{class:'la'},'›')));
+      /* a setting that redraws Аз keeps the drawer open */
+      if(window.__setKeep)open(true);
+    }catch(e){console.error(e)}
+  });
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('setopen')){const x=document.querySelector('.setdrawer .setx');if(x)x.click()}});
   /* easy mode now only trims Упражнения */
   try{if(typeof TABINFO==='object'){}}catch(e){}
   try{renderTabs();if(S.tab==='today'||S.tab==='games')renderPanel()}catch(e){}
