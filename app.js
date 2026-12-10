@@ -5424,7 +5424,7 @@ function baiSVG(mood,lvl){
         const resume=cur&&cur.code===L.code;
         const li=h('li',{class:'pn '+st+(z++%2?' r':'')+(L.side?' side':''),'data-code':L.code,'data-k':L.real?(L.step===4?'word':L.step===5?'sb':'listen'):(L.dk||L.kind||'word'),'data-u':n===1?'s1':String(L.unit)},
           h('button',{type:'button',class:'pnb','aria-label':L.title,onclick:()=>{if(st==='lock'){try{toast(n===2&&pv===1?'🔒 Първо завършете „Първи стъпки"':'🔒 Първо завършете предишния урок')}catch(e){}return}
-              if(resume){S.run.lesson.paused=0;save();renderPanel();return}if(st==='cur'&&window.__sessGate&&window.__sessGate())return;beginLesson(L.code)}},
+              if(st==='cur'&&window.__sessGo){window.__sessGo();return}if(resume){S.run.lesson.paused=0;save();renderPanel();return}beginLesson(L.code)}},
             h('span',{class:'pni'},st==='lock'?'🔒':L.icon),st==='done'?h('span',{class:'pns'},(pst(n).crown&&pst(n).crown[L.code])?'👑':'⭐'.repeat(d[L.code])):null),
           h('div',{class:'pnt'},h('b',null,L.title),h('small',null,resume?'▶ Продължете урока':st==='cur'?(L.side?'▶ Странична спирка – може и да я пропуснете':'▶ Следващ урок'):late&&!d[L.code]?'✨ Ново · по желание':skp&&!d[L.code]?'Пропусната · по желание':st==='opt'?'По желание':L.sub||''),
             st==='cur'&&L.side&&!resume?h('button',{type:'button',class:'pskip',onclick:e=>{e.stopPropagation();skipStop(L.code)}},'Пропусни →'):null));
@@ -6926,22 +6926,26 @@ navigator.serviceWorker.ready.then(function(r){
     if(!s.rev){if(!s.keys){s.keys=dueKeys().slice(0,REV_N);s.res=[]}s.run='rev';save();return draw()}
     if(!s.pic){s.run='pic';save();return draw()}
     if(!s.les){s.run=null;save();
-      const live=S.run&&S.run.lesson;
-      if(live){S.run.lesson.paused=0;S.pathView=1;s.inLes=1;save();renderPanel();try{window.scrollTo({top:0})}catch(e){}return}
       const nx=nextLesson();
-      if(nx){s.inLes=1;save();window.__P.begin(nx.code);return}
+      if(openNext(nx))return;
       /* the path is finished: a short mixed round instead of a lesson */
       let it=[];try{it=(window.__todayItems()||[]).slice(0,15).map(x=>x.k?x:null).filter(Boolean)}catch(e){}
       s.run='round';s.items=it;s.res=[];save();return draw()}
     s.run=null;save();draw()}
-  /* "още 5 минути": more review if something is due, else the next lesson */
+  /* the next stop of the road: continue it if it is already started, else start it */
+  function openNext(nx){const s=sess(),live=S.run&&S.run.lesson;
+    if(live&&(!nx||live.code===nx.code)){S.run.lesson.paused=0;S.pathView=1;s.inLes=1;save();renderPanel();try{window.scrollTo({top:0})}catch(e){}return true}
+    if(nx){s.inLes=1;save();window.__P.begin(nx.code);return true}
+    return false}
+  /* "още 5 минути": more review if something is due, then the next lesson */
   function more(){const s=sess();s.extra=1;
-    if(dueN()){s.keys=dueKeys().slice(0,REV_N);s.res=[];s.run='rev';save();return draw()}
-    const nx=nextLesson();if(nx){s.inLes=1;save();window.__P.begin(nx.code);return}
+    if(dueN()){s.keys=dueKeys().slice(0,REV_N);s.res=[];s.run='rev';s.more=1;save();return draw()}
+    const nx=nextLesson();if(openNext(nx))return;
     let it=[];try{it=(window.__todayItems()||[]).slice(0,10)}catch(e){}
     s.run='round';s.items=it;s.res=[];save();draw()}
-  /* tapping the next lesson on the path: the review comes first */
+  /* tapping the next lesson on the path = pressing „Започни": the same steps, one after another */
   window.__sessGate=()=>{const s=settle();if(!s.rev||!s.pic){go();return true}return false};
+  window.__sessGo=()=>{settle();if(isDone())more();else go()};
   window.__sessLessonPassed=()=>{const s=sess();if(s.rev&&s.pic){s.les=1}s.inLes=0;save()};
   window.__sessDoneBtn=()=>{const s=sess();if(!(s.rev&&s.pic&&s.les))return null;
     return h('button',{class:'btn rose huge',type:'button',onclick:()=>goT('today')},'✓ Готово за днес →')};
@@ -6959,7 +6963,7 @@ navigator.serviceWorker.ready.then(function(r){
       if(i>=items.length){s.run=null;if(rev){s.rev=1;s.keys=null}else{s.les=1}s.items=null;save();
         try{const ok=(s.res||[]).filter(Boolean).length;if(items.length)logSession('today',ok,items.length,0)}catch(e){}
         try{toast(rev?'✓ Преговорът е готов':'✓ Рундът е готов')}catch(e){}
-        if(isDone())return draw();return go()}
+        if(isDone()){if(s.more){s.more=0;save();if(openNext(nextLesson()))return}return draw()}return go()}
       const sp=items[i];
       bar.replaceChildren(h('span',null,`${i+1} / ${items.length}`),h('div',{class:'prog'},h('i',{style:`width:${100*i/items.length}%`})));
       card.replaceChildren();
