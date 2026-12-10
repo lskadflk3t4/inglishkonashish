@@ -282,6 +282,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',flush);
 const okLv=()=>true;   // one single level
 const V=DATA.V.map(v=>({en:v[0],bg:v[1],pos:v[2],l:v[3],em:v[4],t:v[5]}));
+/* the number of different words (a word with two meanings, like „watch", is one word) */
+const NWORDS=new Set(V.map(v=>v.en)).size;
 const byEn={};V.forEach(v=>{(byEn[v.en]=byEn[v.en]||[]).push(v)});
 /* two words "clash" when one could be a right answer for the other: they share a Bulgarian meaning
    (болен → ill / sick, карта → map / card) or are listed as synonyms. Clashing words are never offered
@@ -404,7 +406,7 @@ function renderStats(){
     flameChip(),
     h('button',{class:'stat goalc'+(done>=goal?' hit':''),type:'button',title:'Дневна цел – сменете я в „Напредък"',onclick:()=>{S.tab='prog';save();renderTabs();renderPanel()}},
       ring(Math.min(1,done/goal),26,4),'Цел ',h('strong',null,done),' / '+goal),
-    h('span',{class:'stat'},'Научени ',h('strong',null,learned),' / '+V.length),
+    h('span',{class:'stat'},'Научени ',h('strong',null,learned),' / '+NWORDS),
     h('button',{class:'stat sfx'+(opt('sfx',true)?'':' off'),type:'button','aria-pressed':opt('sfx',true)?'true':'false',
       title:opt('sfx',true)?'Звукови ефекти: включени (английският глас не се влияе)':'Звукови ефекти: изключени (английският глас не се влияе)',
       'aria-label':'Звукови ефекти',onclick:()=>{setOpt('sfx',!opt('sfx',true));renderStats();if(opt('sfx',true))sfx('ding')}},opt('sfx',true)?'🔔':'🔕'));
@@ -1481,7 +1483,7 @@ function gGram(p){
 }
 /* ---------- vocab list ---------- */
 function gVocabList(p){
-  p.append(...head('Речник',`Всички ${V.length} думи в програмата, подредени по теми. Цветната точка показва докъде сте стигнали с всяка дума.`,null));
+  p.append(...head('Речник',`Всички ${NWORDS} думи в програмата, подредени по теми. Цветната точка показва докъде сте стигнали с всяка дума.`,null));
   const q=h('input',{class:'search',type:'search',id:'vsearch',placeholder:'Търсене на английски или български…','aria-label':'Търсене'});
   const th=h('select',{id:'vth','aria-label':'Тема'},h('option',{value:'all'},'Всички теми'),DATA.T.map((t,i)=>h('option',{value:i},t[1])));
   if(VOC_T!=null){th.value=String(VOC_T);VOC_T=null}
@@ -1569,7 +1571,7 @@ function gProg(p){
   p.append(h('div',{class:'psum'},
     h('div',{class:'pcell'},h('span',{class:'lbl'},'Дни подред'),h('strong',null,(ds?'🔥 ':'')+ds),h('span',{class:'muted'},`най-много: ${Math.max(S.bestDays||0,ds)}`)),
     h('div',{class:'pcell'},h('span',{class:'lbl'},'Днес'),h('strong',null,`${done} / ${goal}`),h('div',{class:'prog'},h('i',{style:`width:${Math.min(100,100*done/goal)}%`}))),
-    h('div',{class:'pcell'},h('span',{class:'lbl'},'Научени думи'),h('strong',null,learned),h('span',{class:'muted'},`от ${V.length}`)),
+    h('div',{class:'pcell'},h('span',{class:'lbl'},'Научени думи'),h('strong',null,learned),h('span',{class:'muted'},`от ${NWORDS}`)),
     h('div',{class:'pcell'},h('span',{class:'lbl'},'Точки'),h('strong',null,S.xp),h('span',{class:'muted'},`най-дълга серия верни: ${S.best}`))));
   p.append(h('div',{class:'opts'},h('span',{class:'lbl'},'Дневна цел'),h('div',{class:'gtiers'},GOALS.map(([n,t])=>
     h('button',{class:'gtier',type:'button','aria-pressed':goal===n?'true':'false',onclick:()=>{S.goal=n;save();renderStats();renderPanel()}},h('b',null,t),h('span',null,n+' отговора на ден'),h('span',null,(n<=40?5:n<=100?8:12)+' нови думи'))))));
@@ -2836,7 +2838,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   const GICON={trap:'🪤',stories:'📖',path:'👣',pics:'🖼️',mix:'🔀',phr:'🧳',blitz:'⚡',cat:'🗂️',det:'🕵️',tour:'🧭',gram:'💡'};
   const GCOL={trap:'var(--tab-red-soft)',stories:'var(--tab-blue-soft)',path:'var(--rose-soft)',pics:'var(--tab-red-soft)',mix:'var(--rose-soft)',phr:'var(--tab-green-soft)',blitz:'var(--gold-soft)',cat:'var(--gold-soft)',det:'var(--tab-blue-soft)',tour:'var(--tab-green-soft)',gram:'var(--gold-soft)'};
   GNAME.today='Днес';
-  TABINFO.today='Един бутон: днешният преговор и следващата спирка от пътя. Пази се, ако го прекъснете.';
+  TABINFO.today='Един бутон: днешният преговор и следващата спирка от пътя. Пази се, ако го прекъснете. Страничните спирки – капани, картини и Match Madness – може да пропуснете.';
   const tabName=k=>(TABS.find(t=>t[0]===k)||[k,GNAME[k]||k])[1];
   const go=k=>{S.tab=k;save();renderTabs();renderPanel();try{window.scrollTo({top:0,behavior:RM()?'auto':'smooth'})}catch(e){window.scrollTo(0,0)}};
 
@@ -2980,7 +2982,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     const play=()=>{
       const items=todayItems();
       area.replaceChildren();
-      if(!items.length){area.append(h('p',{class:'empty'},'Няма задачи за днес. Изберете игра от „Игри".'));return}
+      if(!items.length){area.append(h('p',{class:'empty'},'Няма задачи за днес. Изберете игра от „Упражнения".'));return}
       startQuiz(area,'today',items,play);
     };
     if(S.run.today&&S.run.today.kind==='quiz'){
@@ -3529,7 +3531,7 @@ window.__offerUpdate=function(apply){
   const hideTypeSw=()=>{if(!opt('noType',true))return;const cb=document.getElementById('mixTy');if(cb){const l=cb.closest('label');if(l)l.remove()}};
 
   /* ================= 10. "Вече можете да кажете…" ================= */
-  const MS=[25,50,100,150,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700,V.length].filter((x,i,a)=>x<=V.length&&a.indexOf(x)===i);
+  const MS=[25,50,100,150,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700,NWORDS].filter((x,i,a)=>x<=NWORDS&&a.indexOf(x)===i);
   const FUN=new Set("a an the i you he she it we they me him her us them my your his its our their is am are was were be do does did not to of in on at and this that there here what who where how can 's n't 'm 're 'll".split(' '));
   const fillAll=t=>t.replace(/\{([^}]*)\}/g,(m,g)=>g.split(';')[0]).replace(/\s*—\s*/g,' ').replace(/\s+([,.!?])/g,'$1').replace(/\s+/g,' ').trim();
   const splitS=t=>(String(t).match(/[^.!?]+[.!?]+/g)||[]).map(x=>x.trim()).filter(Boolean);
@@ -4101,7 +4103,7 @@ function baiSVG(mood,lvl){
     ['case','🧳','Куфар','Цял пакет фрази',pfull],['tea','☕','Чай в пет','1 000 точки',()=>(S.xp||0)>=1000],
     ['bus','🚌','Червен автобус','5 000 точки',()=>(S.xp||0)>=5000],['ben','🕰️','Биг Бен','800 научени думи',()=>learnedN()>=800],
     ['guard','💂','Гвардеец','1 000 научени думи',()=>learnedN()>=1000],['eye','🎡','Лондонско око','20 рунда в Днес',()=>(S.tdN||0)>=20],
-    ['bowler','🎩','Бомбе','Чин „Ракиен майстор"',()=>rankIx()>=7],['flag','🇬🇧','Британско знаме','Всички '+V.length+' думи',()=>learnedN()>=V.length],
+    ['bowler','🎩','Бомбе','Чин „Ракиен майстор"',()=>rankIx()>=7],['flag','🇬🇧','Британско знаме','Всички '+NWORDS+' думи',()=>learnedN()>=NWORDS],
     ['fish','🐟','Риба с картофки','Само от сандъчето',null],['umb','🌂','Чадър','Само от сандъчето',null],['pretzel','🥨','Геврек','Само от сандъчето',null],
     ['honey','🍯','Мед','Само от сандъчето',null],['hedge','🦔','Таралеж','Само от сандъчето',null]];
   const stCount=()=>STK.filter(x=>S.stk&&S.stk[x[0]]).length;
@@ -4294,7 +4296,7 @@ function baiSVG(mood,lvl){
     p.append(h('button',{type:'button',class:'backpill',onclick:()=>goTab('today')},h('span',{'aria-hidden':'true'},'‹'),'Днес'));
     p.append(...head('Колекция','Стикери за постижения и карти за всяка научена дума.',null));
     const mode=opt('albM','stk');
-    p.append(h('div',{class:'seg',style:'align-self:flex-start'},[['stk',`🎖️ Стикери ${stCount()}/${STK.length}`],['cards',`🃏 Карти ${learnedN()}/${V.length}`]].map(([k,t])=>
+    p.append(h('div',{class:'seg',style:'align-self:flex-start'},[['stk',`🎖️ Стикери ${stCount()}/${STK.length}`],['cards',`🃏 Карти ${learnedN()}/${NWORDS}`]].map(([k,t])=>
       h('button',{type:'button','aria-pressed':mode===k?'true':'false',onclick:()=>{setOpt('albM',k);renderPanel()}},t))));
     if(mode==='stk'){
       p.append(h('div',{class:'stgrid'},STK.map(x=>{const got=S.stk&&S.stk[x[0]];
@@ -5755,7 +5757,7 @@ function baiSVG(mood,lvl){
       }
       area.replaceChildren(h('div',{class:'done-card'},h('div',{class:'stars'},[0,1,2].map(i=>h('span',{class:'star'+(i<stars?'':' off')},'⭐'))),
         h('div',{class:'acc'},h('div',{class:'big'},pct+'%'),h('span',{class:'lbl2'},'от първия опит')),
-        h('p',null,L.kind==='mm'?(st.mmMiss===0?'👑 Перфектна стена – короната на частта е ваша!':'Стената падна! Всички двойки са свързани.'):L.kind==='pic'?'Картините са разгадани! Още картини има в Упражнения → Живи картини.':L.trap?'Капанът е обезвреден! Още такива има в Упражнения → Капани за българи.':L.kind==='spec'?'Браво! Правилото вече е ваше.':L.unitRev?'Частта е преговорена – продължаваме напред!':L.kind==='case'?'Случаят е разкрит! Отлична детективска работа.':L.kind==='trip'?'Стигнахте до целта! Следва следващата ситуация.':L.kind==='sb'?'Браво! Подредихте изреченията – следва следващата стъпка.':L.real?'Браво! Урокът е минат – следва следващата стъпка от главата.':L.kind==='listen'?'Браво! Чухте и разбрахте записа. Можете да го чуете пак в Игри → Слушалня.':L.kind==='snd'?'Урокът е завършен!':L.kind==='tr'?'Браво! Вече можете да правите въпроси и отрицания.':L.kind==='gram'?'Браво! Правилото вече е ваше.':L.kind==='story'?(STORIES[L.sid][0]==='Диалог'?'Диалогът е минат! Можете да го чуете пак в Игри → Истории и диалози.':'Историята е прочетена! Можете да я чуете пак в Игри → Истории и диалози.'):`Урокът е завършен – знаете всички ${L.items.length} ${L.kind==='phr'?'изречения':'думи'} от него!`),
+        h('p',null,L.kind==='mm'?(st.mmMiss===0?'👑 Перфектна стена – короната на частта е ваша!':'Стената падна! Всички двойки са свързани.'):L.kind==='pic'?'Картините са разгадани! Още картини има в Упражнения → Живи картини.':L.trap?'Капанът е обезвреден! Още такива има в Упражнения → Капани за българи.':L.kind==='spec'?'Браво! Правилото вече е ваше.':L.unitRev?'Частта е преговорена – продължаваме напред!':L.kind==='case'?'Случаят е разкрит! Отлична детективска работа.':L.kind==='trip'?'Стигнахте до целта! Следва следващата ситуация.':L.kind==='sb'?'Браво! Подредихте изреченията – следва следващата стъпка.':L.real?'Браво! Урокът е минат – следва следващата стъпка от главата.':L.kind==='listen'?'Браво! Чухте и разбрахте записа. Можете да го чуете пак в Упражнения → Слушалня.':L.kind==='snd'?'Урокът е завършен!':L.kind==='tr'?'Браво! Вече можете да правите въпроси и отрицания.':L.kind==='gram'?'Браво! Правилото вече е ваше.':L.kind==='story'?(STORIES[L.sid][0]==='Диалог'?'Диалогът е минат! Можете да го чуете пак в Упражнения → Истории и диалози.':'Историята е прочетена! Можете да я чуете пак в Упражнения → Истории и диалози.'):`Урокът е завършен – знаете всички ${L.items.length} ${L.kind==='phr'?'изречения':'думи'} от него!`),
         (!inP2&&fin(1))?h('div',{class:'pthdone'},'🎓 Завършихте „Първи стъпки"! Следва „Пътят напред" – пътуването на Бай Ганьо до Лондон.'):(inP2&&fin(2))?h('div',{class:'pthdone'},'🏁 Завършихте „Пътят напред"! Оттук нататък бутонът „Започни" в Днес ви дава днешния преговор и кратък рунд от 15 задачи.'):null,
         (window.__sessDoneBtn&&window.__sessDoneBtn())||h('button',{class:'btn rose huge',type:'button',onclick:()=>{renderPanel();try{window.scrollTo({top:0})}catch(e){}}},'Продължи по пътеката →')));
       if(!inP2&&fin(1)&&!S.pathFin){S.pathFin=today();save();try{X.checkStickers(false)}catch(e){}}
@@ -5859,7 +5861,7 @@ function baiSVG(mood,lvl){
     S.unlPend=[];save();const names=pend.map(k=>UNL.find(u=>u[0]===k)).filter(Boolean);
     const ov=h('div',{class:'cleanov',role:'dialog'},h('div',{class:'cc unl'},h('div',{class:'rkfig',html:baiSVG('proud',rankIx())}),h('div',{class:'rkn'},'🔓 Ново!'),
       h('h3',null,names.length===1?'Отключихте „'+names[0][2]+'"':'Отключихте нови упражнения'),
-      names.length>1?h('ul',{class:'unll'},names.map(u=>h('li',null,u[2]))):h('p',null,'Вече ще го срещате в Днес и в Игри.'),
+      names.length>1?h('ul',{class:'unll'},names.map(u=>h('li',null,u[2]))):h('p',null,'Вече ще го срещате в Днес и в Упражнения.'),
       h('button',{class:'btn rose',type:'button',style:'margin-top:12px'},'Супер!')));
     ov.addEventListener('click',()=>ov.remove());document.body.append(ov);try{sfx('fanfare');buzz([20,40,20,40,80])}catch(e){}},1200)}
   const _rec=rec;
