@@ -2244,3 +2244,202 @@ body.lsdocked .gfab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!importan
 body.setopen{overflow:hidden}
 @media (min-width:760px){.setdrawer{left:auto;top:0;bottom:0;width:420px;max-height:none;border-radius:20px 0 0 20px;transform:translateX(105%)}.setdrawer.on{transform:none}}
 @media (prefers-reduced-motion:reduce){.setdrawer,.setscrim{transition:none}}
+
+/* ================= the road (Днес) ================= */
+.rsprite{position:absolute;width:0;height:0;overflow:hidden}
+/* 12: the sky of the time of day, behind everything */
+html:has(body.roadview),body.roadview{background:transparent!important}
+body.roadview .wrap{position:relative;z-index:1}
+body.roadview #panel{background:transparent;border-color:transparent;box-shadow:none;padding-left:6px;padding-right:6px}
+body.roadview #panel > .phead h2,body.roadview #panel > .phead p{color:var(--rinked,#1D2433)}
+.rsky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,var(--s1),var(--s2) 60%,var(--s3))}
+.rsky.t-morning{--s1:#FFC9A6;--s2:#FFE6CC;--s3:#FFF4E6}
+.rsky.t-day{--s1:#8CCBFF;--s2:#C9E8FF;--s3:#EAF6FF}
+.rsky.t-evening{--s1:#6C6DAA;--s2:#C28AB8;--s3:#F5A98F}
+.rsky.t-night{--s1:#0B1430;--s2:#1A2850;--s3:#2C3B66}
+.rsky .sun{position:absolute;right:12%;top:calc(9% - var(--sy,0px));width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#FFF6C2 0 38%,#FFD36B 40% 58%,rgba(255,211,107,0) 70%)}
+.rsky.t-evening .sun{top:auto;bottom:16%;background:radial-gradient(circle,#FFE3A1 0 36%,#FF9E5E 40% 58%,rgba(255,158,94,0) 70%)}
+.rsky.t-morning .sun{top:auto;bottom:22%;left:10%;right:auto}
+.rsky .moon{position:absolute;right:14%;top:8%;width:52px;height:52px;border-radius:50%;background:#FFF3C4;box-shadow:0 0 30px 8px rgba(255,243,196,.35),inset -12px -6px 0 rgba(0,0,0,.08)}
+.rsky .st{position:absolute;border-radius:50%;background:#FFFBE6;animation:rtw 3s ease-in-out infinite}
+@keyframes rtw{0%,100%{opacity:.3}50%{opacity:1}}
+.rsky .scl{position:absolute;opacity:.85;animation:rdrift 90s linear infinite}
+.rsky .scl svg{--cloud:#fff;--cloud2:#E3ECF6}
+.rsky.t-night .scl{opacity:.18}.rsky.t-evening .scl svg{--cloud:#FBE3EC;--cloud2:#D7B9D4}
+.rsky .c0{top:14%;left:-10%;animation-duration:110s}.rsky .c1{top:34%;left:30%;animation-duration:140s}.rsky .c2{top:58%;left:-30%;animation-duration:120s}.rsky .c3{top:80%;left:50%;animation-duration:160s}
+@keyframes rdrift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+
+/* the road and its world */
+.roadwrap{position:relative;isolation:isolate;
+  --shd:rgba(0,0,0,.16);--leaf:#7CC261;--leaf2:#5AA349;--trunk:#8B5A3C;--roof:#D9573B;--roof2:#B2412A;--wall:#F7EAD3;--wall2:#E2CFAE;--win:#9BD1EE;
+  --hill:#A9D58C;--hill2:#8CC673;--mtn:#9AB0C2;--mtn2:#7D96AC;--snow:#fff;--gold:#F2C14E;--gold2:#C99522;--metal:#7E8794;--cloud:#fff;--cloud2:#E3ECF6;
+  --bird:#3E4A5C;--brick:#B85C45;--brick2:#94473A;--slate:#5C6676;--slate2:#475060;--stone:#E2D6BD;--stone2:#C4B391;--lamp:#FFE9A8;--glow:#FFE9A8;--petal:#F28AB2;--foot:rgba(60,50,40,.35)}
+.roadwrap.t-evening{--win:#FFD27A;--lamp:#FFD27A;--glow:#FFB84D;--leaf:#6FA866;--leaf2:#548C53;--hill:#9CBF87;--hill2:#84AD73}
+.roadwrap.t-night{--shd:rgba(0,0,0,.3);--leaf:#3D6B4F;--leaf2:#2E5640;--trunk:#4D3628;--roof:#8A3F33;--roof2:#6E3027;--wall:#6B6A80;--wall2:#575670;--win:#FFD45E;
+  --hill:#33584A;--hill2:#2A4A3E;--mtn:#3D5070;--mtn2:#30415C;--snow:#C9D4E6;--stone:#6E6A7C;--stone2:#57536A;--brick:#6E3E36;--brick2:#5A322C;--slate:#3A4152;--lamp:#FFD45E;--glow:#FFC23D;--bird:#C9D4E6}
+.roadwrap > .pth{position:relative;z-index:2}
+.roadwrap > .pth::before{display:none}
+.rscene{position:absolute;inset:0;z-index:0;pointer-events:none}
+.rroad{position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:visible}
+.rroad .rfade{opacity:.45}
+/* 2: floating islands, one per part */
+.t-night .risland{background-image:none}
+.risland{position:absolute;left:0;right:0;border-radius:42px;background:var(--g1);
+  background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.25) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,rgba(0,0,0,.05) 0 2px,transparent 3px);background-size:38px 38px,52px 52px;
+  box-shadow:0 14px 0 var(--edge),0 26px 40px rgba(0,0,0,.18),inset 0 -6px 0 rgba(0,0,0,.05)}
+.risland::after{content:"";position:absolute;left:8%;right:8%;bottom:-26px;height:14px;border-radius:0 0 50% 50%;background:var(--edge);filter:brightness(.8)}
+.th-village{--g1:#D3EBB4;--edge:#A77F52}
+.th-sofia{--g1:#F3E6B2;--edge:#B89A4A}
+.th-airport{--g1:#D2E8B9;--edge:#8E9399}
+.th-airport::before{content:"";position:absolute;top:0;bottom:0;right:7%;width:46px;background:repeating-linear-gradient(180deg,#B9BEC6 0 60px,#C5CAD1 60px 120px);border-left:3px dashed rgba(255,255,255,.7);border-radius:8px;opacity:.9}
+.th-london{--g1:#E7E1D5;--edge:#9C8F7C}
+.th-detective{--g1:#D4D1DC;--edge:#6F6A80}
+.th-detective::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.55),transparent 60%),radial-gradient(ellipse at 80% 70%,rgba(255,255,255,.45),transparent 55%)}
+.th-countryside{--g1:#D6ECBC;--edge:#A77F52}
+.th-thames{--g1:#DDE8D2;--edge:#8E9A7E}
+.th-park{--g1:#CFEAB5;--edge:#8E9A6E}
+.rriver{position:absolute;top:0;bottom:0;left:3%;width:58px;border-radius:30px;background:linear-gradient(90deg,#7FB3D5,#A9D0EA 50%,#7FB3D5);box-shadow:inset 0 0 0 3px rgba(255,255,255,.5)}
+.t-morning .risland{background-color:color-mix(in srgb,var(--g1),#FFD9A8 14%)}
+.t-evening .risland{background-color:color-mix(in srgb,var(--g1),#B07A9A 22%)}
+.t-night .risland{background-color:color-mix(in srgb,var(--g1),#14203A 62%);--edge:#3A3040}
+.rskyband{position:absolute;left:0;right:0;border-radius:42px;background:linear-gradient(180deg,rgba(255,255,255,.0),rgba(255,255,255,.28) 20%,rgba(255,255,255,.28) 80%,rgba(255,255,255,0))}
+.t-night .rskyband{background:linear-gradient(180deg,transparent,rgba(160,180,230,.12) 20%,rgba(160,180,230,.12) 80%,transparent)}
+/* 3: decorations; they move a little on scroll */
+.rdeco,.rfar,.rlm{position:absolute;will-change:transform}
+.rdeco svg,.rfar svg,.rlm svg{display:block;overflow:visible}
+.rfar{left:50%;margin-left:-160px;width:320px;opacity:.55}
+.rfar.f-mtn{opacity:.75}
+.rfar .rfarsk{width:300px;height:auto;--sil:rgba(70,90,120,.35);fill:var(--sil)}
+.t-night .rfar .rfarsk{--sil:rgba(200,215,240,.2)}
+.rfar .rfarsk .ln{stroke:var(--sil);stroke-width:2;fill:none}
+.d-cloud svg,.d-flyplane svg{filter:drop-shadow(0 6px 4px rgba(0,0,0,.08))}
+/* 4: landmarks */
+.rlm{display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 8px 6px rgba(0,0,0,.15))}
+.rlml{margin-top:2px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#4A3F35;background:rgba(255,255,255,.8);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.t-night .rlml{color:#E9ECF5;background:rgba(20,28,50,.7)}
+
+/* 7 + 8: clay stops */
+.roadwrap .pn{transition:transform .3s}
+.roadwrap .pnb{background:transparent!important;border:0!important;box-shadow:none!important;width:72px;height:72px;animation:none}
+.roadwrap .pnb .nsv{position:absolute;left:-4px;top:-4px;width:80px;height:88px;z-index:-1;overflow:visible}
+.roadwrap .pnb .nfg{transition:transform .12s}
+.roadwrap .pnb:active .nfg{transform:translateY(6px)}
+.roadwrap .pnb:active .pni{transform:translateY(5px)}
+.roadwrap .pni{position:relative;top:-3px;font-size:28px;transition:transform .12s;filter:drop-shadow(0 2px 0 rgba(0,0,0,.12))}
+.roadwrap .pns{bottom:-14px;font-size:12px;letter-spacing:-1px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}
+.roadwrap .pn.cur .pnb{animation:rbreath 2.2s ease-in-out infinite}
+.roadwrap .pn.cur .pnb::after{content:"";position:absolute;left:-10px;top:-10px;right:-10px;bottom:-6px;border-radius:50%;border:4px solid rgba(224,69,107,.45);animation:rring 2.2s ease-out infinite;z-index:-2}
+@keyframes rbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes rring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.roadwrap .pnt{box-shadow:0 3px 10px rgba(0,0,0,.1);border-radius:12px;max-width:min(190px,46vw)}
+.roadwrap .pn.lock .pnb{opacity:1}
+.roadwrap .pn.lock .pnt{opacity:.85}
+.roadwrap .pn[data-shape="book"] .pni,.roadwrap .pn[data-shape="folder"] .pni{top:2px}
+.roadwrap .pn[data-shape="phones"] .pni{top:5px;font-size:24px}
+.roadwrap .pn[data-shape="bubble"] .pni{top:-6px}
+.roadwrap .pn[data-shape="postcard"] .pni{left:-6px}
+.roadwrap .pnbai{z-index:3}
+/* 13: a just-passed stop flips to gold */
+.roadwrap .pn.justdone .pnb{animation:rflip 1.1s cubic-bezier(.3,.8,.3,1)}
+@keyframes rflip{0%{transform:perspective(300px) rotateY(0) scale(1)}50%{transform:perspective(300px) rotateY(180deg) scale(1.25)}100%{transform:perspective(300px) rotateY(360deg) scale(1)}}
+.rconf{position:fixed;inset:0;z-index:30000;pointer-events:none;width:100vw;height:100vh}
+.rpostov{position:fixed;inset:0;z-index:30001;display:grid;place-items:center;background:rgba(10,14,20,.45);padding:20px;animation:rfade .25s}
+@keyframes rfade{from{opacity:0}to{opacity:1}}
+.rpost{position:relative;width:min(360px,92vw);background:#FFFBF2;border-radius:10px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;gap:8px;transform:rotate(-2deg);animation:rpost .5s cubic-bezier(.2,.9,.3,1.2);
+  background-image:repeating-linear-gradient(135deg,#D62612 0 10px,#fff 10px 20px,#00966E 20px 30px,#fff 30px 40px);background-size:100% 8px;background-repeat:no-repeat;background-position:0 0;border:1px solid #E8DFC9}
+@keyframes rpost{from{transform:translateY(60px) rotate(-8deg);opacity:0}to{transform:rotate(-2deg);opacity:1}}
+.rpost .rpstamp{position:absolute;right:12px;top:16px;width:56px;height:62px;border:2px dashed #C8325A;border-radius:4px;display:grid;place-items:center;background:#fff;transform:rotate(6deg)}
+.rpost .rpart{margin-top:10px}
+.rpost .rptxt{text-align:center}.rpost .rptxt small{color:#8A7C66;font-weight:700}.rpost h3{margin:4px 0;color:#2B2433}.rpost p{margin:0 0 10px;color:#5B5249}
+/* 9: Бай Ганьо walking */
+.rwalker{position:absolute;left:0;top:0;width:48px;height:54px;z-index:5;pointer-events:none}
+.rwalker .rwb{width:100%;height:100%;animation:rbob .32s ease-in-out infinite alternate;transform-origin:50% 100%}
+.rwalker svg{width:100%;height:100%}
+@keyframes rbob{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-4px) rotate(5deg)}}
+
+/* 5: part headers as road signs on posts */
+.roadwrap li.punit{width:fit-content;max-width:86%;margin:34px auto 30px;padding:10px 14px 10px 10px;background:#0F7A4F;color:#fff;border:3px solid #fff;border-radius:12px;outline:2px solid #0F7A4F;
+  box-shadow:0 6px 0 #0A5638,0 16px 24px rgba(0,0,0,.22);z-index:3}
+.roadwrap li.punit::before{content:"";position:absolute;left:24%;right:24%;top:calc(100% + 5px);height:28px;border-radius:0;background:linear-gradient(90deg,#8D949C 0 7px,transparent 7px calc(100% - 7px),#8D949C calc(100% - 7px));z-index:-1}
+.roadwrap li.punit .pui{background:#fff;color:#0F7A4F;box-shadow:none}
+.roadwrap li.punit small{color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.04em;font-size:10.5px}
+.roadwrap li.punit b{color:#fff}
+.roadwrap li.punit .pup{background:#fff;color:#0F7A4F}
+.roadwrap li.punit.ok,.roadwrap li.punit.now{background:#0F7A4F;border-color:#fff}
+.roadwrap li.punit.ok{outline-color:#0F7A4F}
+.roadwrap li.punit.now{outline:3px solid #FFD24A}
+.roadwrap li.punit[data-u="8"],.roadwrap li.punit[data-u="9"],.roadwrap li.punit[data-u="10"],.roadwrap li.punit[data-u="11"],.roadwrap li.punit[data-u="12"],.roadwrap li.punit[data-u="13"],.roadwrap li.punit[data-u="14"],.roadwrap li.punit[data-u="15"]{background:#1F5FA8;outline-color:#1F5FA8;box-shadow:0 6px 0 #164580,0 16px 24px rgba(0,0,0,.22)}
+.roadwrap li.punit[data-u="8"] .pui,.roadwrap li.punit[data-u="9"] .pui,.roadwrap li.punit[data-u="10"] .pui,.roadwrap li.punit[data-u="11"] .pui,.roadwrap li.punit[data-u="12"] .pui,.roadwrap li.punit[data-u="13"] .pui,.roadwrap li.punit[data-u="14"] .pui,.roadwrap li.punit[data-u="15"] .pui{color:#1F5FA8}
+.roadwrap li.punit[data-u="100"],.roadwrap li.punit[data-u="101"]{background:#7B4A28;outline-color:#7B4A28;box-shadow:0 6px 0 #5A341B,0 16px 24px rgba(0,0,0,.22)}
+.roadwrap li.punit[data-u="100"] .pui,.roadwrap li.punit[data-u="101"] .pui{color:#7B4A28}
+.roadwrap li.pstage{width:fit-content;max-width:94%;margin:36px auto 30px;background:#1F4E9A;color:#fff;border:3px solid #fff;outline:2px solid #1F4E9A;border-radius:14px;box-shadow:0 7px 0 #153A73,0 18px 28px rgba(0,0,0,.25);z-index:3}
+.roadwrap li.pstage::after{content:"";position:absolute;left:8%;right:8%;top:calc(100% + 5px);height:30px;background:linear-gradient(90deg,#8D949C 0 8px,transparent 8px calc(100% - 8px),#8D949C calc(100% - 8px));z-index:-1}
+.roadwrap li.pstage *{color:#fff}
+.roadwrap li.pstage .psi{background:#fff}
+.roadwrap li.pstage .pup{background:#fff;color:#1F4E9A}
+.roadwrap li.pstage span:not(.psi):not(.pup){color:rgba(255,255,255,.85)}
+/* 6: kilometre stones */
+.kms{position:absolute;right:-6px;bottom:-36px;width:34px;height:40px;border-radius:16px 16px 4px 4px;background:linear-gradient(180deg,#D62612 0 30%,#fff 30%);border:2px solid #C9C4BA;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:2px;box-shadow:0 4px 0 #A9A398;line-height:1;z-index:2}
+.kms b{font-size:10px;color:#2B2433!important}.kms small{font-size:8px;color:#5B5249!important;text-transform:none!important;letter-spacing:0!important}
+.kmtop{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--ink)}
+.kmst{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;width:46px;height:52px;border-radius:20px 20px 5px 5px;background:linear-gradient(180deg,#D62612 0 28%,#fff 28%);border:2px solid #C9C4BA;box-shadow:0 4px 0 #A9A398;padding-bottom:4px;font-style:normal;line-height:1}
+.kmst b{font-size:14px;color:#2B2433}.kmst small{font-size:9px;color:#5B5249}
+body.roadview .pthead{background:rgba(255,255,255,.75);border-radius:14px;padding:8px 12px}
+body.roadview #panel > .phead{background:rgba(255,255,255,.75);border-radius:14px;padding:8px 12px}
+
+/* 10: the boarding pass */
+.sessbar.ticket{position:sticky;top:6px;z-index:40;margin:0 0 14px;padding:12px 14px 10px;border-radius:16px;background:#FFFDF7;color:#2B2433;
+  box-shadow:0 10px 24px rgba(0,0,0,.16),0 2px 0 #E8DFC9;border:1px solid #EFE5CF;
+  -webkit-mask:radial-gradient(circle at 0 calc(100% - 46px),transparent 9px,#000 9.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% calc(100% - 46px),transparent 9px,#000 9.5px) right/51% 100% no-repeat;
+  mask:radial-gradient(circle at 0 calc(100% - 46px),transparent 9px,#000 9.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% calc(100% - 46px),transparent 9px,#000 9.5px) right/51% 100% no-repeat;
+  overflow:hidden;transition:padding .2s}
+.ticket .tkhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ticket .tkair{display:flex;flex-direction:column;line-height:1.15}
+.ticket .tkair b{font-size:12px;letter-spacing:.12em;color:#C8325A}
+.ticket .tkroute{font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#6B6152}
+.ticket .tstart{margin:0;width:100%}
+.ticket .tkperf{margin:10px -14px 8px;border-top:2px dashed #E2D6BC}
+.ticket .tkstubs{display:flex;gap:8px}
+.ticket .tkbox{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:1.5px solid #EADFC6;border-radius:10px;background:#FFF8EA;min-height:58px}
+.ticket .tkbox small{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8A7C66}
+.ticket .tkwait{font-size:20px;opacity:.35;filter:grayscale(1)}
+.ticket .tkstamp{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:2.5px solid #C8325A;color:#C8325A;transform:rotate(-14deg);position:relative;animation:rstamp .35s cubic-bezier(.3,1.6,.5,1)}
+.ticket .tkstamp b{font-size:18px;line-height:1}.ticket .tkstamp i{position:absolute;font-style:normal;font-size:10px;bottom:-2px;right:-6px}
+@keyframes rstamp{from{transform:rotate(-14deg) scale(2);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+.ticket .bigstamp{position:absolute;right:10px;top:66px;padding:3px 12px;border:4px double #C8325A;color:#C8325A;font-weight:900;font-size:18px;letter-spacing:.1em;transform:rotate(-12deg);border-radius:8px;background:rgba(255,253,247,.6);pointer-events:none;animation:rstamp2 .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rstamp2{from{transform:rotate(-12deg) scale(2.2);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:.92}}
+.ticket .sessdone{gap:2px}
+.ticket .sessmore{color:#C8325A;text-shadow:none}
+.ticket.mini{padding:8px 12px 8px}
+.ticket.mini .tkperf,.ticket.mini .tkstubs,.ticket.mini .tkroute,.ticket.mini .sessmore{display:none}
+.ticket.mini .tkhead{margin-bottom:4px}
+.ticket.mini .tstart .tsw span{display:none}
+.ticket.mini .bigstamp{top:6px;font-size:14px;padding:2px 8px}
+.ticket.mini{-webkit-mask:none;mask:none}
+/* 11: the living fire */
+.firew{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:#2B2433}
+.firew b{font-size:18px}.firew small{font-size:11px;color:#8A7C66}
+.fire{display:inline-block;width:38px;height:40px}
+.fire svg{width:100%;height:100%;overflow:visible}
+.fire .fl{transform-origin:25px 38px;animation:rflick 1.1s ease-in-out infinite alternate}
+.fire.lv3,.fire.lv4{width:46px;height:48px}
+.fire .spk{animation:rspk 1.6s ease-out infinite}
+@keyframes rflick{0%{transform:scaleY(1) skewX(0)}50%{transform:scaleY(1.08) skewX(-3deg)}100%{transform:scaleY(.94) skewX(3deg)}}
+@keyframes rspk{from{transform:translateY(0);opacity:1}to{transform:translateY(-10px);opacity:0}}
+
+/* dark theme: keep the labels and the ticket readable */
+:root[data-theme="dark"] .ticket{background:#2A2733;color:#F1ECE2;border-color:#3A3645}
+:root[data-theme="dark"] .ticket .tkbox{background:#332F3D;border-color:#45405A}
+:root[data-theme="dark"] .firew{color:#F1ECE2}
+:root[data-theme="dark"] body.roadview .pthead,:root[data-theme="dark"] body.roadview #panel > .phead{background:rgba(30,32,44,.75)}
+:root[data-theme="dark"] body.roadview #panel > .phead h2{color:#F1ECE2}
+
+/* calm version */
+@media (prefers-reduced-motion:reduce){
+  .rsky .scl,.rsky .st,.fire .fl,.fire .spk,.roadwrap .pn.cur .pnb,.roadwrap .pn.cur .pnb::after,.ticket .tkstamp,.ticket .bigstamp,.roadwrap .pn.justdone .pnb,.rpost,.rwalker .rwb{animation:none!important}
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ticket{background:#2A2733;color:#F1ECE2;border-color:#3A3645}
+  :root:not([data-theme="light"]) .ticket .tkbox{background:#332F3D;border-color:#45405A}
+  :root:not([data-theme="light"]) .firew{color:#F1ECE2}
+  :root:not([data-theme="light"]) body.roadview .pthead,:root:not([data-theme="light"]) body.roadview #panel > .phead{background:rgba(30,32,44,.75)}
+  :root:not([data-theme="light"]) body.roadview #panel > .phead h2{color:#F1ECE2}}
