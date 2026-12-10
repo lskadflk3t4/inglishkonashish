@@ -2512,6 +2512,126 @@ function flashDeck(area,pool,onEnd){
 /* ---------- boot ---------- */
 if(['fill','fam','syn','trans','multi','mean','dlg','listen','cat'].includes(S.tab))S.tab='mix';
 if(S.run&&S.run.listen)delete S.run.listen;
+/* ===== Капани за българи: false friends and the mistakes Bulgarians make most often =====
+   Tasks (review keys): §Bs<id> false friend in a sentence · §Bm<id> what does the false friend mean · §Be<id> find the mistake */
+const BTF=new Map(((DATA.BT&&DATA.BT.f)||[]).map(x=>[x.id,x])),BTE=new Map(((DATA.BT&&DATA.BT.e)||[]).map(x=>[x.id,x]));
+function btSpec(t,id){if(t==='e')return BTE.has(id)?{k:'bt',t,id}:null;const f=BTF.get(id);return f&&!(t==='m'&&f.nom)?{k:'bt',t,id}:null}
+const btKey=sp=>'§B'+sp.t+sp.id;
+const btToks=s=>s.split(' ').map(w=>({w:w.replace(/\*/g,''),bad:/^\*.*\*[.,!?]?$/.test(w)}));
+function btDescribe(sp){
+  if(sp.t==='e'){const e=BTE.get(sp.id);return {a:e.fix?e.s.replace(/\*/g,'')+' → '+e.fix:e.s,b:'Намери грешката · '+e.tr}}
+  const f=BTF.get(sp.id);return sp.t==='m'?{a:`${f.w} = ${f.wb}`,b:`Лъжлив приятел (не е „${f.b}")`}:{a:f.s.replace('___',f.r),b:f.tr};
+}
+KINDS.bt='Капани за българи';
+LREND.bt=function(sp,q,score,next){
+  const done=(ok,parts)=>{score(ok);rec(null,ok,btKey(sp));
+    q.append(h('div',{class:'fb '+(ok?'ok':'bad')},h('span',{class:'h'},ok?'Вярно!':'Не съвсем.'),...parts.filter(Boolean)),h('button',{class:'btn rose',onclick:next},'Напред →'));
+    q.lastChild.focus()};
+  if(sp.t==='e'){
+    const e=BTE.get(sp.id);const toks=btToks(e.s);let locked=false;
+    q.append(h('p',{class:'tr-ask'},'Докоснете грешната дума. Ако изречението е вярно – „Няма грешка".'));
+    const pool=h('div',{class:'pool tr-pool'});const none=h('button',{type:'button',class:'btn alt tr-none'},'✓ Няма грешка');
+    const finish=(ok,el)=>{if(locked)return;locked=true;
+      pool.querySelectorAll('.tile').forEach((t,i)=>{t.disabled=true;if(toks[i].bad)t.classList.add(el===t?'ok':'miss')});
+      if(el&&el!==none&&!ok)el.classList.add('bad');none.disabled=true;if(el===none)none.classList.add(ok?'ok':'bad');
+      done(ok,[e.fix?h('span',null,'Правилно: ',h('b',null,e.fix),' ',spkBtn(e.fix)):h('span',null,h('b',null,e.s),' ',spkBtn(e.s)),h('span',{class:'tr'},e.tr),h('span',{class:'tip'},e.n)])};
+    toks.forEach(t=>{const b=h('button',{type:'button',class:'tile'},t.w);b.addEventListener('click',()=>finish(t.bad,b));pool.append(b)});
+    none.addEventListener('click',()=>finish(!e.fix,none));
+    q.append(pool,h('div',{class:'opts'},none));
+    return;
+  }
+  const f=BTF.get(sp.id);
+  if(sp.t==='m'){
+    q.append(h('div',{class:'sent'},'Какво означава ',h('b',null,f.w),'?'));
+    answerUI(q,{options:f.ob,answer:f.ob[0],typed:false,gapEl:h('span'),onAnswer:ok=>done(ok,[h('span',null,h('b',null,`${f.w} = ${f.wb}`)),h('span',{class:'tip'},f.n)])});
+    return;
+  }
+  const sn=sentNode(f.s);q.append(sn.node);
+  answerUI(q,{options:f.o,answer:f.o[0],typed:false,gapEl:sn.gap,onAnswer:ok=>done(ok,[h('span',null,'Правилно: ',h('b',null,f.s.replace('___',f.r)),' ',spkBtn(f.s.replace('___',f.r))),h('span',{class:'tr'},f.tr),h('span',{class:'tip'},f.n)])});
+};
+/* a round: items you got wrong first, then ones you have not met, then the rest */
+function btRound(kind,n){
+  const all=[];
+  if(kind!=='e'){BTF.forEach(f=>{all.push({k:'bt',t:'s',id:f.id});if(!f.nom)all.push({k:'bt',t:'m',id:f.id})})}
+  if(kind!=='f'){BTE.forEach(e=>all.push({k:'bt',t:'e',id:e.id}))}
+  const rank=sp=>{const k=btKey(sp);return S.miss[k]?0:S.sr[k]?2:1};
+  const pick=[];
+  [0,1,2].forEach(r=>shuffle(all.filter(sp=>rank(sp)===r)).forEach(sp=>{if(pick.length<n&&!(sp.t!=='e'&&pick.some(x=>x.t!=='e'&&x.id===sp.id)))pick.push(sp)}));
+  return shuffle(pick);
+}
+window.gTrap=function(p){
+  p.append(...head('Капани за българи','Думи, които звучат познато, но значат друго, и грешките, които българите правят най-често.',
+    '<b>Как работи:</b> „Лъжливи приятели" са английски думи, които приличат на български, но значат нещо друго (magazine е списание, а не магазин). В „Намери грешката" докосвате думата, която е сгрешена – или „Няма грешка". Грешките отиват в „Преговор и грешки".'));
+  const rb=h('div'),area=h('div');p.append(rb,area);
+  const R=S.run.trap;
+  if(R&&R.kind==='quiz'){rb.replaceChildren(resumeBar('trap',renderPanel));resumeQuiz(area,'trap',renderPanel);return}
+  if(R)delete S.run.trap;
+  const go=(kind,n)=>startQuiz(area,'trap',btRound(kind,n),renderPanel);
+  area.append(h('section',{class:'sect'},h('h3',null,'Упражнения'),
+    h('div',{class:'opts'},h('button',{class:'btn rose',type:'button',onclick:()=>go('all',12)},'▶ Смесен рунд · 12'),
+      h('button',{class:'btn alt',type:'button',onclick:()=>go('f',10)},'🪤 Лъжливи приятели · 10'),
+      h('button',{class:'btn alt',type:'button',onclick:()=>go('e',10)},'🔍 Намери грешката · 10'))));
+  const list=h('div',{class:'tr-list'},[...BTF.values()].map(f=>h('div',{class:'tr-card'},
+    h('div',{class:'tr-w'},h('b',null,f.w),' ',spkBtn(f.w),h('span',{class:'tr-ne'},'≠ '+f.b)),
+    h('div',{class:'tr-m'},h('span',null,h('b',null,f.w),' = '+f.wb)),
+    h('div',{class:'tr-m'},h('span',null,f.b+' = '),h('b',null,f.r)))));
+  area.append(h('section',{class:'sect'},h('h3',null,'Лъжливи приятели'),h('p',{class:'muted'},'Изглеждат като български думи, но значат друго.'),list));
+};
+
+;
+/* ===== grammar lessons in Бързи обяснения: rule, how Bulgarian differs, examples, a common mistake, and a drill ===== */
+function lessonItems(l){
+  const d=l.d||{},out=[];
+  DATA.M.forEach((x,i)=>{if((d.M||[]).includes(x[1]))out.push({k:'multi',i})});(d.Mi||[]).forEach(i=>DATA.M[i]&&out.push({k:'multi',i}));
+  DATA.TR.forEach((x,i)=>{if((d.TR||[]).includes(x[1]))out.push({k:'trans',i})});(d.TRi||[]).forEach(i=>DATA.TR[i]&&out.push({k:'trans',i}));
+  (d.F||[]).forEach(i=>DATA.F[i]&&out.push({k:'fill',i}));
+  (d.BT||[]).forEach(id=>{const sp=btSpec('e',id);if(sp)out.push(sp)});
+  return out;
+}
+/* a drill: tasks you got wrong first, then a mix; up to 12 */
+function lessonDrill(id){
+  const l=(DATA.LES||[]).find(x=>x.id===id);if(!l)return;
+  const all=lessonItems(l);const key=sp=>sp.k==='multi'?'§M'+sp.i:sp.k==='trans'?'§T'+sp.i:sp.k==='fill'?'§F'+sp.i:'§B'+sp.t+sp.id;
+  const wrong=shuffle(all.filter(sp=>S.miss[key(sp)])),rest=shuffle(all.filter(sp=>!S.miss[key(sp)]));
+  const items=[...wrong,...rest].slice(0,12);
+  try{window.__closeGram&&window.__closeGram()}catch(e){}
+  S.gramLes=id;S.tab='gram';S.run.gram={kind:'quiz',items,res:[],retry:0,t0:Date.now()};save();renderTabs();renderPanel();
+  try{window.scrollTo({top:0})}catch(e){}
+}
+function lessonCards(){
+  const L=DATA.LES||[];if(!L.length)return null;
+  const open=S.gramLes;
+  return h('div',{class:'lesl'},L.map(l=>{
+    const n=Math.min(12,lessonItems(l).length);
+    const det=h('details',{class:'les',id:'les-'+l.id},
+      h('summary',null,h('span',{class:'lest'},l.t),h('span',{class:'tag'},l.lv)),
+      h('div',{class:'lesb'},
+        h('ul',{class:'lesr'},l.r.map(x=>h('li',null,x))),
+        h('div',{class:'lesbg'},h('b',null,'🇧🇬 За българи: '),l.bg),
+        h('div',{class:'lesx'},l.ex.map(([en,bg])=>h('div',{class:'lese'},h('div',null,h('b',null,en),' ',spkBtn(en)),h('div',{class:'muted'},bg)))),
+        h('div',{class:'lesw'},h('span',{class:'no'},'✗ '+l.warn[0]),h('span',{class:'yes'},'✓ '+l.warn[1])),
+        n?h('button',{class:'btn rose',type:'button',onclick:()=>lessonDrill(l.id)},`▶ Упражни това · ${n} задачи`):null));
+    if(open===l.id)det.open=true;
+    return det}));
+}
+/* the Бързи обяснения page: a lesson drill in progress takes the page; otherwise the lessons go above the terms */
+function gramResume(p){
+  if(p.id!=='panel')return false;
+  const R=S.run&&S.run.gram;
+  if(R&&R.kind==='quiz'){const l=(DATA.LES||[]).find(x=>x.id===S.gramLes);
+    p.append(...head(l?l.t:'Граматика','Упражнение към урока.',null));const rb=h('div'),area=h('div',{id:'gramdrill'});p.append(rb,area);
+    if(R.res.some(x=>x!=null))rb.replaceChildren(resumeBar('gram',renderPanel));resumeQuiz(area,'gram',renderPanel);return true}
+  if(R)delete S.run.gram;
+  return false;
+}
+function gramLessons(p){
+  const cards=lessonCards();if(!cards)return;
+  const sec=h('section',{class:'sect lessec'},h('h3',null,'📘 Уроци по граматика'),
+    h('p',{class:'muted'},'Кратко правило, какво е различно от българския, примери и упражнение само по тази тема.'),cards);
+  const anchor=p.querySelector(':scope > .opts');
+  if(anchor)anchor.before(sec,h('h3',{class:'gsec'},'📖 Термини'));else p.append(sec);
+  if(p.id==='panel')sec.before(h('div',{id:'gramdrill'}));
+}
 window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderTabs();renderPanel()};
 ;
 /* ===== mobile layer: bottom tab bar (3), pinned check/next button (4), progress backup (6) ===== */
@@ -6347,128 +6467,6 @@ const LS_GQ={
   });
   try{if(S.tab==='slush')renderPanel()}catch(e){}
 })();
-;
-/* ===== Капани за българи: false friends and the mistakes Bulgarians make most often =====
-   Tasks (review keys): §Bs<id> false friend in a sentence · §Bm<id> what does the false friend mean · §Be<id> find the mistake */
-const BTF=new Map(((DATA.BT&&DATA.BT.f)||[]).map(x=>[x.id,x])),BTE=new Map(((DATA.BT&&DATA.BT.e)||[]).map(x=>[x.id,x]));
-function btSpec(t,id){if(t==='e')return BTE.has(id)?{k:'bt',t,id}:null;const f=BTF.get(id);return f&&!(t==='m'&&f.nom)?{k:'bt',t,id}:null}
-const btKey=sp=>'§B'+sp.t+sp.id;
-const btToks=s=>s.split(' ').map(w=>({w:w.replace(/\*/g,''),bad:/^\*.*\*[.,!?]?$/.test(w)}));
-function btDescribe(sp){
-  if(sp.t==='e'){const e=BTE.get(sp.id);return {a:e.fix?e.s.replace(/\*/g,'')+' → '+e.fix:e.s,b:'Намери грешката · '+e.tr}}
-  const f=BTF.get(sp.id);return sp.t==='m'?{a:`${f.w} = ${f.wb}`,b:`Лъжлив приятел (не е „${f.b}")`}:{a:f.s.replace('___',f.r),b:f.tr};
-}
-KINDS.bt='Капани за българи';
-LREND.bt=function(sp,q,score,next){
-  const done=(ok,parts)=>{score(ok);rec(null,ok,btKey(sp));
-    q.append(h('div',{class:'fb '+(ok?'ok':'bad')},h('span',{class:'h'},ok?'Вярно!':'Не съвсем.'),...parts.filter(Boolean)),h('button',{class:'btn rose',onclick:next},'Напред →'));
-    q.lastChild.focus()};
-  if(sp.t==='e'){
-    const e=BTE.get(sp.id);const toks=btToks(e.s);let locked=false;
-    q.append(h('p',{class:'tr-ask'},'Докоснете грешната дума. Ако изречението е вярно – „Няма грешка".'));
-    const pool=h('div',{class:'pool tr-pool'});const none=h('button',{type:'button',class:'btn alt tr-none'},'✓ Няма грешка');
-    const finish=(ok,el)=>{if(locked)return;locked=true;
-      pool.querySelectorAll('.tile').forEach((t,i)=>{t.disabled=true;if(toks[i].bad)t.classList.add(el===t?'ok':'miss')});
-      if(el&&el!==none&&!ok)el.classList.add('bad');none.disabled=true;if(el===none)none.classList.add(ok?'ok':'bad');
-      done(ok,[e.fix?h('span',null,'Правилно: ',h('b',null,e.fix),' ',spkBtn(e.fix)):h('span',null,h('b',null,e.s),' ',spkBtn(e.s)),h('span',{class:'tr'},e.tr),h('span',{class:'tip'},e.n)])};
-    toks.forEach(t=>{const b=h('button',{type:'button',class:'tile'},t.w);b.addEventListener('click',()=>finish(t.bad,b));pool.append(b)});
-    none.addEventListener('click',()=>finish(!e.fix,none));
-    q.append(pool,h('div',{class:'opts'},none));
-    return;
-  }
-  const f=BTF.get(sp.id);
-  if(sp.t==='m'){
-    q.append(h('div',{class:'sent'},'Какво означава ',h('b',null,f.w),'?'));
-    answerUI(q,{options:f.ob,answer:f.ob[0],typed:false,gapEl:h('span'),onAnswer:ok=>done(ok,[h('span',null,h('b',null,`${f.w} = ${f.wb}`)),h('span',{class:'tip'},f.n)])});
-    return;
-  }
-  const sn=sentNode(f.s);q.append(sn.node);
-  answerUI(q,{options:f.o,answer:f.o[0],typed:false,gapEl:sn.gap,onAnswer:ok=>done(ok,[h('span',null,'Правилно: ',h('b',null,f.s.replace('___',f.r)),' ',spkBtn(f.s.replace('___',f.r))),h('span',{class:'tr'},f.tr),h('span',{class:'tip'},f.n)])});
-};
-/* a round: items you got wrong first, then ones you have not met, then the rest */
-function btRound(kind,n){
-  const all=[];
-  if(kind!=='e'){BTF.forEach(f=>{all.push({k:'bt',t:'s',id:f.id});if(!f.nom)all.push({k:'bt',t:'m',id:f.id})})}
-  if(kind!=='f'){BTE.forEach(e=>all.push({k:'bt',t:'e',id:e.id}))}
-  const rank=sp=>{const k=btKey(sp);return S.miss[k]?0:S.sr[k]?2:1};
-  const pick=[];
-  [0,1,2].forEach(r=>shuffle(all.filter(sp=>rank(sp)===r)).forEach(sp=>{if(pick.length<n&&!(sp.t!=='e'&&pick.some(x=>x.t!=='e'&&x.id===sp.id)))pick.push(sp)}));
-  return shuffle(pick);
-}
-window.gTrap=function(p){
-  p.append(...head('Капани за българи','Думи, които звучат познато, но значат друго, и грешките, които българите правят най-често.',
-    '<b>Как работи:</b> „Лъжливи приятели" са английски думи, които приличат на български, но значат нещо друго (magazine е списание, а не магазин). В „Намери грешката" докосвате думата, която е сгрешена – или „Няма грешка". Грешките отиват в „Преговор и грешки".'));
-  const rb=h('div'),area=h('div');p.append(rb,area);
-  const R=S.run.trap;
-  if(R&&R.kind==='quiz'){rb.replaceChildren(resumeBar('trap',renderPanel));resumeQuiz(area,'trap',renderPanel);return}
-  if(R)delete S.run.trap;
-  const go=(kind,n)=>startQuiz(area,'trap',btRound(kind,n),renderPanel);
-  area.append(h('section',{class:'sect'},h('h3',null,'Упражнения'),
-    h('div',{class:'opts'},h('button',{class:'btn rose',type:'button',onclick:()=>go('all',12)},'▶ Смесен рунд · 12'),
-      h('button',{class:'btn alt',type:'button',onclick:()=>go('f',10)},'🪤 Лъжливи приятели · 10'),
-      h('button',{class:'btn alt',type:'button',onclick:()=>go('e',10)},'🔍 Намери грешката · 10'))));
-  const list=h('div',{class:'tr-list'},[...BTF.values()].map(f=>h('div',{class:'tr-card'},
-    h('div',{class:'tr-w'},h('b',null,f.w),' ',spkBtn(f.w),h('span',{class:'tr-ne'},'≠ '+f.b)),
-    h('div',{class:'tr-m'},h('span',null,h('b',null,f.w),' = '+f.wb)),
-    h('div',{class:'tr-m'},h('span',null,f.b+' = '),h('b',null,f.r)))));
-  area.append(h('section',{class:'sect'},h('h3',null,'Лъжливи приятели'),h('p',{class:'muted'},'Изглеждат като български думи, но значат друго.'),list));
-};
-
-;
-/* ===== grammar lessons in Бързи обяснения: rule, how Bulgarian differs, examples, a common mistake, and a drill ===== */
-function lessonItems(l){
-  const d=l.d||{},out=[];
-  DATA.M.forEach((x,i)=>{if((d.M||[]).includes(x[1]))out.push({k:'multi',i})});(d.Mi||[]).forEach(i=>DATA.M[i]&&out.push({k:'multi',i}));
-  DATA.TR.forEach((x,i)=>{if((d.TR||[]).includes(x[1]))out.push({k:'trans',i})});(d.TRi||[]).forEach(i=>DATA.TR[i]&&out.push({k:'trans',i}));
-  (d.F||[]).forEach(i=>DATA.F[i]&&out.push({k:'fill',i}));
-  (d.BT||[]).forEach(id=>{const sp=btSpec('e',id);if(sp)out.push(sp)});
-  return out;
-}
-/* a drill: tasks you got wrong first, then a mix; up to 12 */
-function lessonDrill(id){
-  const l=(DATA.LES||[]).find(x=>x.id===id);if(!l)return;
-  const all=lessonItems(l);const key=sp=>sp.k==='multi'?'§M'+sp.i:sp.k==='trans'?'§T'+sp.i:sp.k==='fill'?'§F'+sp.i:'§B'+sp.t+sp.id;
-  const wrong=shuffle(all.filter(sp=>S.miss[key(sp)])),rest=shuffle(all.filter(sp=>!S.miss[key(sp)]));
-  const items=[...wrong,...rest].slice(0,12);
-  try{window.__closeGram&&window.__closeGram()}catch(e){}
-  S.gramLes=id;S.tab='gram';S.run.gram={kind:'quiz',items,res:[],retry:0,t0:Date.now()};save();renderTabs();renderPanel();
-  try{window.scrollTo({top:0})}catch(e){}
-}
-function lessonCards(){
-  const L=DATA.LES||[];if(!L.length)return null;
-  const open=S.gramLes;
-  return h('div',{class:'lesl'},L.map(l=>{
-    const n=Math.min(12,lessonItems(l).length);
-    const det=h('details',{class:'les',id:'les-'+l.id},
-      h('summary',null,h('span',{class:'lest'},l.t),h('span',{class:'tag'},l.lv)),
-      h('div',{class:'lesb'},
-        h('ul',{class:'lesr'},l.r.map(x=>h('li',null,x))),
-        h('div',{class:'lesbg'},h('b',null,'🇧🇬 За българи: '),l.bg),
-        h('div',{class:'lesx'},l.ex.map(([en,bg])=>h('div',{class:'lese'},h('div',null,h('b',null,en),' ',spkBtn(en)),h('div',{class:'muted'},bg)))),
-        h('div',{class:'lesw'},h('span',{class:'no'},'✗ '+l.warn[0]),h('span',{class:'yes'},'✓ '+l.warn[1])),
-        n?h('button',{class:'btn rose',type:'button',onclick:()=>lessonDrill(l.id)},`▶ Упражни това · ${n} задачи`):null));
-    if(open===l.id)det.open=true;
-    return det}));
-}
-/* the Бързи обяснения page: a lesson drill in progress takes the page; otherwise the lessons go above the terms */
-function gramResume(p){
-  if(p.id!=='panel')return false;
-  const R=S.run&&S.run.gram;
-  if(R&&R.kind==='quiz'){const l=(DATA.LES||[]).find(x=>x.id===S.gramLes);
-    p.append(...head(l?l.t:'Граматика','Упражнение към урока.',null));const rb=h('div'),area=h('div',{id:'gramdrill'});p.append(rb,area);
-    if(R.res.some(x=>x!=null))rb.replaceChildren(resumeBar('gram',renderPanel));resumeQuiz(area,'gram',renderPanel);return true}
-  if(R)delete S.run.gram;
-  return false;
-}
-function gramLessons(p){
-  const cards=lessonCards();if(!cards)return;
-  const sec=h('section',{class:'sect lessec'},h('h3',null,'📘 Уроци по граматика'),
-    h('p',{class:'muted'},'Кратко правило, какво е различно от българския, примери и упражнение само по тази тема.'),cards);
-  const anchor=p.querySelector(':scope > .opts');
-  if(anchor)anchor.before(sec,h('h3',{class:'gsec'},'📖 Термини'));else p.append(sec);
-  if(p.id==='panel')sec.before(h('div',{id:'gramdrill'}));
-}
-
 ;
 /* PWA: offline + автоматично обновяване */
 if('serviceWorker' in navigator){(function(){var had=!!navigator.serviceWorker.controller,done=false;
