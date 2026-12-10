@@ -8,6 +8,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body.embed{background:transparent}
+body.inapp #todayBtn,body.inapp #tab-review{display:none!important}
 .wrap{max-width:1180px;margin:0 auto;padding:12px 14px 40px}
 body.embed .wrap{padding:4px 0 20px}
 header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
@@ -2797,6 +2798,7 @@ function deckPool(){return WLIST.filter(function(w){return w.deck}).map(function
 /* ===== UI shell ===== */
 function upd(){if(!$('#hDue'))return;var d=dueList().length,m=missList().length;$('#hDue').textContent=d;$('#hMiss').textContent=m;$('#hNew').textContent=newLeft();var b=$('#tab-review .n');if(b){b.textContent=d||'';b.hidden=!d}var tb=$('#todayBtn');if(tb)tb.innerHTML=todayLabel()}
 function todayLabel(){var d=dueList().length,m=missList().length,n=newLeft();return '▶ Днес'+(d||m||n?' <small>'+d+' за преговор · '+n+' нови'+(m?' · '+m+' грешки':'')+'</small>':' <small>всичко е готово ✓</small>')}
+function toReview(){try{if(document.body.classList.contains('inapp')&&window.parent.__scnToReview){window.parent.__scnToReview();return}}catch(e){}go('review')}
 function go(tab){$$('.tabs [role=tab]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.tab===tab))});$$('.view').forEach(function(v){v.hidden=v.id!=='v-'+tab});S.tab=tab;save();
   if(tab==='scenes')drawScenes();if(tab==='review')drawReview();if(tab==='words')drawWords();if(tab==='stats')drawStats();try{window.scrollTo(0,0);if(window.frameElement)window.frameElement.scrollIntoView({block:'start'})}catch(e){}}
 function initShell(){
@@ -2811,7 +2813,7 @@ var THUMBS={};
 function thumb(sc){if(!THUMBS[sc.id]){var inst=generate(sc,7+sc.id.length*13,[]);THUMBS[sc.id]=renderScene(inst)+'<g>'+bubbleSvg(inst)+'</g>'}return THUMBS[sc.id]}
 function drawScenes(){var v=$('#v-scenes');if(CUR&&CUR.view==='scene')return;
   var groups={};SCENES.forEach(function(sc){var g=sc.grp||'Вкъщи и около нас';(groups[g]=groups[g]||[]).push(sc)});
-  v.innerHTML='<p class="lead">Натиснете <b>▶ Днес</b> за дневната смес (преговор, нови думи, грешки) или изберете картина, за да я <b>разгледате</b> и <b>упражните</b> сами. Всяка картина се генерира наново — с нови предмети, хора и ситуации.</p>'+
+  v.innerHTML=(document.body.classList.contains('inapp')?'<p class="lead">Изберете картина, за да я <b>разгледате</b> и <b>упражните</b>. Всяка картина се генерира наново — с нови предмети, хора и ситуации. Преговорът, новите думи за деня и грешките от картините са в <b>🔁 Преговор</b> в долното меню.</p>':'<p class="lead">Натиснете <b>▶ Днес</b> за дневната смес (преговор, нови думи, грешки) или изберете картина, за да я <b>разгледате</b> и <b>упражните</b> сами. Всяка картина се генерира наново — с нови предмети, хора и ситуации.</p>')+
     Object.keys(groups).map(function(g){return '<h3>'+esc(g)+'</h3><div class="grid">'+groups[g].map(function(sc){var p=sceneProg(sc.id);
     return '<button class="scard" data-id="'+sc.id+'"><span class="th" data-th="'+sc.id+'"></span><span class="sn"><b>'+esc(sc.icon||'')+' '+esc(sc.bgn||sc.en)+'</b> <small class="en">'+esc(sc.en)+'</small></span><span class="bar"><i style="width:'+Math.round(p.seen/p.n*100)+'%"></i><i class="k" style="width:'+Math.round(p.known/p.n*100)+'%"></i></span><small class="pc">'+p.seen+' / '+p.n+' думи · '+p.known+' познати</small></button>'}).join('')+'</div>'}).join('');
   $$('.scard',v).forEach(function(b){b.addEventListener('click',function(){openScene(b.dataset.id,'explore')})});
@@ -2981,7 +2983,7 @@ function textRound(list,done,opt){opt=opt||{};var v=$('#v-scenes'),items=[],i=0,
     if(!c||c.q){items.push({h:h,t:'teach'});items.push({h:h,t:examplesFor(h).length?'context':'h2m'})}else items.push({h:h,t:pick(ts,Math.random)})});
   function next(){if(i>=items.length)return finish();render(items[i])}
   function finish(){var ok=log.filter(function(x){return x.ok}).length;v.innerHTML=(opt.head||'')+'<div class="panel done"><h3>'+(ok===log.length?'Перфектно! 🎉':'Готово')+'</h3><p>'+ok+' / '+log.length+' верни</p><ul class="rev">'+log.map(function(x){return '<li class="'+(x.ok?'ok':'bad')+'">'+(x.ok?'✓':'✗')+' '+wEn(x.h)+' <small>'+esc(mean(x.h))+'</small></li>'}).join('')+'</ul><div class="row"><button class="pri" id="again">'+(opt.nextLabel||'Готово')+'</button></div></div>';
-    $('#again').addEventListener('click',function(){if(done)done();else{CUR=null;go('review')}})}
+    $('#again').addEventListener('click',function(){if(done)done();else{CUR=null;toReview()}})}
   function shell(t,body){return (opt.head||'')+'<div class="panel" id="panel"><div class="qh"><span class="qn">'+(i+1)+' / '+items.length+'</span><span class="qt">'+esc(t==='teach'?'Нова дума':TYPES[t])+'</span></div>'+body+'<div id="fb" class="fb"></div></div>'}
   function fb(ok,h,html){var f=$('#fb');f.className='fb '+(ok?'ok':'bad');f.innerHTML=(ok?'✓ Вярно! ':'✗ ')+html+(isLeech(h)?memHelp(h):'')+' <button class="pri" id="nx">Напред →</button>';bindSpk(f);$('#nx').addEventListener('click',function(){i++;next()});try{$('#nx').focus({preventScroll:true})}catch(e){}}
   function rec(h,ok,q,t){log.push({h:h,ok:ok});grade(h,ok,q,t)}
@@ -3027,8 +3029,8 @@ function pickNew(k){var out=queued().slice(0,k);if(out.length>=k)return out;
   if(out.length<k)WLIST.filter(function(w){return unmet(w.k)}).sort(function(a,b){return lvl(a.k)-lvl(b.k)}).forEach(function(w){if(out.length<k&&out.indexOf(w.k)<0)out.push(w.k)});
   return out}
 function runToday(only){var stages=[];TODAY={stage:'',left:0};
-  function head(){var d=dueList().length,m=missList().length;return '<div class="todaybar"><b>▶ Днес</b><span>'+esc(TODAY.stage)+'</span><span class="muted">'+d+' за преговор · '+newLeft()+' нови · '+m+' грешки</span><button class="ghost" id="tstop">Спри</button></div>'}
-  function bindStop(){var b=$('#tstop');if(b)b.onclick=function(){TODAY=null;CUR=null;go('review')}}
+  function head(){var d=dueList().length,m=missList().length;return '<div class="todaybar"><b>'+(document.body.classList.contains('inapp')?'🔁 Преговор':'▶ Днес')+'</b><span>'+esc(TODAY.stage)+'</span><span class="muted">'+d+' за преговор · '+newLeft()+' нови · '+m+' грешки</span><button class="ghost" id="tstop">Спри</button></div>'}
+  function bindStop(){var b=$('#tstop');if(b)b.onclick=function(){TODAY=null;CUR=null;toReview()}}
   var rounds={};
   function reviewStage(kind){return function(next){var list=kind==='miss'?missList():dueList();rounds[kind]=(rounds[kind]||0)+1;if(!list.length||rounds[kind]>8)return next();
     var pictL=list.filter(function(h){return PICT[h]}),textL=list.filter(function(h){return !PICT[h]});TODAY.stage=(kind==='miss'?'Грешки':'Преговор')+' · остават '+list.length;
@@ -3048,7 +3050,7 @@ function runToday(only){var stages=[];TODAY={stage:'',left:0};
   var si=0;function run(){if(!TODAY)return;if(si>=stages.length)return finished();var f=stages[si++];f(run)}
   function finished(){TODAY=null;CUR={view:'scene',text:1};go('scenes');var d=S.days[today()]||{a:0,c:0};
     $('#v-scenes').innerHTML='<div class="panel done"><h3>Готово за днес! 🎉</h3><p>'+d.a+' отговора днес · '+(d.a?Math.round(d.c/d.a*100):0)+'% верни · '+newToday()+' нови думи · '+streakDays()+' дни поред</p><p class="muted">'+(missList().length?missList().length+' грешки чакат: връщат се 10 минути след грешния отговор, така че натиснете ▶ Днес пак по-късно. ':'В момента нищо не чака. ')+'Можете да продължите с която и да е картина или да увеличите броя нови думи в „Преговор“.</p><div class="row"><button class="pri" id="tp">Картини</button><button class="ghost" id="tr">Преговор</button></div></div>';
-    $('#tp').onclick=function(){CUR=null;drawScenes()};$('#tr').onclick=function(){CUR=null;go('review')};upd()}
+    $('#tp').onclick=function(){CUR=null;drawScenes()};$('#tr').onclick=function(){CUR=null;toReview()};upd()}
   run()}
 function streakDays(){var n=0,d=new Date();function k(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}if(!(S.days[k(d)]||{}).a)d.setDate(d.getDate()-1);while((S.days[k(d)]||{}).a){n++;d.setDate(d.getDate()-1)}return n}
 /* ---------- review tab ---------- */
@@ -3110,7 +3112,11 @@ addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||e.target.t
 function boot(){var D=null;try{if(window.parent&&window.parent!==window){D=window.parent.__INM_DATA||null;var th=window.parent.document.documentElement.getAttribute('data-theme');if(th)document.documentElement.setAttribute('data-theme',th);document.body.classList.add('embed')}}catch(e){}if(!D||!D.V)D=window.DECK;
   if(!D||!D.V){document.getElementById('app').innerHTML='<p style="padding:20px">Речникът не е зареден. Отворете раздела от приложението „Инглишко на шиш“.</p>';return}
   CARDS.forEach(function(c){(CARDSBY[c.sc]=CARDSBY[c.sc]||[]).push(c)});
-  buildWords(D.V,D.T);buildSents(D);buildPict();var GC=null;try{GC=window.parent.__scnGateCfg||null;window.parent.__scnGateCfg=null}catch(e){}if(GC){gateMode(GC);return}initShell();upd();go(S.tab&&S.tab!=='scenes'?S.tab:'scenes');
+  buildWords(D.V,D.T);buildSents(D);buildPict();var GC=null;try{GC=window.parent.__scnGateCfg||null;window.parent.__scnGateCfg=null}catch(e){}if(GC){gateMode(GC);return}
+  var inApp=false;try{inApp=document.body.classList.contains('embed')&&!!window.parent.__INM_DATA}catch(e){}if(inApp)document.body.classList.add('inapp');
+  initShell();upd();go(S.tab&&S.tab!=='scenes'&&!(inApp&&S.tab==='review')?S.tab:'scenes');
+  if(inApp){var AU=null;try{AU=window.parent.__scnAuto||null;window.parent.__scnAuto=null}catch(e){}
+    if(AU)setTimeout(function(){runToday(AU==='all'?undefined:[AU])},0)}
   window.__scnDue=function(){return dueList().length+missList().length};
   window.__scn={SCENES:SCENES,generate:generate,buildQuiz:buildQuiz,openScene:openScene,WORDS:WORDS,PICT:PICT,CARDS:CARDS,SP:SP,statements:statements,go:go,runToday:runToday,S:S,examplesFor:examplesFor,ACTS:ACTS,VERB:VERB,renderScene:renderScene,ROLES:ROLES,findIn:findIn,gapText:gapText,RELW:RELW,NUMK:NUMK,WXW:WXW,DOWS:DOWS,actExtra:actExtra,positions:positions,middles:middles,renderPerson:renderPerson,look:look,rng:rng,actIng:actIng};
   try{if(window.parent.__scnReady)window.parent.__scnReady()}catch(e){}}
