@@ -128,7 +128,7 @@ window.__REE={"order":["lostluggage","finalcall","flightdelay","fooddelivery","s
       const row=h('div',{class:'lsopts'});
       opts.forEach(o=>{const b=h('button',{type:'button',class:'lsopt'+(o===right?' right':''),lang:dir?'en':null},o);
         b.addEventListener('click',()=>{if(row.classList.contains('over'))return;const ok=o===right;b.classList.add(ok?'ok':'bad');
-          if(!ok)row.querySelector('.right').classList.add('ok');row.classList.add('over');mark(key,ok);try{sfx&&sfx(ok?'ok':'bad')}catch(er){}});row.append(b)});
+          if(!ok)row.querySelector('.right').classList.add('ok');row.classList.add('over');mark(key,ok);try{window.__markWord&&window.__markWord(v[0],ok)}catch(er){}try{sfx&&sfx(ok?'ok':'bad')}catch(er){}});row.append(b)});
       const head=h('div',{class:'revw'},dir?h('b',null,v[1]):h('b',{lang:'en'},v[0]),
         (!dir&&v[2]!=null)?h('button',{type:'button',class:'rehear',onclick:ev=>hear(ev.currentTarget,ep,v[2])},'▶ Чуй'):null);   /* no sound on "how is it in English?" – it would give the answer away */
       box.append(h('div',{class:'lsqi'},h('div',{class:'reqbg'},dir?'Как е на английски?':'Какво означава?'),head,row));
@@ -306,7 +306,7 @@ window.__REE={"order":["lostluggage","finalcall","flightdelay","fooddelivery","s
         const row=h('div',{class:'lsopts'});
         opts.forEach(o=>{const b=h('button',{type:'button',class:'lsopt'+(o===v[1]?' right':'')},o);
           b.addEventListener('click',()=>{if(row.classList.contains('over'))return;const ok=o===v[1];b.classList.add(ok?'ok':'bad');
-            if(!ok)row.querySelector('.right').classList.add('ok');row.classList.add('over');mark(key,ok);try{sfx&&sfx(ok?'ok':'bad')}catch(er){}});row.append(b)});
+            if(!ok)row.querySelector('.right').classList.add('ok');row.classList.add('over');mark(key,ok);try{window.__markWord&&window.__markWord(v[0],ok)}catch(er){}try{sfx&&sfx(ok?'ok':'bad')}catch(er){}});row.append(b)});
         const head=h('div',{class:'revw'},h('b',{lang:'en'},v[0]),v[2]!=null?h('button',{type:'button',class:'rehear',onclick:ev=>hear(ev.currentTarget,v[2],v[2])},'▶ Чуй'):null);
         box.append(h('div',{class:'lsqi'},head,row))});
       root.append(box);
