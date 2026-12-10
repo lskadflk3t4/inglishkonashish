@@ -6978,6 +6978,43 @@ navigator.serviceWorker.ready.then(function(r){
     const lock=state==='lock'?'<g class="plk"><path d="M40 48 V40 Q40 30 50 30 Q60 30 60 40 V48" fill="none" stroke="#9AA0A8" stroke-width="5"/><path d="M40 48 V40 Q40 31 50 31 Q60 31 60 40 V48" fill="none" stroke="#7C828A" stroke-width="2"/><rect x="34" y="46" width="32" height="26" rx="5" fill="#A3A9B1"/><rect x="34" y="46" width="32" height="4" rx="2" fill="#8C929A"/><circle cx="50" cy="57" r="3.5" fill="#7C828A"/><path d="M50 59 v6" stroke="#7C828A" stroke-width="3"/></g>':'';
     return `<svg class="nsv" viewBox="-4 -4 108 118" aria-hidden="true"><ellipse cx="50" cy="108" rx="40" ry="6" fill="rgba(0,0,0,.18)"/><g transform="translate(0 9)">${side}</g><g class="nfg">${face}<ellipse cx="36" cy="28" rx="16" ry="8" fill="#fff" opacity=".35" transform="rotate(-24 36 28)"/>${extra}${lock}</g></svg>`;
   }
+  /* ---------- Бай Ганьо, the whole man: the head from the app's own drawing on a body with arms, legs and his suitcase ---------- */
+  const HEADC={};
+  function baiHead(mood,lvl){
+    const k=mood+'|'+lvl;if(HEADC[k])return HEADC[k];
+    let g='';
+    try{const src=window.__V25.baiSVG(mood,lvl);const doc=new DOMParser().parseFromString(src,'image/svg+xml');
+      const hd=doc.querySelector('.b-head');if(hd)g=new XMLSerializer().serializeToString(hd).replace(/ xmlns="[^"]*"/g,'')}catch(e){}
+    return HEADC[k]=g;
+  }
+  window.__baiFull=function(mood,lvl,walking){
+    mood=mood||'happy';lvl=lvl|0;
+    const skin='#F1C3A0',skinD='#E2A07D',coat='#6B4A33',coatD='#553A28',pants='#3A3330',pantsD='#2C2624',shoe='#2A1E18';
+    const flask=lvl>=2,pin=lvl>=4,umb=lvl>=6,gold=lvl>=9;
+    const leg=(x,cls)=>`<g class="bf-leg ${cls}" style="transform-origin:${x}px 172px"><path d="M${x-8} 168 H${x+8} L${x+7} 206 Q${x+7} 210 ${x+3} 210 H${x-3} Q${x-7} 210 ${x-7} 206 Z" fill="${pants}"/><path d="M${x+2} 168 H${x+8} L${x+7} 206 Q${x+7} 210 ${x+3} 210 H${x+2}Z" fill="${pantsD}"/>`+
+      `<g class="bf-shin" style="transform-origin:${x}px 206px"><path d="M${x-7} 204 H${x+7} L${x+6} 236 H${x-6} Z" fill="${pants}"/><path d="M${x+1} 204 H${x+7} L${x+6} 236 H${x+1}Z" fill="${pantsD}"/>`+
+      `<path d="M${x-9} 234 Q${x-10} 246 ${x+2} 246 H${x+10} Q${x+13} 246 ${x+12} 240 Q${x+10} 234 ${x+5} 233 H${x-7} Z" fill="${shoe}"/><path d="M${x-6} 237 Q${x} 235 ${x+8} 238" stroke="#5A4234" stroke-width="1.5" fill="none"/></g></g>`;
+    const armL=`<g class="bf-arm bf-armL" style="transform-origin:36px 110px"><path d="M30 106 Q24 108 23 120 L22 152 Q22 158 28 158 Q34 158 34 152 L36 116 Z" fill="${coat}"/><path d="M29 152 Q22 152 22 158" stroke="${coatD}" stroke-width="2" fill="none"/>`+
+      (umb?`<g class="bf-umb"><path d="M23 168 L33 168 L29.5 214 L26.5 214Z" fill="#20242C"/><path d="M28 168 L28 214" stroke="#3A3F4C" stroke-width="1"/><path d="M28 214 V221" stroke="#8A8F99" stroke-width="2" stroke-linecap="round"/><path d="M28 168 V158 Q28 152 34 152 Q38 152 38 156" stroke="#7A4B22" stroke-width="3" fill="none" stroke-linecap="round"/></g>`:'')+
+      `<circle cx="28" cy="162" r="6.5" fill="${skin}"/><path d="M24 160 q4 -3 8 0" stroke="${skinD}" stroke-width="1.4" fill="none"/>`+
+      `</g>`;
+    const armR=`<g class="bf-arm bf-armR" style="transform-origin:84px 110px"><path d="M90 106 Q96 108 97 120 L98 152 Q98 158 92 158 Q86 158 86 152 L84 116 Z" fill="${coatD}"/>`+
+      `<g class="bf-case"><path d="M86 166 Q86 158 92 158 Q98 158 98 166" stroke="#3A2A20" stroke-width="3.5" fill="none"/><rect x="74" y="166" width="36" height="30" rx="5" fill="#8A5A34"/><rect x="74" y="166" width="36" height="30" rx="5" fill="none" stroke="#5E3B20" stroke-width="2"/>`+
+      `<rect x="80" y="166" width="4" height="30" fill="#5E3B20"/><rect x="100" y="166" width="4" height="30" fill="#5E3B20"/><rect x="86" y="172" width="12" height="8" rx="1" fill="#fff"/><rect x="86" y="172" width="12" height="2.7" fill="#fff"/><rect x="86" y="174.7" width="12" height="2.7" fill="#00966E"/><rect x="86" y="177.4" width="12" height="2.6" fill="#D62612"/>`+
+      `<circle cx="96" cy="188" r="4" fill="#F2C14E"/><text x="96" y="189.6" font-size="4" text-anchor="middle" font-family="Arial" font-weight="700" fill="#5E3B20">LON</text></g>`+
+      `<circle cx="92" cy="162" r="6.5" fill="${skin}"/><path d="M88 160 q4 -3 8 0" stroke="${skinD}" stroke-width="1.4" fill="none"/></g>`;
+    const body=`<path d="M34 106 Q60 98 86 106 L88 170 Q60 176 32 170 Z" fill="${coat}"/><path d="M60 102 Q74 102 86 106 L88 170 Q74 174 60 175Z" fill="${coatD}"/>`+
+      `<path d="M50 104 L60 128 L70 104 Z" fill="#F4F0E8"/><path d="M60 128 V150" stroke="${coatD}" stroke-width="2"/><circle cx="56" cy="136" r="1.8" fill="#3A2A20"/><circle cx="56" cy="144" r="1.8" fill="#3A2A20"/>`+
+      `<rect x="33" y="150" width="54" height="12" rx="3" fill="#C8102E"/><path d="M33 154 H87 M33 158 H87" stroke="#F2C14E" stroke-width="1.2"/><path d="M33 156 H87" stroke="#00966E" stroke-width="1"/><path d="M78 160 l4 12 l4 -2 l-3 -11Z" fill="#C8102E"/>`+
+      (pin?`<g transform="translate(74 118)"><rect x="-5" y="-3.5" width="10" height="7" rx="1.2" fill="#1F3A8A"/><path d="M-5 -3.5 L5 3.5 M5 -3.5 L-5 3.5" stroke="#fff" stroke-width="1.6"/><path d="M0 -3.5 V3.5 M-5 0 H5" stroke="#C8102E" stroke-width="1.6"/></g>`:'')+
+      (flask?`<g transform="translate(44 162) rotate(-10)"><rect x="-3" y="-10" width="6" height="4" rx="1" fill="#C9A227"/><path d="M-5 -6 Q-7 8 0 9 Q7 8 5 -6Z" fill="#F7C6D9" stroke="#C94F7C" stroke-width="1.2"/><circle cx="0" cy="2" r="2.4" fill="#E0457B"/></g>`:'');
+    const head=`<g class="bf-head" transform="translate(6 5) scale(.9)">${baiHead(mood,lvl)}</g>`;
+    const neck=`<path d="M52 92 H68 V108 H52Z" fill="${skinD}"/><path d="M44 104 Q60 112 76 104 L72 100 Q60 106 48 100Z" fill="${coatD}"/>`;
+    return `<svg class="bfull${walking?' walking':''}" viewBox="0 0 120 252" aria-hidden="true" overflow="visible">`+
+      (gold?`<defs><radialGradient id="bfGold" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE27A" stop-opacity=".85"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient></defs><ellipse cx="60" cy="130" rx="70" ry="120" fill="url(#bfGold)" class="bf-glow"/>`:'')+
+      `<ellipse class="bf-shadow" cx="60" cy="246" rx="30" ry="5" fill="rgba(0,0,0,.22)"/>`+
+      `<g class="bf-all">${leg(51,'bf-legL')}${leg(69,'bf-legR')}${neck}${armL}<g class="bf-torso">${body}</g>${armR}${head}</g></svg>`;
+  };
   /* ---------- the living fire (streak) ---------- */
   window.__fire=function(n){
     n=n|0;const lv=n<=0?0:n<3?1:n<7?2:n<14?3:4;
@@ -7022,6 +7059,7 @@ navigator.serviceWorker.ready.then(function(r){
     /* the last stop of every part is a postcard */
     nodes.forEach((li,j)=>{const nx=nodes[j+1];const last=!nx||nx.dataset.u!==li.dataset.u;if(last&&li.dataset.last!=='1'){li.dataset.last='1';
       const b=li.querySelector('.pnb');const old=b&&b.querySelector('.nsv');if(old){const st=['done','cur','lock','opt'].find(c=>li.classList.contains(c))||'lock';old.remove();b.insertAdjacentHTML('afterbegin',stopSVG('postcard',st));li.dataset.shape='postcard'}}});
+    {const cb=list.querySelector('li.pn.cur .pnbai');if(cb&&!cb.querySelector('.bfull')){let lv=0;try{lv=window.__V25.rankIx()}catch(e){}cb.innerHTML=window.__baiFull('happy',lv,false);cb.classList.add('full')}}
     const wr=wrap.getBoundingClientRect();
     const ctr=el=>{const r=el.getBoundingClientRect();return [r.left-wr.left+r.width/2,r.top-wr.top+r.height/2]};
     const pts=nodes.map(li=>ctr(li.querySelector('.pnb')));
@@ -7119,12 +7157,16 @@ navigator.serviceWorker.ready.then(function(r){
     const path=document.createElementNS(SVGNS,'path');let d=`M${f(W.pts[i0][0])} ${f(W.pts[i0][1])}`;for(let i=i0;i<i1;i++)d+=segD(W.segs[i],false);
     path.setAttribute('d',d);const svg=wrap.querySelector('.rroad');svg.append(path);path.setAttribute('stroke','none');path.setAttribute('fill','none');
     const len=path.getTotalLength();
-    let fig='';try{fig=window.__V25.baiSVG('happy',window.__V25.rankIx())}catch(e){}
-    const w=h('div',{class:'rwalker',html:`<div class="rwb">${fig}</div>`});wrap.append(w);
-    const T=Math.min(2600,900+len*2.2),t0=performance.now();
+    let lv=0;try{lv=window.__V25.rankIx()}catch(e){}
+    const w=h('div',{class:'rwalker',html:`<div class="rwb">${window.__baiFull('happy',lv,true)}</div>`});wrap.append(w);
+    const rwb=w.firstChild;let lastX=null;
+    const T=Math.min(5200,1400+len*3.4),t0=performance.now();
     const step=now=>{
       const k=Math.min(1,(now-t0)/T),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,pt=path.getPointAtLength(len*e);
-      w.style.transform=`translate(${f(pt.x-24)}px,${f(pt.y-52)}px)`;
+      w.style.transform=`translate(${f(pt.x-27)}px,${f(pt.y-104)}px)`;
+      /* turns only on a clear change of direction */
+      if(lastX==null)lastX=pt.x;else if(pt.x-lastX<-14){rwb.classList.add('left');lastX=pt.x}else if(pt.x-lastX>14){rwb.classList.remove('left');lastX=pt.x}
+      else if(rwb.classList.contains('left')?pt.x<lastX:pt.x>lastX)lastX=pt.x;
       const r=w.getBoundingClientRect();if(r.top<innerHeight*.3||r.bottom>innerHeight*.75)scrollBy(0,(r.top-innerHeight*.45)*.12);
       if(k<1)requestAnimationFrame(step);else{w.remove();path.remove();if(bai)bai.style.visibility='';done()}};
     requestAnimationFrame(step);
