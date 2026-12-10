@@ -9,6 +9,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body.embed{background:transparent}
 body.inapp #todayBtn,body.inapp #tab-review{display:none!important}
+body.sess header.top h1,body.sess header.top .stats,body.sess nav.tabs{display:none!important}
 .wrap{max-width:1180px;margin:0 auto;padding:12px 14px 40px}
 body.embed .wrap{padding:4px 0 20px}
 header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
@@ -2798,6 +2799,7 @@ function deckPool(){return WLIST.filter(function(w){return w.deck}).map(function
 /* ===== UI shell ===== */
 function upd(){if(!$('#hDue'))return;var d=dueList().length,m=missList().length;$('#hDue').textContent=d;$('#hMiss').textContent=m;$('#hNew').textContent=newLeft();var b=$('#tab-review .n');if(b){b.textContent=d||'';b.hidden=!d}var tb=$('#todayBtn');if(tb)tb.innerHTML=todayLabel()}
 function todayLabel(){var d=dueList().length,m=missList().length,n=newLeft();return '▶ Днес'+(d||m||n?' <small>'+d+' за преговор · '+n+' нови'+(m?' · '+m+' грешки':'')+'</small>':' <small>всичко е готово ✓</small>')}
+var SESS=false;   /* true while the app's daily session runs the picture review */
 function toReview(){try{if(document.body.classList.contains('inapp')&&window.parent.__scnToReview){window.parent.__scnToReview();return}}catch(e){}go('review')}
 function go(tab){$$('.tabs [role=tab]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.tab===tab))});$$('.view').forEach(function(v){v.hidden=v.id!=='v-'+tab});S.tab=tab;save();
   if(tab==='scenes')drawScenes();if(tab==='review')drawReview();if(tab==='words')drawWords();if(tab==='stats')drawStats();try{window.scrollTo(0,0);if(window.frameElement)window.frameElement.scrollIntoView({block:'start'})}catch(e){}}
@@ -3030,9 +3032,9 @@ function pickNew(k){var out=queued().slice(0,k);if(out.length>=k)return out;
   return out}
 function runToday(only){var stages=[];TODAY={stage:'',left:0};
   function head(){var d=dueList().length,m=missList().length;return '<div class="todaybar"><b>'+(document.body.classList.contains('inapp')?'🔁 Преговор':'▶ Днес')+'</b><span>'+esc(TODAY.stage)+'</span><span class="muted">'+d+' за преговор · '+newLeft()+' нови · '+m+' грешки</span><button class="ghost" id="tstop">Спри</button></div>'}
-  function bindStop(){var b=$('#tstop');if(b)b.onclick=function(){TODAY=null;CUR=null;toReview()}}
+  function bindStop(){var b=$('#tstop');if(b)b.onclick=function(){TODAY=null;CUR=null;if(SESS){try{window.parent.__scnSessDone&&window.parent.__scnSessDone(true)}catch(e){}return}toReview()}}
   var rounds={};
-  function reviewStage(kind){return function(next){var list=kind==='miss'?missList():dueList();rounds[kind]=(rounds[kind]||0)+1;if(!list.length||rounds[kind]>8)return next();
+  function reviewStage(kind){return function(next){var list=kind==='miss'?missList():dueList();rounds[kind]=(rounds[kind]||0)+1;if(!list.length||rounds[kind]>(SESS?1:8))return next();if(SESS)list=list.slice(0,8);
     var pictL=list.filter(function(h){return PICT[h]}),textL=list.filter(function(h){return !PICT[h]});TODAY.stage=(kind==='miss'?'Грешки':'Преговор')+' · остават '+list.length;
     if(pictL.length&&(rounds[kind]%3!==0||!textL.length)){pictureRound(pictL,function(){reviewStage(kind)(next)},head());bindStop()}
     else{textRound((textL.length?textL:list).slice(0,12),function(){reviewStage(kind)(next)},{head:head(),nextLabel:'Продължи →'});bindStop()}}}
@@ -3048,7 +3050,7 @@ function runToday(only){var stages=[];TODAY={stage:'',left:0};
   if(only&&only.indexOf('gap')>=0)stages.push(gapStage);
   if(only&&only.indexOf('leech')>=0)stages.push(function(next){var L=leeches().slice(0,12);if(!L.length)return next();TODAY.stage='Трудни думи · '+L.length;textRound(L,next,{head:head(),nextLabel:'Продължи →'});bindStop()});
   var si=0;function run(){if(!TODAY)return;if(si>=stages.length)return finished();var f=stages[si++];f(run)}
-  function finished(){TODAY=null;CUR={view:'scene',text:1};go('scenes');var d=S.days[today()]||{a:0,c:0};
+  function finished(){if(SESS){TODAY=null;CUR=null;try{window.parent.__scnSessDone&&window.parent.__scnSessDone()}catch(e){}return}TODAY=null;CUR={view:'scene',text:1};go('scenes');var d=S.days[today()]||{a:0,c:0};
     $('#v-scenes').innerHTML='<div class="panel done"><h3>Готово за днес! 🎉</h3><p>'+d.a+' отговора днес · '+(d.a?Math.round(d.c/d.a*100):0)+'% верни · '+newToday()+' нови думи · '+streakDays()+' дни поред</p><p class="muted">'+(missList().length?missList().length+' грешки чакат: връщат се 10 минути след грешния отговор, така че натиснете ▶ Днес пак по-късно. ':'В момента нищо не чака. ')+'Можете да продължите с която и да е картина или да увеличите броя нови думи в „Преговор“.</p><div class="row"><button class="pri" id="tp">Картини</button><button class="ghost" id="tr">Преговор</button></div></div>';
     $('#tp').onclick=function(){CUR=null;drawScenes()};$('#tr').onclick=function(){CUR=null;toReview()};upd()}
   run()}
@@ -3116,7 +3118,8 @@ function boot(){var D=null;try{if(window.parent&&window.parent!==window){D=windo
   var inApp=false;try{inApp=document.body.classList.contains('embed')&&!!window.parent.__INM_DATA}catch(e){}if(inApp)document.body.classList.add('inapp');
   initShell();upd();go(S.tab&&S.tab!=='scenes'&&!(inApp&&S.tab==='review')?S.tab:'scenes');
   if(inApp){var AU=null;try{AU=window.parent.__scnAuto||null;window.parent.__scnAuto=null}catch(e){}
-    if(AU)setTimeout(function(){runToday(AU==='all'?undefined:[AU])},0)}
+    if(AU==='sess'){SESS=true;document.body.classList.add('sess');setTimeout(function(){runToday(['due','miss'])},0)}
+    else if(AU)setTimeout(function(){runToday(AU==='all'?undefined:[AU])},0)}
   window.__scnDue=function(){return dueList().length+missList().length};
   window.__scn={SCENES:SCENES,generate:generate,buildQuiz:buildQuiz,openScene:openScene,WORDS:WORDS,PICT:PICT,CARDS:CARDS,SP:SP,statements:statements,go:go,runToday:runToday,S:S,examplesFor:examplesFor,ACTS:ACTS,VERB:VERB,renderScene:renderScene,ROLES:ROLES,findIn:findIn,gapText:gapText,RELW:RELW,NUMK:NUMK,WXW:WXW,DOWS:DOWS,actExtra:actExtra,positions:positions,middles:middles,renderPerson:renderPerson,look:look,rng:rng,actIng:actIng};
   try{if(window.parent.__scnReady)window.parent.__scnReady()}catch(e){}}
