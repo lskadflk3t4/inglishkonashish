@@ -2563,6 +2563,7 @@ function btDescribe(sp){
 KINDS.bt='Капани за българи';
 LREND.bt=function(sp,q,score,next){
   const done=(ok,parts)=>{score(ok);rec(null,ok,btKey(sp));
+    if(sp.t!=='e'){try{const f=BTF.get(sp.id);window.__markWord(f.w,ok);window.__markWord(f.r,ok)}catch(e){}}
     q.append(h('div',{class:'fb '+(ok?'ok':'bad')},h('span',{class:'h'},ok?'Вярно!':'Не съвсем.'),...parts.filter(Boolean)),h('button',{class:'btn rose',onclick:next},'Напред →'));
     q.lastChild.focus()};
   if(sp.t==='e'){
@@ -3526,7 +3527,7 @@ window.__offerUpdate=function(apply){
   const hideTypeSw=()=>{if(!opt('noType',true))return;const cb=document.getElementById('mixTy');if(cb){const l=cb.closest('label');if(l)l.remove()}};
 
   /* ================= 10. "Вече можете да кажете…" ================= */
-  const MS=[25,50,100,150,200,300,400,500,600,700,800,900,1000,1100,1200,1336];
+  const MS=[25,50,100,150,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700,V.length].filter((x,i,a)=>x<=V.length&&a.indexOf(x)===i);
   const FUN=new Set("a an the i you he she it we they me him her us them my your his its our their is am are was were be do does did not to of in on at and this that there here what who where how can 's n't 'm 're 'll".split(' '));
   const fillAll=t=>t.replace(/\{([^}]*)\}/g,(m,g)=>g.split(';')[0]).replace(/\s*—\s*/g,' ').replace(/\s+([,.!?])/g,'$1').replace(/\s+/g,' ').trim();
   const splitS=t=>(String(t).match(/[^.!?]+[.!?]+/g)||[]).map(x=>x.trim()).filter(Boolean);
@@ -4054,7 +4055,7 @@ function baiSVG(mood,lvl){
   document.addEventListener('click',()=>{if(!inTask())pill.className='combo'},true);
   /* ---------------- 9. daily quests ---------------- */
   const QP={row5:['5️⃣','5 верни отговора подред',5],row10:['🔟','10 верни отговора подред',10],ok30:['🎯','30 верни отговора днес',30],
-    today1:['🏠','Завършете рунд в Днес',1],phr1:['🧳','Изиграйте рунд с фрази',1],fix2:['🧹','Поправете 2 стари грешки',2],
+    today1:['🏠','Завършете днешната сесия в Днес',1],phr1:['🧳','Изиграйте рунд с фрази',1],fix2:['🧹','Поправете 2 стари грешки',2],
     blitz1:['⚡','Изиграйте Match Madness',1],cards10:['🃏','Прегледайте 10 флашкарти',10],new3:['✨','Научете 3 нови думи',3],combo3:['🌶️','Стигнете комбо ×3',1]};
   const QGO={phr1:()=>goTab('phr'),blitz1:()=>goTab('blitz'),cards10:()=>{setOpt('vMode','cards');goTab('vocab')},fix2:()=>goTab('miss')};
   function rng(seed){let x=seed%2147483647||7;return()=>(x=x*16807%2147483647)/2147483647}
@@ -4097,7 +4098,7 @@ function baiSVG(mood,lvl){
     ['case','🧳','Куфар','Цял пакет фрази',pfull],['tea','☕','Чай в пет','1 000 точки',()=>(S.xp||0)>=1000],
     ['bus','🚌','Червен автобус','5 000 точки',()=>(S.xp||0)>=5000],['ben','🕰️','Биг Бен','800 научени думи',()=>learnedN()>=800],
     ['guard','💂','Гвардеец','1 000 научени думи',()=>learnedN()>=1000],['eye','🎡','Лондонско око','20 рунда в Днес',()=>(S.tdN||0)>=20],
-    ['bowler','🎩','Бомбе','Чин „Ракиен майстор"',()=>rankIx()>=7],['flag','🇬🇧','Британско знаме','Всички 1336 думи',()=>learnedN()>=V.length],
+    ['bowler','🎩','Бомбе','Чин „Ракиен майстор"',()=>rankIx()>=7],['flag','🇬🇧','Британско знаме','Всички '+V.length+' думи',()=>learnedN()>=V.length],
     ['fish','🐟','Риба с картофки','Само от сандъчето',null],['umb','🌂','Чадър','Само от сандъчето',null],['pretzel','🥨','Геврек','Само от сандъчето',null],
     ['honey','🍯','Мед','Само от сандъчето',null],['hedge','🦔','Таралеж','Само от сандъчето',null]];
   const stCount=()=>STK.filter(x=>S.stk&&S.stk[x[0]]).length;
@@ -4134,6 +4135,8 @@ function baiSVG(mood,lvl){
     }catch(e){}
     return r;
   };
+  /* the daily session on Днес is done: the daily task "today1" is done too */
+  window.__questToday=()=>{try{const Q=dq();if(!Q.c.today){Q.c.today=1;S.tdN=(S.tdN||0)+1;save();checkQuests();checkStickers(false)}}catch(e){}};
   /* rounds finished */
   const _ls=logSession;
   logSession=function(g){
@@ -5485,7 +5488,7 @@ function baiSVG(mood,lvl){
       area.replaceChildren(h('div',{class:'done-card'},h('div',{class:'stars'},[0,1,2].map(i=>h('span',{class:'star'+(i<stars?'':' off')},'⭐'))),
         h('div',{class:'acc'},h('div',{class:'big'},pct+'%'),h('span',{class:'lbl2'},'от първия опит')),
         h('p',null,L.kind==='case'?'Случаят е разкрит! Отлична детективска работа.':L.kind==='trip'?'Стигнахте до целта! Следва следващата ситуация.':L.kind==='sb'?'Браво! Подредихте изреченията – следва следващата стъпка.':L.real?'Браво! Урокът е минат – следва следващата стъпка от главата.':L.kind==='listen'?'Браво! Чухте и разбрахте записа. Можете да го чуете пак в Игри → Слушалня.':L.kind==='snd'?'Урокът е завършен!':L.kind==='tr'?'Браво! Вече можете да правите въпроси и отрицания.':L.kind==='gram'?'Браво! Правилото вече е ваше.':L.kind==='story'?(STORIES[L.sid][0]==='Диалог'?'Диалогът е минат! Можете да го чуете пак в Игри → Истории и диалози.':'Историята е прочетена! Можете да я чуете пак в Игри → Истории и диалози.'):`Урокът е завършен – знаете всички ${L.items.length} ${L.kind==='phr'?'изречения':'думи'} от него!`),
-        (!inP2&&fin(1))?h('div',{class:'pthdone'},'🎓 Завършихте „Първи стъпки"! Следва „Пътят напред" – пътуването на Бай Ганьо до Лондон.'):(inP2&&fin(2))?h('div',{class:'pthdone'},'🏁 Завършихте „Пътят напред"! Оттук нататък бутонът „Започни" в Днес ви дава обичайния рунд от 30 задачи.'):null,
+        (!inP2&&fin(1))?h('div',{class:'pthdone'},'🎓 Завършихте „Първи стъпки"! Следва „Пътят напред" – пътуването на Бай Ганьо до Лондон.'):(inP2&&fin(2))?h('div',{class:'pthdone'},'🏁 Завършихте „Пътят напред"! Оттук нататък бутонът „Започни" в Днес ви дава днешния преговор и кратък рунд от 15 задачи.'):null,
         (window.__sessDoneBtn&&window.__sessDoneBtn())||h('button',{class:'btn rose huge',type:'button',onclick:()=>{renderPanel();try{window.scrollTo({top:0})}catch(e){}}},'Продължи по пътеката →')));
       if(!inP2&&fin(1)&&!S.pathFin){S.pathFin=today();save();try{X.checkStickers(false)}catch(e){}}
       if(inP2&&fin(2)&&!S.path2Fin){S.path2Fin=today();save();try{X.checkStickers(false)}catch(e){}}
@@ -6641,6 +6644,7 @@ navigator.serviceWorker.ready.then(function(r){
   function settle(){const s=sess();
     if(!s.rev&&!s.run&&!dueN()&&!(s.keys&&s.keys.length)){s.rev=1;s.revSkip=1}
     if(s.rev&&!s.pic&&s.run!=='pic'&&!picN()){s.pic=1;s.picSkip=1}
+    if(s.rev&&s.pic&&s.les&&!s.q){s.q=1;try{window.__questToday&&window.__questToday()}catch(e){}}
     save();return s}
   function estMin(){const s=settle();let m=0;
     if(!s.rev)m+=Math.min(REV_N,s.keys?s.keys.length-(s.res||[]).length:dueN())*20/60;
@@ -7259,4 +7263,29 @@ navigator.serviceWorker.ready.then(function(r){
   });
   let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const p=document.getElementById('panel');if(S.tab==='today'&&S.pathView&&p&&p.querySelector('.pth'))build(p)},220)});
   try{if(S.tab==='today')renderPanel()}catch(e){}
+})();
+
+;
+/* ===== the words outside the old word bank are now in it (topics 24–27: Думи от Слушалня, Синоними и антоними, Словообразуване,
+   Лъжливи приятели). When they are practised outside the word games – in the recordings, in Капани – they count for the word too:
+   its strength and its place in Преговор, without counting the answer twice. ===== */
+(function(){
+  const low={};V.forEach(v=>{const k=v.en.toLowerCase();if(!low[k])low[k]=v.en});
+  /* how a recording writes a word → the word in the bank */
+  const ALIAS={"knocked":"knock","woke up":"wake up","burned":"burn","spilled":"spill","realised":"realise","was due to leave":"be due to","written down":"write down",
+    "switched":"switch","the mail":"mail","pockets":"pocket","digits":"digit","olives":"olive","biases":"bias","athletes":"athlete","nomads":"nomad","strengths":"strength",
+    "crumbs":"crumb","chores":"chore","notifications":"notification","mixed up":"mix up","refunded":"refund","blocking":"block","hoovering":"hoover","eating out":"eat out",
+    "kick you out":"kick out","preserve (food)":"preserve","too (much)":"too much","a flat tire":"flat tyre","the side of the road":"side of the road","a new record":"new record",
+    "a waste of time":"waste of time","a hankering for":"hankering for","gray":"grey","i noticed":"notice","has been delayed":"delay","belong to you":"belong","shelves":"shelf",
+    "passengers":"passenger","discounts":"discount","miss your flight":"miss a flight","turn them off":"turn off","turned around":"turn around","snow storm":"snowstorm",
+    "hot (food)":"hot","managed to":"manage"};
+  Object.assign(ALIAS,{"found":"find","forgot":"forget","won":"win","broken":"break","faster":"fast","delayed":"delay"});
+  const stem=w=>{const c=[];if(/ies$/.test(w))c.push(w.slice(0,-3)+'y');if(/ied$/.test(w))c.push(w.slice(0,-3)+'y');if(/es$/.test(w))c.push(w.slice(0,-2));if(/s$/.test(w))c.push(w.slice(0,-1));
+    if(/ed$/.test(w))c.push(w.slice(0,-2),w.slice(0,-1),w.slice(0,-3));if(/ing$/.test(w))c.push(w.slice(0,-3),w.slice(0,-3)+'e',w.slice(0,-4));return c.find(x=>low[x])};
+  const head=w=>{w=String(w||'').toLowerCase().trim();w=ALIAS[w]||w;return low[w]||(w.includes(' ')?null:low[stem(w)])||null};
+  window.__vocabHead=head;
+  window.__markWord=function(w,ok){
+    const en=head(w);if(!en)return;
+    try{S.w[en]=Math.max(-3,Math.min(5,(S.w[en]||0)+(ok?1:-1)));srMark(en,!!ok);save()}catch(e){}
+  };
 })();
