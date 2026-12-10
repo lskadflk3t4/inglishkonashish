@@ -1,12 +1,12 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-
+<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Инглишко на шиш</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#EDF0F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14201A" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="fonts.css">
+</head><body>
 <style>
 /* Layout: a study desk — compact header, a scrollable row of game tabs, one work surface where word tiles sit like keys */
 :root{
@@ -907,8 +907,7 @@ const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').replace
 const KEY='english1200-v1';
 const DEF=()=>({lvl:'all',cum:true,tab:'pics',xp:0,streak:0,best:0,w:{},miss:{},dlg:{},opt:{},log:[],days:{},sr:{},run:{},goal:20,bestDays:0,ts:0,frz:{},badges:{},redo:{},fzb:0,fzw:{},lw:{}});
 let S=DEF();
-let bootLocal=false;
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){S=Object.assign(S,s);bootLocal=true}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
 S.lvl='all';S.cum=true;   // one single level: everything is always on
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 /* dates: local calendar days */
@@ -916,36 +915,11 @@ const pad=n=>String(n).padStart(2,'0');
 const dstr=(t=new Date())=>`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
 const dnum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 const today=()=>dstr();const tnum=()=>dnum(today());
-/* saving: this phone's storage at once, plus a private backup copy on the account */
-let cloudT=null,CLOUD=null,cloudBusy=false,cloudAgain=false;
-function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  clearTimeout(cloudT);cloudT=setTimeout(cloudSave,1500)}
-async function cloudSave(){
-  if(!CLOUD)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;
-  try{let js=JSON.stringify(S);if(js.length>200000){S.log=S.log.slice(-30);js=JSON.stringify(S)}
-    await CLOUD.set({json:js,ts:S.ts})}
-  catch(e){if(e&&(e.code==='invalid_argument'||e.code==='quota_exceeded'||e.code==='permission_denied'))CLOUD=null}
-  cloudBusy=false;if(cloudAgain){cloudAgain=false;cloudSave()}
-}
-function flush(){clearTimeout(cloudT);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudSave()}
+/* saving: progress is kept in this browser's storage; „Резервно копие" exports it to a file */
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function flush(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 window.addEventListener('pagehide',flush);
-async function cloudInit(){
-  try{
-    const c=window.claude;if(!c||!c.use)return;
-    const [db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;
-    const id=await user.id();if(!id)return;
-    const ref=db.doc('data/users/'+id+'/progress');
-    const snap=await ref.get();
-    let r=null;const d=snap.exists&&snap.data();
-    if(d&&typeof d.json==='string'){try{r=JSON.parse(d.json)}catch(e){}}
-    CLOUD=ref;
-    if(r&&(!bootLocal||(r.ts||0)>(S.ts||0))){
-      S=Object.assign(DEF(),r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-      migrate();renderAll();
-    }else if(!r||(S.ts||0)>(r.ts||0))cloudSave();
-  }catch(e){CLOUD=null}
-}
 const okLv=()=>true;   // one single level
 const V=DATA.V.map(v=>({en:v[0],bg:v[1],pos:v[2],l:v[3],em:v[4],t:v[5]}));
 const byEn={};V.forEach(v=>{(byEn[v.en]=byEn[v.en]||[]).push(v)});
@@ -3133,7 +3107,7 @@ function flashDeck(area,pool,onEnd){
 /* ---------- boot ---------- */
 if(['fill','fam','syn','trans','multi','mean','dlg','listen','cat'].includes(S.tab))S.tab='mix';
 if(S.run&&S.run.listen)delete S.run.listen;
-window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderTabs();renderPanel();cloudInit()};
+window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderTabs();renderPanel()};
 </script>
 
 
@@ -3285,8 +3259,6 @@ details.manual[open] .mbody{margin-top:10px;background:var(--surface);border:1px
   const fmtD=iso=>{try{const d=new Date(iso);return `${d.getDate()}.${pad(d.getMonth()+1)}.${d.getFullYear()} г., ${pad(d.getHours())}:${pad(d.getMinutes())}`}catch(e){return ''}};
   const ago=t=>{const n=Math.floor((Date.now()-t)/864e5);return n<=0?'днес':n===1?'вчера':`преди ${n} дни`};
   async function saveFile(name,text){
-    try{const c=window.claude;if(c&&c.use){const d=await c.use('downloads');if(d){await d.save({filename:name,data:text});return 'ok'}}}
-    catch(e){if(e&&e.code==='declined')return 'declined';if(!(e&&/unavailable|not_granted|capability/.test(e.code||'')))return 'err'}
     try{const u=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=h('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 'ok'}
     catch(e){return 'err'}
   }
@@ -8627,5 +8599,15 @@ const LS_GQ={
 if('serviceWorker' in navigator){(function(){var had=!!navigator.serviceWorker.controller,done=false;
 navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!done){done=true;location.reload()}});
 navigator.serviceWorker.register('sw.js').then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')r.update()})}).catch(function(){});})()}
+/* the real recordings in Слушалня: saved for offline use in the background, only on Wi-Fi (or when the type of network is unknown, e.g. on a PC) and never in data-saver mode; whatever is missing is retried at the next start */
+navigator.serviceWorker.ready.then(function(r){
+  var go=function(){try{
+    var cn=navigator.connection;if(cn&&(cn.saveData||cn.type==='cellular'))return;
+    var R=window.__REE;if(!R||!R.eps||!r.active)return;
+    var urls=Object.keys(R.eps).map(function(k){return R.eps[k].a}).filter(Boolean);
+    if(urls.length)r.active.postMessage({type:'cacheAudio',urls:urls});
+  }catch(e){}};
+  setTimeout(go,8000);
+}).catch(function(){});
 </script>
 </body></html>
