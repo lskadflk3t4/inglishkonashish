@@ -2474,3 +2474,12 @@ body.roadview #panel > .phead{background:rgba(255,255,255,.75);border-radius:14p
 @keyframes bfNod{0%,100%{transform:translate(6px,5px) scale(.9)}50%{transform:translate(6px,7px) scale(.9)}}
 @keyframes bfShadow{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.85)}}
 @media (prefers-reduced-motion:reduce){.bfull .bf-all,.bfull .bf-leg,.bfull .bf-shin,.bfull .bf-arm,.bfull .bf-head,.bfull .bf-shadow{animation:none!important}}
+
+/* more room between the stops */
+.roadwrap > .pth{gap:30px}
+/* quiet ground details that belong to the place */
+.risland.th-village{background-image:radial-gradient(ellipse 6px 3px at 30% 40%,rgba(90,150,60,.18) 60%,transparent 62%),radial-gradient(ellipse 5px 2.5px at 75% 70%,rgba(90,150,60,.15) 60%,transparent 62%);background-size:46px 40px,58px 52px}
+.risland.th-sofia{background-image:linear-gradient(rgba(150,120,40,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(150,120,40,.08) 1px,transparent 1px);background-size:26px 16px}
+.risland.th-london,.risland.th-detective{background-image:linear-gradient(rgba(90,80,70,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(90,80,70,.07) 1px,transparent 1px);background-size:34px 34px}
+.risland.th-countryside,.risland.th-park,.risland.th-thames,.risland.th-airport{background-image:radial-gradient(ellipse 5px 2.5px at 40% 50%,rgba(80,140,60,.14) 60%,transparent 62%);background-size:52px 46px}
+.t-night .risland{background-image:none!important}
