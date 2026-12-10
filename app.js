@@ -283,6 +283,18 @@ window.addEventListener('pagehide',flush);
 const okLv=()=>true;   // one single level
 const V=DATA.V.map(v=>({en:v[0],bg:v[1],pos:v[2],l:v[3],em:v[4],t:v[5]}));
 const byEn={};V.forEach(v=>{(byEn[v.en]=byEn[v.en]||[]).push(v)});
+/* two words "clash" when one could be a right answer for the other: they share a Bulgarian meaning
+   (болен → ill / sick, карта → map / card) or are listed as synonyms. Clashing words are never offered
+   as wrong options for each other, and either one is accepted when typed. */
+const SENSES=new Map();
+const sensesOf=w=>{if(SENSES.has(w))return SENSES.get(w);const set=new Set();(byEn[w]||[]).forEach(v=>String(v.bg).split(/[;,]/).forEach(x=>{x=x.replace(/\(.*?\)/g,'').trim().toLowerCase();if(x)set.add(x)}));SENSES.set(w,set);return set};
+const SYN=new Map();try{(DATA.S.syn||[]).forEach(([a,b])=>{[[a,b],[b,a]].forEach(([x,y])=>{if(!SYN.has(x))SYN.set(x,new Set());SYN.get(x).add(y)})})}catch(e){}
+function clash(a,b){
+  if(a===b)return true;if(SYN.has(a)&&SYN.get(a).has(b))return true;
+  const A=sensesOf(a),B=sensesOf(b);for(const x of A)if(B.has(x))return true;return false;
+}
+/* stricter: words with exactly the same translation, or listed synonyms – accepted as right answers when typed */
+const altsOf=w=>{const b=(byEn[w]||[]).map(v=>v.bg);return [...new Set(V.filter(v=>v.en!==w&&(b.includes(v.bg)||(SYN.has(w)&&SYN.get(w).has(v.en)))).map(v=>v.en))]};
 const bgOf=w=>(byEn[w]&&byEn[w][0].bg)||DATA.GL[w]||'';
 const IX=a=>new Map(a.map((x,i)=>[x,i]));
 const FIX=IX(DATA.F),TRIX=IX(DATA.TR),MIX=IX(DATA.M),WIX=IX(DATA.W);
@@ -617,7 +629,7 @@ function gMean(p){
     const add=(k,w,text,sub)=>{if(used.has(w))return false;used.add(w);items.push({k,w,text,sub});return true};
     let n=0;for(const d of shuffle(DATA.D.filter(d=>okLv(d[2])))){if(add('def',d[0],d[1],bgOf(d[0]))&&++n===2)break}
     n=0;for(const f of shuffle(DATA.F.filter(f=>!f[4]&&okLv(f[1])))){if(add('ex',f[3],f[2].replace('___','_____'),f[5])&&++n===2)break}
-    n=0;const ub=new Set();for(const v of shuffle(V.filter(v=>okLv(v.l)&&!v.en.includes(' ')))){if(ub.has(v.bg))continue;ub.add(v.bg);if(add('tr',v.en,v.bg,null)&&++n===2)break}
+    n=0;const ub=[];for(const v of shuffle(V.filter(v=>okLv(v.l)&&!v.en.includes(' ')))){if(ub.some(w=>clash(w,v.en))||items.some(it=>clash(it.w,v.en)&&it.w!==v.en))continue;ub.push(v.en);if(add('tr',v.en,v.bg,null)&&++n===2)break}
     const its=shuffle(items);
     matchBoard(area,{
       left:its.map((it,i)=>({id:'m'+i,word:it.w,sub:it.sub,node:s=>s.append(h('span',{class:'txt'},
@@ -631,7 +643,7 @@ function gMean(p){
 /* ---------- 3. fill in ---------- */
 function distractors(ans,n){
   const e=(byEn[ans]||[])[0];if(!e)return [];
-  const c=V.filter(v=>v.pos===e.pos&&v.en!==ans&&v.t!==e.t&&!v.en.includes(' ')===!ans.includes(' ')&&Math.abs(LV.indexOf(v.l)-LV.indexOf(e.l))<=1);
+  const c=V.filter(v=>v.pos===e.pos&&v.en!==ans&&!clash(v.en,ans)&&v.t!==e.t&&!v.en.includes(' ')===!ans.includes(' ')&&Math.abs(LV.indexOf(v.l)-LV.indexOf(e.l))<=1);
   return sample([...new Set(c.map(v=>v.en))],n);
 }
 /* Saved question rounds. A round is a list of plain task descriptions ("specs"),
@@ -726,7 +738,7 @@ function specOf(k){
 }
 function rWord(v,q,score,next){
   q.append(h('div',{class:'meta'},h('span',{class:'tag'},v.l)),h('div',{class:'sent'},'Как е на английски ',h('b',null,`„${v.bg}"`),'?'),v.em?h('div',{style:'font-size:44px'},v.em):null);
-  const others=sample(V.filter(x=>x.pos===v.pos&&x.en!==v.en&&x.bg!==v.bg),3).map(x=>x.en);
+  const others=sample(V.filter(x=>x.pos===v.pos&&x.en!==v.en&&!clash(x.en,v.en)),3).map(x=>x.en);
   answerUI(q,{options:[v.en,...others],answer:v.en,typed:false,gapEl:h('span'),onAnswer:ok=>{
     score(ok);rec(v.en,ok);
     q.append(h('div',{class:'fb '+(ok?'ok':'bad')},h('span',{class:'h'},ok?'Вярно!':'Не съвсем.'),h('span',null,h('b',null,v.en),' = '+v.bg)),h('button',{class:'btn rose',onclick:next},'Напред →'));
@@ -734,7 +746,7 @@ function rWord(v,q,score,next){
   }});
 }
 let IDKQ=false;   // the current answer was "не знам", not a wrong guess
-function answerUI(card,{options,answer,typed,onAnswer,gapEl,after}){
+function answerUI(card,{options,answer,typed,onAnswer,gapEl,after,accept}){
   // returns nothing; builds tiles or input; onAnswer(ok, given)
   let locked=false;
   const idk=h('button',{class:'btn idk',type:'button'},'Не знам');
@@ -743,7 +755,7 @@ function answerUI(card,{options,answer,typed,onAnswer,gapEl,after}){
   let reveal=()=>{};
   if(typed){
     const inp=h('input',{type:'text',id:'typein',autocomplete:'off',autocapitalize:'off',spellcheck:'false',placeholder:'Напишете думата…','aria-label':'Отговор'});
-    const go=()=>{if(!inp.value.trim())return;fin(norm(inp.value)===norm(answer),inp.value);inp.disabled=true;b.disabled=true};
+    const go=()=>{if(!inp.value.trim())return;const g=norm(inp.value);fin(g===norm(answer)||(accept||[]).some(a=>norm(a)===g),inp.value);inp.disabled=true;b.disabled=true};
     const b=h('button',{class:'btn',onclick:go},'Провери');
     inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
     card.append(h('div',{class:'typerow'},inp,b));setTimeout(()=>inp.focus(),30);
@@ -834,12 +846,13 @@ const FILLN={vocab:['Изберете думата, която пасва по �
   tense:['Изберете правилната форма на глагола. Вижте думите за време (yesterday, now, since...).',['pres','past','perf','future']],
   grammar:['Изберете правилната граматическа форма.',['article','comp','modal','quantifier']]};
 function rFill(f,q,score,next,typed){
-  const [g,lv,s,ans,ds,tr,tip]=f;const gk=DATA.FG[g][0];const fn=FILLN[gk]||['',[]];
+  const [g,lv,s,ans,ds,tr,tip,also]=f;const gk=DATA.FG[g][0];const fn=FILLN[gk]||['',[]];
   const sn=sentNode(s);
   const trEl=h('div',{class:'tr'},tr);trEl.hidden=!opt('fillTr',false);
   q.append(h('div',{class:'meta'},h('span',{class:'tag'},lv)),terms(fn[1],DATA.FG[g][1],fn[0]),sn.node,trEl);
-  const opts=ds?[ans,...ds]:[ans,...distractors(ans,3)];
-  answerUI(q,{options:opts,answer:ans,typed,gapEl:sn.gap,onAnswer:(ok,given)=>{
+  const acc=[...(also||[]),...(byEn[ans]?altsOf(ans):[])];
+  const opts=ds?[ans,...ds.filter(d=>!acc.includes(d))]:[ans,...distractors(ans,3).filter(d=>!acc.includes(d))];
+  answerUI(q,{options:opts,answer:ans,typed,accept:acc,gapEl:sn.gap,onAnswer:(ok,given)=>{
     score(ok);rec(byEn[ans]?ans:null,ok,'§F'+FIX.get(f));
     trEl.hidden=true;
     q.append(feedback(ok,{answer:ans,full:s.replace('___',ans),tr,tip:tip||null,given:typed?given:null}),h('button',{class:'btn rose',onclick:next},'Напред →'));
@@ -1269,7 +1282,7 @@ function rMean(q,score,next){
   const add=(k,w,text,sub)=>{if(used.has(w))return false;used.add(w);items.push({k,w,text,sub});return true};
   let n=0;for(const d of shuffle(DATA.D.filter(d=>okLv(d[2])))){if(add('def',d[0],d[1],bgOf(d[0]))&&++n===2)break}
   n=0;for(const f of shuffle(DATA.F.filter(f=>!f[4]&&okLv(f[1])))){if(add('ex',f[3],f[2].replace('___','_____'),f[5])&&++n===2)break}
-  n=0;const ub=new Set();for(const v of shuffle(V.filter(v=>okLv(v.l)&&!v.en.includes(' ')))){if(ub.has(v.bg))continue;ub.add(v.bg);if(add('tr',v.en,v.bg,null)&&++n===2)break}
+  n=0;const ub=[];for(const v of shuffle(V.filter(v=>okLv(v.l)&&!v.en.includes(' ')))){if(ub.some(w=>clash(w,v.en))||items.some(it=>clash(it.w,v.en)&&it.w!==v.en))continue;ub.push(v.en);if(add('tr',v.en,v.bg,null)&&++n===2)break}
   const its=shuffle(items);const hold=h('div',{style:'width:100%;text-align:left'});q.append(hold);
   matchBoard(hold,{
     left:its.map((it,i)=>({id:'m'+i,word:it.w,sub:it.sub,node:s=>s.append(h('span',{class:'txt'},
@@ -4003,7 +4016,7 @@ function baiSVG(mood,lvl){
       const L=[],Rr=[];let selL=null,selR=null;const recent=[];
       const tierFor=()=>{const t=Math.min(3,Math.max(0,Math.floor((d-1)/2.2+(Math.random()-.5))));return T[t].length?T[t]:T[1]};
       const nextWord=()=>{const P=tierFor();for(let k=0;k<60;k++){const v=P[Math.floor(Math.random()*P.length)];
-          if(recent.includes(v.en))continue;if(L.concat(Rr).some(c=>c&&(c.v.bg===v.bg||c.v.en===v.en)))continue;
+          if(recent.includes(v.en))continue;if(L.concat(Rr).some(c=>c&&(c.v.bg===v.bg||c.v.en===v.en||clash(c.v.en,v.en))))continue;
           recent.push(v.en);if(recent.length>25)recent.shift();return v}return P[0]};
       const colL=h('div',{class:'mmcol'}),colR=h('div',{class:'mmcol en'});
       const crumble=()=>d>=8;
