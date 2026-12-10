@@ -2757,7 +2757,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     for(const v of shuffle(src)){if(out.length>=n)break;if(v.em&&seenE.has(v.em))continue;if(v.em)seenE.add(v.em);out.push(v)}
     return out;
   }
-  /* Днес: a 40-task round. Reviews and new words first, the rest from every task type, spread out */
+  /* Днес: a 30-task round. Reviews and new words first, the rest from every task type, spread out */
   const TODAY_N=30,LISTEN=['lp','lm','ln','ld','lf'];
   /* new words a day follow the daily goal: Лесна 5 · Нормална 8 · Сериозна 12 */
   const newPerDay=()=>{const g=S.goal||100;return g<=40?5:g<=100?8:12};
