@@ -2483,3 +2483,17 @@ body.roadview #panel > .phead{background:rgba(255,255,255,.75);border-radius:14p
 .risland.th-london,.risland.th-detective{background-image:linear-gradient(rgba(90,80,70,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(90,80,70,.07) 1px,transparent 1px);background-size:34px 34px}
 .risland.th-countryside,.risland.th-park,.risland.th-thames,.risland.th-airport{background-image:radial-gradient(ellipse 5px 2.5px at 40% 50%,rgba(80,140,60,.14) 60%,transparent 62%);background-size:52px 46px}
 .t-night .risland{background-image:none!important}
+/* ===== every exercise on the road: side stops, skip, unit dictionary, bonus tasks ===== */
+.skipstop{display:block;margin:4px 0 6px auto;border:1.5px dashed var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:5px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.skipstop:hover{color:var(--ink);border-color:var(--muted)}
+.pskip{align-self:flex-start;margin-top:5px;border:1.5px dashed #C9A56B;background:#FFF8E8;color:#7A5A2B;border-radius:999px;padding:2px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.pn.r .pskip{align-self:flex-end}
+.roadwrap .pn.side .pnt{background:#FFF8EC;border:1.5px dashed #D9B984}
+.roadwrap .pn.side{z-index:1}
+.roadwrap li.punit .pdict{display:inline-block;margin-top:6px;background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.roadwrap li.punit .pdict:active{transform:translateY(1px)}
+.xtnote{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.btn.leslink{margin-top:12px;width:100%;white-space:normal}
+.mmintro .mmlogo{margin:4px auto 10px}
+.mmboss .mmboard{min-height:300px}

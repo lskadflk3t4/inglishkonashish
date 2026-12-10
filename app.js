@@ -700,7 +700,7 @@ function runQuiz(host,tab,again){
 const SC_KINDS=['word','fill','fam','syn','trans','multi','lp','lm','ln','ld','lf','bt'];
 const KINDS={mean:'Значения',dlg:'Диалози',fill:'Попълни празното място',fam:'Словоформи',syn:'Синоними и антоними',pair:'Синоними и антоними',trans:'Трансформация',multi:'Дълги изречения',word:'Дума',det:'Детектив',tour:'Изгубеният турист'};
 function renderSpec(sp,card,score,next){
-  const q=h('div',{class:'q'});card.append(q);const typed=opt('mixTy',false);
+  const q=h('div',{class:'q'});card.append(q);const typed=!sp.nt&&opt('mixTy',false);
   q.append(h('div',{class:'kind'},(sp.sc!=null?'🔁 Втори шанс · ':'')+(KINDS[sp.k]||'')));
   try{window.mistakeHint&&window.mistakeHint(sp,q)}catch(e){}
   const gone=()=>{q.append(h('p',{class:'empty'},'Тази задача вече не съществува.'),h('button',{class:'btn rose',onclick:()=>{score(true);next()}},'Напред →'))};
@@ -1909,7 +1909,7 @@ function dictDecoys(toks,k){
 const sentToks=s=>s.replace(/[.,!?;:"“”()]/g,' ').split(/\s+/).filter(Boolean);
 /* 5. dictation: build the sentence you hear from word blocks (with many decoys) */
 function rLd(sp,q,score,next){
-  const f=DATA.F[sp.i];if(!f)throw 0;const full=f[2].replace('___',f[3]);const toks=sentToks(full);
+  const f=sp.en?[0,'',sp.en,'',null,sp.bg||'']:DATA.F[sp.i];if(!f)throw 0;const full=f[2].replace('___',f[3]);const toks=sentToks(full);
   q.classList.add('lq');q.append(h('div',{class:'task'},'Чуйте изречението и го подредете от блокчетата. Внимавайте: има и блокчета, които не са в изречението.'));
   const pl=lPlayer(q,()=>full);
   const nd=Math.min(9,Math.max(6,toks.length));
@@ -1921,7 +1921,7 @@ function rLd(sp,q,score,next){
   const check=h('button',{class:'btn',onclick:()=>{if(done)return;const got=[...line.querySelectorAll('.tile')].map(x=>x.textContent);if(!got.length)return;done=true;
     const ok=got.join(' ').toLowerCase()===toks.join(' ').toLowerCase();
     line.classList.add(ok?'ok':'bad');q.querySelectorAll('.build .tile, .pool .tile').forEach(x=>x.disabled=true);check.disabled=true;clr.disabled=true;
-    score(ok);rec(null,ok,'§Ld|'+sp.i);
+    score(ok);rec(null,ok,sp.en?undefined:'§Ld|'+sp.i);
     const r=dictDiff(toks.join(' '),got.join(' '));
     q.append(h('div',{class:'fb '+(ok?'ok':'bad')},
       h('span',{class:'h'},ok?'Вярно! Изречението е подредено точно.':`Верни думи: ${r.good} от ${r.total}.`),
@@ -2101,8 +2101,8 @@ MTYPE.push(['lis','Слушане']);
 /* ---- tab 2: categories join the mixed training; fixed order, each task type twice ---- */
 function rCatSpec(sp,q,score,next){
   const sets=DATA.C.filter(c=>okLv(c.l)).map(c=>({t:c.t,n:c.n,k:(CATK.find(x=>c.t.includes(x[0]))||[0,[]])[1],c:c.c}));
-  let set;
-  if(Math.random()<.25||!sets.length){const ok=DATA.T.map((t,i)=>({n:t[1],w:V.filter(v=>v.t===i&&okLv(v.l)&&v.pos==='n')})).filter(x=>x.w.length>=4);
+  let set=sp.set||null;
+  if(set){}else if(Math.random()<.25||!sets.length){const ok=DATA.T.map((t,i)=>({n:t[1],w:V.filter(v=>v.t===i&&okLv(v.l)&&v.pos==='n')})).filter(x=>x.w.length>=4);
     set={t:'Теми от речника',n:'Към коя тема принадлежи думата?',k:[],c:sample(ok,3).map(x=>[x.n,'',sample(x.w,4).map(v=>v.en)])}}
   else set=sets[Math.random()*sets.length|0];
   const per=set.c.length>=3?4:5;const words=[];set.c.forEach((c,ci)=>sample(c[2],per).forEach(w=>words.push({w,ci})));
@@ -2405,10 +2405,12 @@ function gCards(p,sw){
     '<b>Как се играе:</b> плъзнете картата <b>надясно – „знам"</b>, <b>наляво – „не знам"</b>, <b>нагоре – чуйте думата</b>. Докоснете картата, за да видите превода. Думите с „не знам" отиват направо в „Преговор и грешки" за преговор утре. Можете да ползвате и бутоните отдолу.'));
   p.append(sw);
   const nU=Object.keys(twUnk()).length;
-  const th=h('select',{id:'vth','aria-label':'Тема'},nU?h('option',{value:'unk'},'🟨 Моите непознати думи ('+nU+')'):null,h('option',{value:'first'},'⭐ Първите 100'),h('option',{value:'all'},'Всички теми'),DATA.T.map((t,i)=>h('option',{value:i},t[1])));
+  const VU=window.__vocUnit;window.__vocUnit=null;
+  const th=h('select',{id:'vth','aria-label':'Тема'},VU?h('option',{value:'unit'},'🗺️ Речник на частта: '+VU.n+' ('+VU.w.length+')'):null,nU?h('option',{value:'unk'},'🟨 Моите непознати думи ('+nU+')'):null,h('option',{value:'first'},'⭐ Първите 100'),h('option',{value:'all'},'Всички теми'),DATA.T.map((t,i)=>h('option',{value:i},t[1])));
   if(VOC_T!=null){th.value=String(VOC_T);VOC_T=null}else{th.value=String(opt('fcT',f100Done()?'all':'first'));if(th.selectedIndex<0)th.value='all'}
   if(VOC_F100){th.value='first';VOC_F100=false}
-  th.addEventListener('change',()=>{setOpt('fcT',th.value);deal()});
+  if(VU)th.value='unit';
+  th.addEventListener('change',()=>{if(th.value!=='unit')setOpt('fcT',th.value);deal()});
   p.append(h('div',{class:'opts'},h('span',{class:'lbl'},'Тема'),th));
   const fRow=h('div');p.append(fRow);
   const area=h('div',{class:'fcwrap'});p.append(area);
@@ -2418,7 +2420,7 @@ function gCards(p,sw){
     fRow.replaceChildren(th.value==='first'?f100Row(false):'');
     if(th.value==='unk'&&!Object.keys(twUnk()).length){th.value='all';setOpt('fcT','all')}
     if(th.value==='unk'){deck=shuffle(unkCards()).slice(0,30);i=0;known=0;unk=[];draw();return}
-    const pool=th.value==='first'?first100():V.filter(v=>(onlyL?v.l===onlyL:okLv(v.l))&&(th.value==='all'||v.t==+th.value));
+    const pool=th.value==='unit'&&VU?VU.w.map(w=>byEn[w]&&byEn[w][0]).filter(Boolean):th.value==='first'?first100():V.filter(v=>(onlyL?v.l===onlyL:okLv(v.l))&&(th.value==='all'||v.t==+th.value));
     const seen=new Set();const uniq=shuffle(pool).filter(v=>!seen.has(v.en)&&seen.add(v.en));
     const sc=v=>S.w[v.en]||0;
     deck=[...uniq.filter(v=>sc(v)<2),...uniq.filter(v=>sc(v)>=2)].slice(0,N);
@@ -2834,7 +2836,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   const GICON={trap:'🪤',stories:'📖',path:'👣',pics:'🖼️',mix:'🔀',phr:'🧳',blitz:'⚡',cat:'🗂️',det:'🕵️',tour:'🧭',gram:'💡'};
   const GCOL={trap:'var(--tab-red-soft)',stories:'var(--tab-blue-soft)',path:'var(--rose-soft)',pics:'var(--tab-red-soft)',mix:'var(--rose-soft)',phr:'var(--tab-green-soft)',blitz:'var(--gold-soft)',cat:'var(--gold-soft)',det:'var(--tab-blue-soft)',tour:'var(--tab-green-soft)',gram:'var(--gold-soft)'};
   GNAME.today='Днес';
-  TABINFO.today='Един бутон: рунд от 30 задачи – преговор, грешки, нови думи и задачи от всички игри. Пази се, ако го прекъснете.';
+  TABINFO.today='Един бутон: днешният преговор и следващата спирка от пътя. Пази се, ако го прекъснете.';
   const tabName=k=>(TABS.find(t=>t[0]===k)||[k,GNAME[k]||k])[1];
   const go=k=>{S.tab=k;save();renderTabs();renderPanel();try{window.scrollTo({top:0,behavior:RM()?'auto':'smooth'})}catch(e){window.scrollTo(0,0)}};
 
@@ -3652,6 +3654,7 @@ window.__offerUpdate=function(apply){
   const phN=(P,i)=>(S.ph&&S.ph[pk(P,i)])||0;
   const phLearned=P=>P.p.filter((_,i)=>phN(P,i)>=2).length;
   const phMark=(P,i,ok)=>{S.ph=S.ph||{};const k=pk(P,i);S.ph[k]=Math.max(-2,Math.min(4,(S.ph[k]||0)+(ok?1:-1)))};
+  window.__phMark=(id,i,ok)=>{const P=PH.find(x=>x.id===id);if(P)phMark(P,i,ok)};
   const back=(label,fn)=>h('button',{type:'button',class:'backpill',onclick:fn},h('span',{'aria-hidden':'true'},'‹'),label);
   const goTop=()=>{try{window.scrollTo({top:0,behavior:'auto'})}catch(e){}};
   window.gPhr=function(p){
@@ -4964,7 +4967,7 @@ function baiSVG(mood,lvl){
        ['If she ___ in London, she would visit museums every day.','lived',['lives','would live'],'Ако живееше в Лондон, щеше да ходи в музеи всеки ден.'],["I ___ buy a new sofa. I'd buy a big TV!","wouldn't",["won't","don't"],'Не бих си купил нов диван. Бих си купил голям телевизор!']]]};
   /* grammar lessons outside ORDER2: they sit inside a Слушалня block or a recording chapter of „Пътят напред" */
   const EXG=new Set(['G:perf','G:pc','G:modal','G:count','G:if2']);
-  const inP2c=c=>ORDER2.includes(c)||EXG.has(c);
+  const inP2c=c=>ORDER2.includes(c)||EXG.has(c)||/^(N|Q|M|C):|^R:u|^X:tr2$|^G:(inf|rel|pass)$|^K:(?!1)/.test(c);
   /* stories and dialogues: lines [speaker|'' , en, bg]; questions [q, right, wrong, wrong] */
   const STORIES={
     s1:['История','Бай Ганьо стяга куфара',0,[
@@ -5132,8 +5135,194 @@ function baiSVG(mood,lvl){
     const n=ORDER.filter(c=>c.startsWith('H:')).length,size=Math.ceil(rest.length/n);H=[];
     for(let i=0;i<n;i++)H.push(rest.slice(i*size,(i+1)*size));return H;
   }
+  /* ===================== every exercise of Упражнения on the road =====================
+     N: new words of a part (Думи и картинки) · Q: Фрази за всеки ден · K: Капани за българи (side stop)
+     X:tr2 Трансформация · R:u… checkpoint of a part · M:u… Match Madness boss (side) · C:u… Живи картини (side)
+     G:inf / G:rel / G:pass grammar from Бързи обяснения. Inside lessons: a few extra tasks from Смесена тренировка. */
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const NU=[[[21,3],'Вкъщи и всеки ден','🏠'],[[11,23],'На път','🧳'],[[14],'Още действия','🏃'],[[10],'В града','🏙️'],
+    [[4,13],'Дрехи и пари','👛'],[[9,8],'Природа и календар','🌦️'],[[2],'Още храна','🥗'],[[16,0],'Хора и характер','🙂']];
+  let NWC=null;
+  function nWords(){
+    if(NWC)return NWC;const taken=new Set(),add=w=>taken.add(String(w).toLowerCase());
+    Object.values(P_TOPIC).forEach(t=>t[3].forEach(add));Object.values(P_FN).forEach(t=>t[3].forEach(add));
+    (typeof FIRST100!=='undefined'?FIRST100:[]).forEach(add);Object.values(W2).forEach(u=>u[1].forEach(add));
+    NWC=NU.map(([tp])=>{const c=V.filter(v=>tp.includes(v.t)&&v.em&&!v.en.includes(' ')&&!taken.has(v.en.toLowerCase())&&byEn[v.en]&&byEn[v.en].length===1);
+      const pick=[...c.filter(v=>v.l==='1'),...c.filter(v=>v.l!=='1')].slice(0,10).map(v=>v.en);pick.forEach(add);return pick});
+    return NWC;
+  }
+  const unitWords=u=>[...(((W2['u'+(u+1)]||[])[1])||[]),...(nWords()[u]||[])].filter(w=>byEn[w]);
+  window.__unitWords=unitWords;
+  /* Фрази за всеки ден: in the part of the same theme, or right before the recording on the same theme */
+  const QPH={air:1,hot:3,shp:4,way:5,res:6,doc:'E:clinic-1',sos:'E:wallet-1',job:'E:interviews-1'};
+  /* Капани за българи: [title, after which lesson, tasks]; e: find the mistake, s: false friend in a sentence, m: what does it mean */
+  const KT={
+    '1be':['Капан: „съм" и „имам"','F:be',['e:itcold','e:years','e:agree','e:people','e:ok2']],
+    '1help':['Капан: do, does, can','F:help',['e:dont','e:docan','e:canto','e:mustto','e:ok1']],
+    '1prep':['Капан: малките предлози','F:small',['e:depend','e:afraid','e:married','e:qto','e:listen','e:wait']],
+    '1ques':['Капан: въпросите','F:ques',['e:whereyou','e:called','e:carred','e:verymuch','e:ok5']],
+    home:['Капан: лъжливи приятели вкъщи','N:u1',['s:cabinet','m:cabinet','s:surname','s:magazine','m:magazine','e:photo']],
+    trip:['Капан: на път','G:pres',['e:arriveto','e:bybus','e:worklike','e:light','s:wagon','m:wagon']],
+    now:['Капан: сега или винаги?','G:contvs',['e:habit','e:explain','e:discuss','e:nothing','s:gymnasium','m:gymnasium']],
+    past:['Капан: миналото време','X:tr2',['e:wentyes','e:didwent','e:yesterday','e:told','e:ok7']],
+    shop:['Капан: в магазина','G:comp',['e:moretaller','e:mostgood','s:fabric','s:costume','m:costume','s:mark']],
+    count:['Капан: броими и неброими','G:much',['e:info','e:advice','e:hair','e:news','e:thereis']],
+    fut:['Капан: бъдещето','G:will',['e:willwhen','e:willif','s:eventually','m:eventually','s:decade','m:decade']],
+    food:['Капан: в ресторанта','G:obj',['s:chef','m:chef','s:pasta','m:pasta','e:wantthat','s:accurate']],
+    feel:['Капан: чувствата','G:think',['e:bored','s:nervous','m:nervous','s:sympathetic','m:sympathetic','s:actual']],
+    perf:['Капан: Present Perfect','G:perf',['e:since','e:fromhours','e:beenlast','e:ok4','e:ok8','e:ok6']],
+    med:['Капан: при лекаря','Q:doc',['s:prescription','m:prescription','s:angina','s:grip','m:grip','e:ok3']],
+    work:['Капан: на работа','Q:job',['s:artist','m:artist','s:data','m:data','e:which','s:public']]};
+  /* new stops inside the 8 parts of „Пътят напред": [code, after which lesson] */
+  const PX=[[['N:u1','W:u1'],['K:home','N:u1']],
+    [['N:u2','W:u2'],['Q:air','N:u2'],['K:trip','G:pres']],
+    [['N:u3','W:u3'],['K:now','G:contvs']],
+    [['N:u4','W:u4'],['Q:hot','N:u4'],['X:tr2','G:past'],['K:past','X:tr2']],
+    [['N:u5','W:u5'],['Q:shp','N:u5'],['K:shop','G:comp'],['K:count','G:much']],
+    [['N:u6','W:u6'],['Q:way','N:u6'],['K:fut','G:will']],
+    [['N:u7','W:u7'],['Q:res','N:u7'],['K:food','G:obj']],
+    [['N:u8','W:u8'],['K:feel','G:think']]];
+  /* a part ends with: pictures (side), the checkpoint, the Match Madness boss (side) */
+  function partCodes(u){
+    const o=ORDER2.slice(u*4,u*4+4);
+    PX[u].forEach(([c,after])=>{const k=o.indexOf(after);o.splice(k<0?o.length:k+1,0,c)});
+    o.push('C:u'+(u+1),'R:u'+(u+1),'M:u'+(u+1));return o;
+  }
+  /* new stops among the recordings: right before the first lesson of a recording */
+  const BEFORE={'E:clinic-1':['Q:doc','K:med'],'E:wallet-1':['Q:sos'],'E:interviews-1':['Q:job','K:work'],'E:travel-1':['G:inf'],'E:cities-1':['G:rel'],'E:gold-1':['G:pass']};
+  function befUnit(code){const k=Object.keys(BEFORE).find(x=>BEFORE[x].includes(code));if(!k)return null;try{const L=window.__reLesson&&window.__reLesson(k);return L&&L.unit!=null?L.unit:null}catch(e){return null}}
+  const ORDER1X=()=>{const o=ORDER.slice();Object.keys(KT).filter(k=>k[0]==='1').forEach(k=>{const i=o.indexOf(KT[k][1]);o.splice(i<0?o.length:i+1,0,'K:'+k)});return o};
+  /* Живи картини scenes that the lessons of the part do not use yet */
+  const PICS=[['bathroom','garden'],['agency','beach'],['office','body'],['bank','post'],['pharmacy','sports'],['camping','zoo'],['farm','garden'],['hospital','accident']];
+  /* the road's grammar lessons and their lesson in Бързи обяснения */
+  const LESMAP={'F:be':'be','G:was':'be','G:pres':'pres','G:freq':'pres','G:cont':'cont','G:contvs':'cont','G:past':'past','G:pastq':'quest','G:pc':'pc','G:perf':'perf',
+    'G:going':'fut','G:will':'fut','G:modal':'modal','G:would':'modal','F:help':'quest','F:art':'art','G:count':'count','G:much':'count','G:there':'count',
+    'F:place':'prep','F:small':'prep','G:comp':'comp','F:ques':'quest','G:if2':'cond','F:pron':'pron','F:poss':'pron','G:obj':'pron','X:tr':'quest','X:tr2':'past',
+    'G:inf':'inf','G:rel':'rel','G:pass':'pass'};
+  const MCAT={'G:freq':['freq'],'F:conj':['conj'],'F:help':['aux']};
+  const LESG={inf:'🔁',rel:'🔗',pass:'🏗️'};
+  const lesById=id=>(DATA.LES||[]).find(x=>x.id===id);
+  const lesCards=l=>[[l.t,'<ul class="gl">'+l.r.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'],
+    ['🇧🇬 За българи','<p>'+esc(l.bg)+'</p><div class="lesx">'+l.ex.map(([en,bg])=>'<p class="gex"><i>'+esc(en)+'</i> – '+esc(bg)+'</p>').join('')+'</div>'+
+      '<div class="lesw"><span class="no">✗ '+esc(l.warn[0])+'</span> <span class="yes">✓ '+esc(l.warn[1])+'</span></div>']];
+  const P2NEW=c=>/^(N|Q|M|C):|^R:u|^X:tr2$|^G:(inf|rel|pass)$|^K:(?!1)/.test(c);
+  const NEWC=c=>/^(N|Q|K|M|C):|^R:u|^X:tr2$|^G:(inf|rel|pass)$/.test(c);
+  function kUnit(a){const K=KT[a];if(!K||a[0]==='1')return undefined;
+    if(a==='perf')return exUnit('G:perf');if(a==='med'||a==='work')return befUnit(K[1]);
+    const u=PX.findIndex(p=>p.some(x=>x[0]==='K:'+a));return u<0?undefined:u}
+  const TRC=['be','pres','cont','was','past','reg','irr'];
+  function newLesson(code,t,a){
+    if(t==='N'){const u=+a.slice(1)-1,nu=NU[u];if(!nu)return null;
+      return {code,icon:nu[2],title:'Нови думи: '+nu[1],sub:'Още думи за частта – със снимка, звук и картинки.',kind:'word',unit:u,nw:1,items:(nWords()[u]||[]).map(wordItem)}}
+    if(t==='Q'){const P=(window.PHRASES||[]).find(x=>x.id===a);if(!P)return {code,kind:'phr',items:[]};
+      return {code,icon:P.i,title:'Фрази: '+P.t,sub:'Фрази за всеки ден · '+P.p.length+' готови изречения',kind:'phr',unit:typeof QPH[a]==='number'?QPH[a]:befUnit(code),
+        items:P.p.map(([en,bg],i)=>({k:'p',en,bg,key:'§Q'+a+i,ph:[a,i]}))}}
+    if(t==='K'){const K=KT[a];if(!K)return {code,kind:'spec',items:[]};
+      return {code,icon:'🪤',title:K[0],sub:'Капани за българи · '+K[2].length+' задачи · странична спирка',kind:'spec',dk:'trap',trap:1,side:1,unit:kUnit(a),items:null,
+        specs:()=>K[2].map(x=>{const [t2,id]=x.split(':');return btSpec(t2,id)}).filter(Boolean)}}
+    if(t==='X'&&a==='tr2')return {code,icon:'🔄',title:'Превърни изречението 2',sub:'Трансформация: въпрос, отрицание и минало време.',kind:'spec',dk:'tr',unit:3,items:null,
+      cards:[['Превърни изречението 2','<ul class="gl"><li>Въпрос с <b>do / does / did</b> или с <b>am / is / are / was / were</b> пред подлога.</li><li>Отрицание с <b>don\'t / doesn\'t / didn\'t</b> – след тях глаголът е в основна форма: <i>I didn\'t go</i>.</li><li>Минало време: правилните глаголи с <b>-ed</b>, неправилните се учат наизуст: <i>go → went</i>.</li></ul>']],
+      specs:()=>{const T=DATA.TR.map((x,i)=>[x,i]).filter(([x])=>x[0]==='1'&&TRC.includes(x[1]));
+        const P=T.filter(([x])=>x[2]==='p'),Q=T.filter(([x])=>'qnw'.includes(x[2]));return shuffle([...sample(P,5),...sample(Q,7)]).map(([,i])=>({k:'trans',i}))}};
+    if(t==='G'&&LESG[a]){const l=lesById(a);if(!l)return {code,kind:'spec',items:[]};
+      return {code,icon:LESG[a],title:l.t,sub:'Граматика от „Бързи обяснения" · '+l.lv,kind:'spec',dk:'gram',unit:befUnit(code),items:null,cards:lesCards(l),
+        specs:()=>shuffle(lessonItems(l)).slice(0,10)}}
+    if(t==='R'&&a){const u=+a.slice(1)-1;
+      return {code,icon:'🎓',title:'Голям преговор на частта',sub:'Думи, фрази и граматика от „'+UNITS[u][1]+'" · нужни са 90%',kind:'rev',dk:'rev',unitRev:1,unit:u,items:null,
+        pool:()=>{const o=[];LS(2).filter(L=>L.unit===u&&/^(W|N|G|Q):/.test(L.code)&&L.items).forEach(L=>o.push(...L.items.map(it=>it.key)));return o}}}
+    if(t==='M'){const u=+a.slice(1)-1;
+      return {code,icon:'⚡',title:'Match Madness на частта',sub:'Финалът: стена от думите на частта · странична спирка',kind:'mm',dk:'mm',side:1,unit:u,items:null,words:()=>unitWords(u)}}
+    if(t==='C'){const u=+a.slice(1)-1;
+      return {code,icon:'🏞️',title:'Живи картини',sub:'Нови картини: '+(PICS[u]||[]).length+' места · странична спирка',kind:'pic',dk:'pic',side:1,unit:u,items:null,scenes:PICS[u]||['kitchen'],words:()=>unitWords(u)}}
+    return null;
+  }
+  /* ---------- extra tasks at the end of a lesson (from Смесена тренировка); they do not change the result ---------- */
+  function taughtBefore(code){
+    const out=new Set();
+    for(const L of [...LS(1),...LS(2)]){if(L.code===code)break;if((L.kind==='word'||L.kind==='fn')&&L.items)L.items.forEach(it=>{if(it.v)out.add(it.en)})}
+    return out;
+  }
+  function wordXt(L){
+    const st2=inP2c(L.code)||P2NEW(L.code),lv=x=>st2||x==='1';
+    const words=(L.items||[]).filter(it=>it.v).map(it=>it.en),ws=new Set(words),taught=taughtBefore(L.code),all=new Set([...words,...taught]);
+    const out=[];
+    /* Категории: the lesson's words and words you already know, by theme */
+    const byT={};all.forEach(en=>{const v=byEn[en]&&byEn[en][0];if(!v||v.t==null)return;(byT[v.t]=byT[v.t]||[]).push(en)});
+    const cnt={};words.forEach(en=>{const v=byEn[en]&&byEn[en][0];if(v)cnt[v.t]=(cnt[v.t]||0)+1});
+    const mainT=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+    const others=Object.keys(byT).filter(t=>t!==mainT&&byT[t].length>=3).sort(()=>Math.random()-.5).slice(0,2);
+    if(mainT!=null&&byT[mainT].length>=3&&others.length>=1){
+      const bins=[mainT,...others];
+      out.push({k:'cat',set:{t:'Теми',n:'Подредете думите от урока и думите, които вече знаете, по теми.',k:[],
+        c:bins.map(t=>[DATA.T[t][1],'',sample(t===mainT?[...byT[t].filter(w=>ws.has(w)),...byT[t].filter(w=>!ws.has(w))].slice(0,6):byT[t],bins.length>=3?3:4)])}});
+    }
+    /* Синоними и антоними */
+    const SA=[...DATA.S.syn.map(x=>[...x,'syn']),...DATA.S.ant.map(x=>[...x,'ant'])].filter(x=>lv(x[2]));
+    const s1=SA.filter(x=>ws.has(x[0])||ws.has(x[1])),s2=SA.filter(x=>all.has(x[0])&&all.has(x[1]));
+    const sp=sample(s1.length?s1:s2,1)[0];if(sp)out.push({k:'syn',x:sp});
+    /* Словоформи */
+    const fams=[];DATA.W.forEach((f,i)=>{if(!lv(f.l))return;const hit=ws.has(f.r)||f.i.some(it=>ws.has(it[0]))?2:all.has(f.r)?1:0;if(hit)fams.push([i,hit])});
+    const best=fams.filter(x=>x[1]===2).length?fams.filter(x=>x[1]===2):fams;
+    if(st2&&best.length){const [i]=sample(best,1)[0];const f=DATA.W[i];out.push({k:'fam',i,j:Math.floor(Math.random()*f.i.length)})}
+    return out;
+  }
+  function gramXt(code){
+    const id=LESMAP[code],l=id&&lesById(id),st1=!(inP2c(code)||P2NEW(code)),out=[];
+    const d=(l&&l.d)||{},lvOk=x=>!st1||x==='1';
+    const F=(d.F||[]).filter(i=>DATA.F[i]&&lvOk(DATA.F[i][1]));
+    const cats=[...(d.M||[]),...(MCAT[code]||[])];
+    const M=DATA.M.map((m,i)=>[m,i]).filter(([m])=>cats.includes(m[1])&&lvOk(m[0])).map(x=>x[1]).concat((d.Mi||[]).filter(i=>DATA.M[i]&&lvOk(DATA.M[i][0])));
+    sample(F,2).forEach(i=>out.push({k:'fill',i}));sample(M,1).forEach(i=>out.push({k:'multi',i}));
+    return out;
+  }
+  const okSent=s=>{const w=s.replace(/[.!?]+$/,'').split(/\s+/);return w.length>=4&&w.length<=9&&/^[A-Z]/.test(s)&&/[.!?]$/.test(s)&&!/["“”„…\d]|\.\.\.|\s-\s|–|—/.test(s)};
+  function listenXt(L){
+    let lines=[];
+    try{if(L.real)lines=window.__reSents(L.ep);else{const P=window.__lsParts().find(x=>x.id===L.part);if(P)lines=P.lines.map(l=>[l.en,l.bg])}}catch(e){}
+    const S1=[];lines.forEach(([en,bg])=>{String(en).split(/(?<=[.!?])\s+/).forEach(s=>{if(okSent(s.trim()))S1.push([s.trim(),String(en).trim()===s.trim()?bg:''])})});
+    const out=[];const d=sample(S1,2);if(d[0])out.push({k:'ld',en:d[0][0],bg:d[0][1]});
+    const toks=new Set(lines.map(x=>x[0]).join(' ').toLowerCase().match(/[a-z']+/g)||[]);
+    const D=DATA.D.map((x,i)=>[x,i]).filter(([x])=>x[0].length>3&&toks.has(x[0].toLowerCase()));
+    const f=sample(D,1)[0];if(f)out.push({k:'lf',i:f[1]});else if(d[1])out.push({k:'ld',en:d[1][0],bg:d[1][1]});
+    return out;
+  }
+  const vix=w=>V.findIndex(v=>v.en===w&&v.em);
+  function picXt(words,n){const ix=words.map(vix).filter(i=>i>=0);return ix.length>=3?[{k:'pb',w:sample(ix,Math.min(n,ix.length))}]:[]}
+  function xtFor(L){
+    const c=L.code,out=[];
+    try{
+      if(L.nw){out.push(...picXt(L.items.map(it=>it.en),6));sample(L.items.filter(it=>it.v&&it.v.em),2).forEach(it=>out.push({k:'lp',w:it.en}))}
+      if(L.kind==='word'&&L.items)out.push(...wordXt(L).slice(0,L.nw?1:3));
+      if(c==='T:nums')shuffle([2,3,4,5,6,7,8,9]).slice(0,2).forEach(n=>out.push({k:'ln',t:'num',a:String(n)}));
+      if(L.kind==='fn'||L.kind==='gram')out.push(...gramXt(c));
+      if(c==='G:time')for(let i=0;i<2;i++)out.push(lnGen('time',false));
+      if(L.kind==='listen'&&!L.sbr&&(!L.real||L.step===1))out.push(...listenXt(L));
+      if(L.unitRev){const u=L.unit;out.push(...picXt(unitWords(u),6));
+        const kc=PX[u].map(x=>x[0]).filter(x=>x.startsWith('K:'))[0];const K=kc&&KT[kc.slice(2)];
+        if(K){const [t2,id]=sample(K[2],1)[0].split(':');const s=btSpec(t2,id);if(s)out.push(s)}
+        const g=LS(2).filter(x=>x.unit===u&&x.kind==='gram').flatMap(x=>x.items||[]);const gi=sample(g.filter(it=>okSent(it.en)),1)[0];if(gi)out.push({k:'ld',en:gi.en,bg:gi.bg})}
+    }catch(e){console.error(e)}
+    return out.filter(Boolean);
+  }
+  /* ---------- the new stops' state: added before your progress = optional; side stops can be skipped ---------- */
+  const MIGV='all1';
+  function newMig(n,o){
+    const P=pst(n);if(P.mig===MIGV)return;
+    if(n===2&&!(window.__reCodes&&window.__lsParts))return;   // wait until the whole road is known
+    let last=-1;o.forEach((c,i)=>{if(P.done[c])last=i});
+    o.forEach((c,i)=>{if(i<last&&!P.done[c]&&NEWC(c)){P.late=P.late||{};P.late[c]=1}});
+    P.mig=MIGV;try{save()}catch(e){}
+  }
+  const isLate=(n,c)=>!!(pst(n).late&&pst(n).late[c]);
+  const isSkip=(n,c)=>!!(pst(n).skip&&pst(n).skip[c]);
+  const free=(n,L)=>isLate(n,L.code)||isSkip(n,L.code);
+  function skipStop(code){const n=(inP2c(code)||P2NEW(code))?2:1;const P=pst(n);P.skip=P.skip||{};P.skip[code]=1;
+    if(S.run&&S.run.lesson&&S.run.lesson.code===code)delete S.run.lesson;S.pathView=1;save();renderPanel();try{toast('Спирката е пропусната – можете да се върнете към нея по всяко време.')}catch(e){}}
+  window.__skipStop=skipStop;
+  window.__xtOf=code=>{const L=lesson(code);if(!L)return [];return L.kind==='spec'?(L.specs?L.specs():[]):xtFor(L.kind==='rev'?Object.assign({},L,{kind:'mixrev'}):L)};
   function lesson(code){
     const [t,a]=code.split(':');
+    {const nl=newLesson(code,t,a);if(nl)return nl}
     if(t==='T'){const L=P_TOPIC[a];return {code,icon:L[0],title:L[1],sub:L[2]||'Нови думи със снимка и звук.',kind:'word',items:L[3].map(wordItem)}}
     if(t==='F'){const L=P_FN[a];return {code,icon:L[0],title:L[1],sub:L[2],kind:'fn',items:L[3].map(wordItem)}}
     if(t==='P'){const L=P_PHR[a];return {code,icon:L[0],title:L[1],sub:L[2]||'Кратки изречения за всеки ден.',kind:'phr',items:PH[a].map(([en,bg])=>({k:'p',en,bg,key:'§P'+en}))}}
@@ -5167,24 +5356,26 @@ function baiSVG(mood,lvl){
   /* the if + would lesson comes right before the recording „If I Won a Million" */
   const IF2_BEFORE='E:million-1';
   function exUnit(code){
+    if(code==='K:perf')return exUnit('G:perf');
     const u=LSU.findIndex(x=>x.includes(code));if(u>=0)return 8+u;
     if(code==='G:if2'){try{const L=window.__reLesson&&window.__reLesson(IF2_BEFORE);if(L&&L.unit!=null)return L.unit}catch(e){}}
     return null;
   }
-  const ORDER2X=()=>{const o=[];for(let u=0;u<8;u++){o.push(...ORDER2.slice(u*4,u*4+4));LSU[u].forEach(c=>{if(c.startsWith('G:'))o.push(c);else if(window.__lsParts)o.push('L:'+c,'B:L/'+c)})}const byL=a=>a.map((c,i)=>[c,i]).sort((x,y)=>String(x[0].l).localeCompare(String(y[0].l))||x[1]-y[1]).map(x=>x[0].id);
+  const ORDER2X=()=>{const o=[];for(let u=0;u<8;u++){o.push(...partCodes(u));LSU[u].forEach(c=>{if(c.startsWith('G:')){o.push(c);if(c==='G:perf')o.push('K:perf')}else if(window.__lsParts)o.push('L:'+c,'B:L/'+c)})}const byL=a=>a.map((c,i)=>[c,i]).sort((x,y)=>String(x[0].l).localeCompare(String(y[0].l))||x[1]-y[1]).map(x=>x[0].id);
     const dB=[],oB=[];byL(DATA.K).forEach(id=>dB.push('D:'+id,'B:D/'+id));byL(DATA.TO).forEach(id=>oB.push('O:'+id,'B:O/'+id));
     /* the recordings, Детектив and Изгубеният турист are ordered together from short and easy to long and hard (see ree.js) */
     if(window.__reCodes)o.push(...window.__reCodes({D:dB,O:oB}));else o.push(...dB,...oB);
     {const k=o.indexOf(IF2_BEFORE);if(k>=0)o.splice(k,0,'G:if2')}
+    Object.keys(BEFORE).forEach(b=>{const k=o.indexOf(b);if(k>=0)o.splice(k,0,...BEFORE[b])});
     sbMigrate(o);return o};
   /* students who are already past a listening do not have to go back for its new sentence-building step (once) */
   function sbMigrate(o){try{if(S.sbMig)return;const d=pst(2).done;let last=-1;o.forEach((c,i)=>{if(d[c]&&c[0]!=='B')last=i});
     if(last>0)o.forEach((c,i)=>{if(i<last&&c[0]==='B'&&!d[c])d[c]=1});S.sbMig=1;save()}catch(e){}}
   /* Детектив and Изгубеният турист as two chapters of „Пътят напред" (units 100 and 101) */
   const CU={100:['🕵️','Детектив','Случаи за разкриване · '+DATA.K.length+' досиета'],101:['🧭','Изгубеният турист','Ориентиране в непознато място · '+DATA.TO.length+' ситуации']};
-  const LS=n=>(n===2?ORDER2X():ORDER).map(lesson).filter(L=>L.items==null||L.items.length);
+  const LS=n=>{const o=n===2?ORDER2X():ORDER1X();newMig(n,o);return o.map(lesson).filter(L=>L.items==null||L.items.length)};
   const pst=n=>{const k=n===2?'path2':'path';if(!S[k]||typeof S[k]!=='object')S[k]={done:{}};if(!S[k].done)S[k].done={};return S[k]};
-  const fin=n=>{const d=pst(n).done;return LS(n).every(L=>d[L.code])};
+  const fin=n=>{const d=pst(n).done;return LS(n).every(L=>d[L.code]||L.side||free(n,L))};
   /* path 1 = Първи стъпки, path 2 = Пътят напред (after path 1 is finished or skipped) */
   const PV=()=>(fin(1)||skipPath())?2:1;
   window.__PV=()=>PV();window.__pathFin=n=>fin(n);
@@ -5192,8 +5383,8 @@ function baiSVG(mood,lvl){
   const LESSONS=()=>LS(PV());
   const pstate=()=>pst(PV());
   const doneN=()=>{const d=pstate().done;return LESSONS().filter(L=>d[L.code]).length};
-  const allDone=()=>doneN()>=LESSONS().length;
-  const nextL=()=>{const d=pstate().done;return LESSONS().find(L=>!d[L.code])||null};
+  const allDone=()=>!nextL();
+  const nextL=()=>{const d=pstate().done,n=PV();return LESSONS().find(L=>!d[L.code]&&!free(n,L))||null};
   /* ---------- the path and its lessons live inside Днес; a lesson in progress is saved after every step ---------- */
   const openPath=()=>{S.tab='today';S.pathView=1;if(S.run&&S.run.lesson)S.run.lesson.paused=0;save();renderTabs();renderPanel();try{window.scrollTo({top:0,behavior:'auto'})}catch(e){}};
   const closePath=()=>{S.pathView=0;if(S.run&&S.run.lesson)S.run.lesson.paused=1;save();renderPanel();try{window.scrollTo({top:0,behavior:'auto'})}catch(e){}};
@@ -5218,21 +5409,23 @@ function baiSVG(mood,lvl){
     p.append(h('div',{class:'pthead'},h('div',{class:'prog'},h('i',{style:`width:${100*(dn(1)+dn(2))/tot}%`})),h('span',null,`${dn(1)+dn(2)} от ${tot} урока`)));
     const list=h('ol',{class:'pth'});let z=0;
     P.forEach(([n,Ls])=>{
-      const d=pst(n).done,k=dn(n),full=k===Ls.length,skipped=n===1&&pv===2&&!full;
+      const d=pst(n).done,k=dn(n),full=fin(n),skipped=n===1&&pv===2&&!full;
       list.append(h('li',{class:'pstage'+(full?' ok':pv===n?' now':''),'data-stage':String(n)},h('span',{class:'psi'},n===1?'👣':'🗺️'),
         h('div',{class:'pst'},h('small',null,'Етап '+n),h('b',null,PNAME(n)),skipped?h('span',null,'Пропуснат, защото вече знаете над 200 думи. Уроците са отворени по желание.'):n===2&&pv===1?h('span',null,'Отключва се след „Първи стъпки".'):null),
         h('span',{class:'pup'},full?'✓':`${k}/${Ls.length}`)));
       Ls.forEach((L,i)=>{
-        const st=(pv===n&&nx&&nx.code===L.code)?'cur':d[L.code]?'done':n<pv?'opt':'lock';const going=cur&&cur.code===L.code&&!cur.paused;
-        if(n===2&&L.unit!=null&&(i===0||Ls[i-1].unit!==L.unit)){const U=CU[L.unit]?CU[L.unit]:L.unit>=16&&window.__reHead?window.__reHead(L.unit):UNITS[L.unit]||['🎧','Слушай и разбирай: '+UNITS[L.unit-8][1]];const inU=Ls.filter(x=>x.unit===L.unit);const du=inU.filter(x=>d[x.code]).length;
-          list.append(h('li',{class:'punit'+(du===inU.length?' ok':inU.some(x=>pv===2&&nx&&x.code===nx.code)?' now':''),'data-u':String(L.unit)},h('span',{class:'pui'},U[0]),
-            h('div',{class:'put'},h('small',null,CU[L.unit]?CU[L.unit][2]:L.unit>=16&&window.__reSmall?window.__reSmall(L.unit):L.unit>=8?'Слушалня · след част '+(L.unit-7):'Част '+(L.unit+1)),h('b',null,U[1])),h('span',{class:'pup'},du===inU.length?'✓':`${du}/${inU.length}`)))}
+        const late=isLate(n,L.code),skp=isSkip(n,L.code);
+        const st=(pv===n&&nx&&nx.code===L.code)?'cur':d[L.code]?'done':(n<pv||late||skp)?'opt':'lock';const going=cur&&cur.code===L.code&&!cur.paused;
+        if(n===2&&L.unit!=null&&(i===0||Ls[i-1].unit!==L.unit)){const U=CU[L.unit]?CU[L.unit]:L.unit>=16&&window.__reHead?window.__reHead(L.unit):UNITS[L.unit]||['🎧','Слушай и разбирай: '+UNITS[L.unit-8][1]];const inU=Ls.filter(x=>x.unit===L.unit);const du=inU.filter(x=>d[x.code]).length,uok=inU.every(x=>d[x.code]||x.side||free(n,x));
+          list.append(h('li',{class:'punit'+(uok?' ok':inU.some(x=>pv===2&&nx&&x.code===nx.code)?' now':''),'data-u':String(L.unit)},h('span',{class:'pui'},U[0]),
+            h('div',{class:'put'},h('small',null,CU[L.unit]?CU[L.unit][2]:L.unit>=16&&window.__reSmall?window.__reSmall(L.unit):L.unit>=8?'Слушалня · след част '+(L.unit-7):'Част '+(L.unit+1)),h('b',null,U[1]),L.unit<8?h('button',{type:'button',class:'pdict',onclick:()=>{window.__vocUnit={n:UNITS[L.unit][1],w:unitWords(L.unit)};VOC_FC=true;S.tab='vocab';S.pathView=0;save();renderTabs();renderPanel();try{window.scrollTo({top:0})}catch(e){}}},'📖 Речник на частта'):null),h('span',{class:'pup'},uok?'✓':`${du}/${inU.length}`)))}
         const resume=cur&&cur.code===L.code;
-        const li=h('li',{class:'pn '+st+(z++%2?' r':''),'data-code':L.code,'data-k':L.real?(L.step===4?'word':L.step===5?'sb':'listen'):(L.kind||'word'),'data-u':n===1?'s1':String(L.unit)},
+        const li=h('li',{class:'pn '+st+(z++%2?' r':'')+(L.side?' side':''),'data-code':L.code,'data-k':L.real?(L.step===4?'word':L.step===5?'sb':'listen'):(L.dk||L.kind||'word'),'data-u':n===1?'s1':String(L.unit)},
           h('button',{type:'button',class:'pnb','aria-label':L.title,onclick:()=>{if(st==='lock'){try{toast(n===2&&pv===1?'🔒 Първо завършете „Първи стъпки"':'🔒 Първо завършете предишния урок')}catch(e){}return}
               if(resume){S.run.lesson.paused=0;save();renderPanel();return}if(st==='cur'&&window.__sessGate&&window.__sessGate())return;beginLesson(L.code)}},
-            h('span',{class:'pni'},st==='lock'?'🔒':L.icon),st==='done'?h('span',{class:'pns'},'⭐'.repeat(d[L.code])):null),
-          h('div',{class:'pnt'},h('b',null,L.title),h('small',null,resume?'▶ Продължете урока':st==='cur'?'▶ Следващ урок':st==='opt'?'По желание':L.sub||'')));
+            h('span',{class:'pni'},st==='lock'?'🔒':L.icon),st==='done'?h('span',{class:'pns'},(pst(n).crown&&pst(n).crown[L.code])?'👑':'⭐'.repeat(d[L.code])):null),
+          h('div',{class:'pnt'},h('b',null,L.title),h('small',null,resume?'▶ Продължете урока':st==='cur'?(L.side?'▶ Странична спирка – може и да я пропуснете':'▶ Следващ урок'):late&&!d[L.code]?'✨ Ново · по желание':skp&&!d[L.code]?'Пропусната · по желание':st==='opt'?'По желание':L.sub||''),
+            st==='cur'&&L.side&&!resume?h('button',{type:'button',class:'pskip',onclick:e=>{e.stopPropagation();skipStop(L.code)}},'Пропусни →'):null));
         if(st==='cur')li.append(h('div',{class:'pnbai',html:baiSVG('happy',rankIx())}));
         list.append(li)})});
     p.append(list);
@@ -5327,8 +5520,8 @@ function baiSVG(mood,lvl){
     ask();
   }
   function beginLesson(code){
-    const L=lesson(code);const st={code,stage:GRC[code]?'intro':L.kind==='rev'?'prac':L.kind==='story'?'read':'meet',gi:0,mi:0,first:0,firstOk:0,done:0,seen:[],Q:null,cur:null};
-    if(L.kind==='rev'){const pool=[];LS(1).forEach(x=>{if(x.items&&x.kind!=='snd'&&x.kind!=='tr')pool.push(...x.items.map(it=>it.key))});st.items=shuffle(pool).slice(0,12)}
+    const L=lesson(code);const st={code,stage:(GRC[code]||L.cards)?'intro':L.kind==='spec'?'xt':L.kind==='rev'?'prac':L.kind==='story'?'read':'meet',gi:0,mi:0,first:0,firstOk:0,done:0,seen:[],Q:null,cur:null};
+    if(L.kind==='rev'){let pool=[];if(L.pool)pool=L.pool();else LS(1).forEach(x=>{if(x.items&&x.kind!=='snd'&&x.kind!=='tr')pool.push(...x.items.map(it=>it.key))});st.items=shuffle(pool).slice(0,12)}
     S.run=S.run||{};S.run.lesson=st;S.pathView=1;save();renderPanel();try{window.scrollTo({top:0})}catch(e){}
   }
   function runLesson(p){
@@ -5336,19 +5529,25 @@ function baiSVG(mood,lvl){
     if(!L0){delete S.run.lesson;save();return drawPath(p)}
     const L=L0.kind==='rev'?Object.assign({},L0,{items:(st.items||[]).map(findItem).filter(Boolean),kind:'mixrev'}):L0;
     p.append(h('button',{type:'button',class:'backpill',onclick:()=>{st.paused=1;save();renderPanel()}},h('span',{'aria-hidden':'true'},'‹'),PNAME(inP2c(st.code)||/^[LEDOB]:/.test(st.code)?2:1)));
+    if(L0.side&&!(pst(inP2c(st.code)?2:1).done[st.code]))p.append(h('button',{type:'button',class:'skipstop',onclick:()=>skipStop(st.code)},'Странична спирка · Пропусни →'));
     const area=h('div',{class:'les'});p.append(area);
+    const CARDS=L0.cards||GRC[L0.code];
     const typesFor=it=>it.k==='g'?['gf','build']:it.k==='p'?['hear','build']:(it.ex&&L.kind!=='word')?['en2bg','fill']:['en2bg','bg2en'];
     /* ---- explanation ---- */
-    const gBtn=()=>GRC[L.code]?h('button',{type:'button',class:'gbtn','aria-label':'Обяснението',onclick:showGr},'📘'):null;
-    function showGr(){const ov=h('div',{class:'cleanov grov',role:'dialog'},h('div',{class:'cc gcc'},...GRC[L.code].map(([t,html])=>h('div',{class:'gcard'},h('h3',null,t),h('div',{html}))),
-        h('button',{class:'btn rose',type:'button'},'Разбрах')));ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.btn'))ov.remove()});document.body.append(ov)}
+    const lesId=LESMAP[L.code],lesL=lesId&&lesById(lesId);
+    const openLes=()=>{st.paused=1;S.gramLes=lesId;S.tab='gram';S.pathView=0;save();renderTabs();renderPanel();
+      setTimeout(()=>{const el=document.getElementById('les-'+lesId);if(el){el.open=true;try{el.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}},300)};
+    const lesLink=()=>lesL&&!LESG[lesId]?h('button',{type:'button',class:'btn alt leslink',onclick:openLes},'📗 Повече за това: „'+lesL.t+'" в Бързи обяснения'):null;
+    const gBtn=()=>(CARDS||lesL)?h('button',{type:'button',class:'gbtn','aria-label':'Обяснението',onclick:showGr},'📘'):null;
+    function showGr(){const ov=h('div',{class:'cleanov grov',role:'dialog'},h('div',{class:'cc gcc'},...(CARDS||[]).map(([t,html])=>h('div',{class:'gcard'},h('h3',null,t),h('div',{html}))),
+        lesLink(),h('button',{class:'btn rose',type:'button'},'Разбрах')));ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.btn'))ov.remove()});document.body.append(ov)}
     function intro(){
-      const cards=GRC[L.code];if(st.gi>=cards.length){st.stage=(L.kind==='tr'||L.kind==='gram')?'prac':'meet';if(st.stage==='prac')buildQ();save();return route()}
+      const cards=CARDS;if(st.gi>=cards.length){st.stage=(L.kind==='tr'||L.kind==='gram')?'prac':L.kind==='spec'?'xt':'meet';if(st.stage==='prac')buildQ();save();return route()}
       const [t,html]=cards[st.gi];
       area.replaceChildren(h('div',{class:'lesbar'},h('span',null,L.icon+' '+L.title),h('span',null,cards.length>1?`📘 ${st.gi+1} / ${cards.length}`:'📘 Обяснение')),
-        h('div',{class:'gcard big'},h('h3',null,t),h('div',{html})),
+        h('div',{class:'gcard big'},h('h3',null,t),h('div',{html})),st.gi===cards.length-1?lesLink():null,
         h('div',{class:'mnav'},st.gi>0?h('button',{type:'button',class:'btn alt',onclick:()=>{st.gi--;save();intro()}},'←'):null,
-          h('button',{type:'button',class:'btn rose huge',onclick:()=>{st.gi++;save();intro();try{window.scrollTo({top:0})}catch(e){}}},st.gi===cards.length-1?((L.kind==='tr'||L.kind==='gram')?'Към упражнението →':'Към думите →'):'Напред →')));
+          h('button',{type:'button',class:'btn rose huge',onclick:()=>{st.gi++;save();intro();try{window.scrollTo({top:0})}catch(e){}}},st.gi===cards.length-1?((L.kind==='tr'||L.kind==='gram'||L.kind==='spec')?'Към упражнението →':'Към думите →'):'Напред →')));
     }
     function buildQ(){
       if(L.kind==='tr'){const g=k=>shuffle(L.items.filter((_,i)=>k(i)));st.Q=[...g(i=>i<8),...g(i=>i>=8&&i<22),...g(i=>i>=22)].map(it=>[it.key,'tr',0])}
@@ -5395,6 +5594,7 @@ function baiSVG(mood,lvl){
       const answer=ok=>{
         const sk=key+'|'+t;if(!st.seen.includes(sk)){st.seen.push(sk);st.first++;if(ok)st.firstOk++}
         if(it.v)rec(it.en,ok);else{try{rec(null,ok)}catch(e){}S.pw=S.pw||{};S.pw[it.key]=(S.pw[it.key]||0)+(ok?1:0)}
+        if(it.ph)try{window.__phMark&&window.__phMark(it.ph[0],it.ph[1],ok)}catch(e){}
         const c=st.cur;if(ok)st.done++;else{c[2]++;if(c[2]<3)st.Q.splice(Math.min(st.Q.length,3),0,[c[0],c[1],c[2]]);else st.done++}
         c[3]=1;save();
         q.append(h('div',{class:'fb '+(ok?'ok':'bad')},h('span',{class:'h'},ok?pick(['Вярно!','Браво!','Точно така!','Супер!']):'Ето кое е вярно:'),
@@ -5459,6 +5659,69 @@ function baiSVG(mood,lvl){
         if(ok)st.done++;else{c[2]++;if(c[2]<2)st.Q.splice(Math.min(st.Q.length,3),0,[c[0],c[1],c[2]]);else st.done++}
         c[3]=1;save()},lm);
     }
+    /* ---- extra tasks (Смесена тренировка, Капани, Бързи обяснения): in a 'spec' stop they are the lesson; elsewhere a bonus ---- */
+    function xtStage(){
+      const gate=L.kind==='spec';
+      if(!Array.isArray(st.xq)){const sp=gate?(L.specs?L.specs():[]):[];st.xq=sp.map(x=>[Object.assign({nt:1},x),0]);st.xn=st.xq.length;st.xd=0;save()}
+      if(st.xc&&st.xc[2])st.xc=null;
+      if(!st.xc){if(!st.xq.length){st.xtDone=1;st.stage='end';save();return finish()}st.xc=st.xq.shift();save()}
+      const c=st.xc,sp=c[0];
+      const bar=h('div',{class:'lesbar'},h('span',null,L.icon+' '+(gate?L.title:'Още малко упражнения')),h('div',{class:'prog'},h('i',{style:`width:${100*st.xd/(st.xn||1)}%`})),gBtn());
+      const card=h('div');
+      area.replaceChildren(...[bar,gate?null:h('p',{class:'xtnote'},'Бонус задачи от „Смесена тренировка" – не променят резултата от урока.'),card].filter(Boolean));
+      let answered=false;
+      try{
+        renderSpec(sp,card,ok=>{if(answered)return;answered=true;
+          if(ok==='skip'){st.xd++;c[2]=1;save();return}
+          if(gate){if(!c[1]){st.first++;if(ok)st.firstOk++}if(!ok&&!c[1])st.xq.splice(Math.min(st.xq.length,2),0,[sp,1]);else st.xd++}
+          else{st.xd++;st.xs=(st.xs||0)+(ok?1:0)}
+          c[2]=1;save()},xtStage);
+      }catch(e){console.error(e);c[2]=1;st.xd++;save();return xtStage()}
+      if(!card.querySelector('.q,.empty')){/* renderSpec could not draw this task */}
+      try{window.scrollTo({top:0})}catch(e){}
+    }
+    /* ---- Match Madness: the part's words on two walls; every pair, before the time runs out ---- */
+    function mmRun(){
+      const all=(L.words?L.words():[]).map(w=>byEn[w]&&byEn[w][0]).filter(Boolean);
+      if(!Array.isArray(st.mmW)){st.mmW=sample(all,Math.min(15,all.length)).map(v=>v.en);save()}
+      const P=st.mmW.map(w=>byEn[w][0]),N=P.length,TT=150;
+      const go=()=>{
+        let made=0,miss=0,left=TT,done=false,selL=null,selR=null,q=P.slice();const L1=[],R1=[];
+        const colL=h('div',{class:'mmcol'}),colR=h('div',{class:'mmcol en'});
+        const bar=h('div',{class:'blzbar'},h('div',{class:'blzs'}),h('span',{class:'mmdl'},'⚡ Финал на частта'),h('span',{class:'blzsec'},String(TT)));
+        const time=h('div',{class:'blzt'},h('i'));
+        const box=h('div',{class:'blz mm mmboss'},bar,time,h('div',{class:'blzq mmboard'},colL,colR));
+        area.replaceChildren(h('div',{class:'lesbar'},h('span',null,L.icon+' '+L.title),h('span',null,N+' двойки')),box);
+        const upd=()=>{bar.querySelector('.blzs').replaceChildren(h('b',null,made+' / '+N),' двойки'+(miss?' · грешки: '+miss:''));bar.querySelector('.blzsec').textContent=left;time.firstChild.style.width=(100*left/TT)+'%'};
+        const mk=(v,side)=>{const b=h('button',{type:'button',class:'mmt in'+(side==='R'?' en':''),lang:side==='R'?'en':'bg'},h('span',null,side==='L'?v.bg:v.en));const c={v,b,side};b.onclick=()=>tap(c);setTimeout(()=>b.classList.remove('in'),300);return c};
+        const fill=()=>{while(L1.filter(Boolean).length<Math.min(5,q.length+L1.filter(Boolean).length)&&q.length){const v=q.shift();
+            const li=L1.findIndex(x=>!x),ri=R1.findIndex(x=>!x);const a=mk(v,'L'),b=mk(v,'R');
+            if(li<0){L1.push(a);colL.append(a.b)}else{L1[li]=a;colL.children[li].replaceWith(a.b)}
+            const free=R1.map((x,i)=>x?-1:i).filter(i=>i>=0);const r=free.length?free[Math.floor(Math.random()*free.length)]:-1;
+            if(r<0){R1.push(b);colR.append(b.b)}else{R1[r]=b;colR.children[r].replaceWith(b.b)}}};
+        fill();upd();
+        const end=ok=>{if(done)return;done=true;clearInterval(iv);st.mmOk=ok?1:0;st.mmMiss=miss;st.first=N;st.firstOk=ok?Math.max(0,N-miss):made;st.stage='end';save();setTimeout(finish,ok?700:300)};
+        const iv=setInterval(()=>{if(!area.isConnected){clearInterval(iv);return}left--;upd();if(left<=0)end(false)},1000);
+        function tap(c){if(done||c.b.classList.contains('gone'))return;
+          if(c.side==='L'){if(selL)selL.b.classList.remove('sel');selL=selL===c?null:c}else{if(selR)selR.b.classList.remove('sel');selR=selR===c?null:c}
+          if(selL===c||selR===c)c.b.classList.add('sel');
+          if(!(selL&&selR))return;const a=selL,b=selR;selL=selR=null;a.b.classList.remove('sel');b.b.classList.remove('sel');
+          if(a.v===b.v){made++;a.b.classList.add('gone');b.b.classList.add('gone');try{rec(a.v.en,true)}catch(e){}try{sayEn(a.v.en)}catch(e){}
+            const li=L1.indexOf(a),ri=R1.indexOf(b);setTimeout(()=>{if(done)return;L1[li]=null;R1[ri]=null;const ph=()=>h('button',{type:'button',class:'mmt gone',disabled:true});
+              a.b.replaceWith(ph());b.b.replaceWith(ph());fill()},250);upd();if(made>=N)end(true)}
+          else{miss++;try{rec(a.v.en,false)}catch(e){}[a,b].forEach(x=>{x.b.classList.add('bad');setTimeout(()=>x.b.classList.remove('bad'),400)});upd()}}
+      };
+      area.replaceChildren(h('div',{class:'lesbar'},h('span',null,L.icon+' '+L.title),h('span',null,N+' двойки')),
+        h('div',{class:'done-card mmintro'},h('div',{class:'mmlogo','aria-hidden':'true'},h('i'),h('i'),h('i'),h('i'),h('i')),
+          h('p',null,`Финалът на частта: ${N} думи от нея. Свържете българската тухла с английската – всички двойки за две минути и половина.`),
+          h('p',{class:'muted'},'👑 Без нито една грешка получавате короната на частта.'),
+          h('button',{class:'btn rose huge',type:'button',onclick:go},'▶ Старт')));
+    }
+    /* ---- Живи картини stop: new pictures of the part's theme ---- */
+    function picRun(){
+      if(!window.__scnGate){finish();return}
+      window.__scnGate({title:L.icon+' '+L.title+' · '+L.scenes.length+' места',words:L.words?L.words():[],scenes:L.scenes,need:12},area,()=>{st.first=12;st.firstOk=12;st.picDone=1;st.stage='end';save();finish()});
+    }
     /* ---- a story or a dialogue: read and listen, then answer ---- */
     function readStory(){
       const go=h('button',{type:'button',class:'btn rose huge',hidden:true,onclick:()=>{v.__stop();st.stage='prac';buildQ();save();route();try{window.scrollTo({top:0})}catch(e){}}},'Към въпросите →');
@@ -5466,8 +5729,13 @@ function baiSVG(mood,lvl){
       area.replaceChildren(h('div',{class:'lesbar'},h('span',null,L.icon+' '+L.title),h('span',null,'Част '+(L.unit+1))),v,h('div',{class:'mnav'},go));
     }
     function finish(){
-      const pct=st.first?Math.round(100*st.firstOk/st.first):100,pass=L.kind==='story'||((L.kind==='sb'||L.sbr)?(st.first-st.firstOk)<=(st.first>=5?1:0)&&st.first>0:pct>=90&&!(L.kind==='listen'&&!st.first)),stars=pct>=100?3:pct>=95?2:1;
+      const pct=st.first?Math.round(100*st.firstOk/st.first):100,pass=L.kind==='story'||(L.kind==='mm'?!!st.mmOk:L.kind==='pic'?!!st.picDone:L.kind==='spec'?st.first>0&&(st.first-st.firstOk)<=Math.max(1,Math.floor(st.first*.1)):(L.kind==='sb'||L.sbr)?(st.first-st.firstOk)<=(st.first>=5?1:0)&&st.first>0:pct>=90&&!(L.kind==='listen'&&!st.first)),
+        stars=L.kind==='mm'?(st.mmMiss===0?3:st.mmMiss<=2?2:1):pct>=100?3:pct>=95?2:1;
       const inP2=inP2c(L.code)||L.kind==='listen'||L.kind==='case'||L.kind==='trip'||L.kind==='sb';
+      /* a few bonus tasks from Смесена тренировка at the end of a passed lesson */
+      if(pass&&!st.xtDone&&L.kind!=='spec'){st.xtDone=1;const x=xtFor(L);if(x.length){st.xq=x.map(z=>[Object.assign({nt:1},z),0]);st.xn=st.xq.length;st.xd=0;st.xc=null;st.stage='xt';save();return xtStage()}save()}
+      if(pass){const sk=p.querySelector('.skipstop');if(sk)sk.remove()}
+      if(pass&&L.kind==='mm'&&st.mmMiss===0){const P=pst(inP2?2:1);P.crown=P.crown||{};P.crown[L.code]=1}
       /* Живи картини: in „Пътят напред" a passed lesson ends with 10 correct answers in pictures */
       if(inP2&&ORDER2.includes(L.code)&&pass&&!st.picOk&&L.kind!=='listen'&&L.kind!=='case'&&L.kind!=='trip'&&L.kind!=='sb'&&window.__scnGate){try{const ui=L.unit|0,pos=ORDER2.indexOf(L.code)%4;
         const SC=[['day','kitchen','bedroom','day'],['terminal','airport','station','hotel'],['park','library','classroom','living'],['town','oldtown','street','harbour'],
@@ -5480,20 +5748,20 @@ function baiSVG(mood,lvl){
       if(!pass){
         area.replaceChildren(h('div',{class:'done-card'},h('div',{class:'stars'},[0,1,2].map(()=>h('span',{class:'star off'},'⭐'))),
           h('div',{class:'acc'},h('div',{class:'big'},pct+'%'),h('span',{class:'lbl2'},'от първия опит')),
-          h('p',null,(L.kind==='sb'||L.sbr)?'За да продължите, допуска се '+(st.first>=5?'най-много 1 грешка':'0 грешки')+' от първия опит. Опитайте пак – изреченията се подреждат по-лесно втория път!':'За да продължите, трябват поне 90% от първия опит. Повторете урока – вторият път винаги е по-лесно!'),
+          h('p',null,L.kind==='mm'?'Времето свърши – свързахте '+st.firstOk+' от '+st.first+' двойки. Опитайте пак – вторият път тухлите са познати!':L.kind==='spec'?'За да продължите, допуска се най-много '+Math.max(1,Math.floor(st.first*.1))+' грешка от първия опит. Опитайте пак – вторият път е по-лесно!':(L.kind==='sb'||L.sbr)?'За да продължите, допуска се '+(st.first>=5?'най-много 1 грешка':'0 грешки')+' от първия опит. Опитайте пак – изреченията се подреждат по-лесно втория път!':'За да продължите, трябват поне 90% от първия опит. Повторете урока – вторият път винаги е по-лесно!'),
           h('button',{class:'btn rose huge',type:'button',onclick:()=>beginLesson(L.code)},'↻ Повтори урока'),
           h('button',{class:'btn alt',type:'button',onclick:()=>{renderPanel();try{window.scrollTo({top:0})}catch(e){}}},'Към пътеката')));
         return;
       }
       area.replaceChildren(h('div',{class:'done-card'},h('div',{class:'stars'},[0,1,2].map(i=>h('span',{class:'star'+(i<stars?'':' off')},'⭐'))),
         h('div',{class:'acc'},h('div',{class:'big'},pct+'%'),h('span',{class:'lbl2'},'от първия опит')),
-        h('p',null,L.kind==='case'?'Случаят е разкрит! Отлична детективска работа.':L.kind==='trip'?'Стигнахте до целта! Следва следващата ситуация.':L.kind==='sb'?'Браво! Подредихте изреченията – следва следващата стъпка.':L.real?'Браво! Урокът е минат – следва следващата стъпка от главата.':L.kind==='listen'?'Браво! Чухте и разбрахте записа. Можете да го чуете пак в Игри → Слушалня.':L.kind==='snd'?'Урокът е завършен!':L.kind==='tr'?'Браво! Вече можете да правите въпроси и отрицания.':L.kind==='gram'?'Браво! Правилото вече е ваше.':L.kind==='story'?(STORIES[L.sid][0]==='Диалог'?'Диалогът е минат! Можете да го чуете пак в Игри → Истории и диалози.':'Историята е прочетена! Можете да я чуете пак в Игри → Истории и диалози.'):`Урокът е завършен – знаете всички ${L.items.length} ${L.kind==='phr'?'изречения':'думи'} от него!`),
+        h('p',null,L.kind==='mm'?(st.mmMiss===0?'👑 Перфектна стена – короната на частта е ваша!':'Стената падна! Всички двойки са свързани.'):L.kind==='pic'?'Картините са разгадани! Още картини има в Упражнения → Живи картини.':L.trap?'Капанът е обезвреден! Още такива има в Упражнения → Капани за българи.':L.kind==='spec'?'Браво! Правилото вече е ваше.':L.unitRev?'Частта е преговорена – продължаваме напред!':L.kind==='case'?'Случаят е разкрит! Отлична детективска работа.':L.kind==='trip'?'Стигнахте до целта! Следва следващата ситуация.':L.kind==='sb'?'Браво! Подредихте изреченията – следва следващата стъпка.':L.real?'Браво! Урокът е минат – следва следващата стъпка от главата.':L.kind==='listen'?'Браво! Чухте и разбрахте записа. Можете да го чуете пак в Игри → Слушалня.':L.kind==='snd'?'Урокът е завършен!':L.kind==='tr'?'Браво! Вече можете да правите въпроси и отрицания.':L.kind==='gram'?'Браво! Правилото вече е ваше.':L.kind==='story'?(STORIES[L.sid][0]==='Диалог'?'Диалогът е минат! Можете да го чуете пак в Игри → Истории и диалози.':'Историята е прочетена! Можете да я чуете пак в Игри → Истории и диалози.'):`Урокът е завършен – знаете всички ${L.items.length} ${L.kind==='phr'?'изречения':'думи'} от него!`),
         (!inP2&&fin(1))?h('div',{class:'pthdone'},'🎓 Завършихте „Първи стъпки"! Следва „Пътят напред" – пътуването на Бай Ганьо до Лондон.'):(inP2&&fin(2))?h('div',{class:'pthdone'},'🏁 Завършихте „Пътят напред"! Оттук нататък бутонът „Започни" в Днес ви дава днешния преговор и кратък рунд от 15 задачи.'):null,
         (window.__sessDoneBtn&&window.__sessDoneBtn())||h('button',{class:'btn rose huge',type:'button',onclick:()=>{renderPanel();try{window.scrollTo({top:0})}catch(e){}}},'Продължи по пътеката →')));
       if(!inP2&&fin(1)&&!S.pathFin){S.pathFin=today();save();try{X.checkStickers(false)}catch(e){}}
       if(inP2&&fin(2)&&!S.path2Fin){S.path2Fin=today();save();try{X.checkStickers(false)}catch(e){}}
     }
-    function route(){if(L.kind==='sb'){sbRun(area,st,L,finish);return}if(L.kind==='case'||L.kind==='trip'){caseRun(area,st,L,finish);return}if(L.real&&window.__reRun){window.__reRun(area,st,L,finish);return}if(L.kind==='listen'&&window.__lsRun){window.__lsRun(area,st,L,finish);return}if(L.kind==='listen'){/* the listening part of the app is still loading: wait for it, never fall through to an empty lesson */area.replaceChildren(h('p',{class:'empty'},'⏳ Зареждане…'));let n=0;const w=()=>{if(!area.isConnected)return;const L2=lesson(st.code);if(window.__lsRun&&L2&&(L2.part||L2.real)){renderPanel();return}if(++n<60)setTimeout(w,100)};setTimeout(w,100);return}if(st.stage==='read')readStory();else if(st.stage==='intro')intro();else if(st.stage==='meet')showMeet();else if(st.stage==='lm')lm();else prac()}
+    function route(){if(st.stage==='xt'){xtStage();return}if(L.kind==='mm'){mmRun();return}if(L.kind==='pic'){picRun();return}if(L.kind==='sb'){sbRun(area,st,L,finish);return}if(L.kind==='case'||L.kind==='trip'){caseRun(area,st,L,finish);return}if(L.real&&window.__reRun){window.__reRun(area,st,L,finish);return}if(L.kind==='listen'&&window.__lsRun){window.__lsRun(area,st,L,finish);return}if(L.kind==='listen'){/* the listening part of the app is still loading: wait for it, never fall through to an empty lesson */area.replaceChildren(h('p',{class:'empty'},'⏳ Зареждане…'));let n=0;const w=()=>{if(!area.isConnected)return;const L2=lesson(st.code);if(window.__lsRun&&L2&&(L2.part||L2.real)){renderPanel();return}if(++n<60)setTimeout(w,100)};setTimeout(w,100);return}if(st.stage==='read')readStory();else if(st.stage==='intro')intro();else if(st.stage==='meet')showMeet();else if(st.stage==='lm')lm();else prac()}
     route();
   }
   /* ---------- story / dialogue reader (used in the path and in the library) ---------- */
@@ -5786,7 +6054,7 @@ function baiSVG(mood,lvl){
   const $p=()=>document.getElementById('panel');
   const goT=k=>{S.tab=k;save();renderTabs();renderPanel();try{window.scrollTo({top:0})}catch(e){}};
   /* the path tab carries the name of the current path */
-  const nameFix=()=>{try{const t=TABS.find(x=>x[0]==='path');if(t&&window.__PV&&window.__PV()===2){t[1]='Пътят напред';TABINFO.path='Пътуването на Бай Ганьо до Лондон: 8 части с думи, граматика, истории и диалози, после Детектив и Изгубеният турист, а накрая истински записи с живи гласове – разговори от BBC и истории с диалози.'}}catch(e){}};
+  const nameFix=()=>{try{const t=TABS.find(x=>x[0]==='path');if(t&&window.__PV&&window.__PV()===2){t[1]='Пътят напред';TABINFO.path='Пътуването на Бай Ганьо до Лондон: 8 части с думи, фрази, граматика, капани, истории и диалози – всяка завършва с Живи картини, голям преговор и Match Madness. После слушане, Детектив, Изгубеният турист и истински записи с живи гласове – разговори от BBC и истории с диалози.'}}catch(e){}};
   nameFix();const _rt=renderTabs;renderTabs=function(){nameFix();return _rt.apply(this,arguments)};
   /* ---- Игри → Истории и диалози ---- */
   const LIST=['s1','d1','s2','s3','d2','d3','d4','s4'];
@@ -6999,7 +7267,7 @@ navigator.serviceWorker.ready.then(function(r){
       postcard:['M12,16 H88 Q94,16 94,22 V80 Q94,86 88,86 H12 Q6,86 6,80 V22 Q6,16 12,16 Z'],
       shield:['M50,4 L90,16 V46 Q90,78 50,96 Q10,78 10,46 V16 Z']
     }})();
-  const SHAPE_OF={word:'circle',fn:'circle',phr:'bubble',snd:'bubble',gram:'hex',tr:'hex',story:'book',listen:'phones',sb:'squircle',case:'folder',trip:'compass',rev:'shield'};
+  const SHAPE_OF={word:'circle',fn:'circle',phr:'bubble',snd:'bubble',gram:'hex',tr:'hex',story:'book',listen:'phones',sb:'squircle',case:'folder',trip:'compass',rev:'shield',trap:'shield',mm:'compass',pic:'squircle'};
   const SIDE={done:'#C9861A',cur:'#A62746',lock:'#8F959D',opt:'#6E97C4'};
   function stopSVG(shape,state){
     const P=SHAPE[shape]||SHAPE.circle,fill={done:'url(#gDone)',cur:'url(#gCur)',lock:'url(#gLock)',opt:'url(#gOpt)'}[state]||'url(#gLock)';
@@ -7073,7 +7341,16 @@ navigator.serviceWorker.ready.then(function(r){
     const W=list.clientWidth;
     /* 1: the stops wind left and right */
     const A=Math.min(96,Math.max(24,(W/2-34)*.46));
-    const nodes=[...list.querySelectorAll(':scope > li.pn')];
+    const allN=[...list.querySelectorAll(':scope > li.pn')];
+    /* side stops (Капани, Match Madness, Живи картини) stand beside the road, on a small path of their own */
+    const nodes=allN.filter(li=>!li.classList.contains('side'));
+    allN.forEach(li=>{if(!li.classList.contains('side'))return;const i=allN.indexOf(li);
+      const pv=allN.slice(0,i).reverse().find(x=>!x.classList.contains('side')),nx=allN.slice(i+1).find(x=>!x.classList.contains('side'));
+      const jp=pv?nodes.indexOf(pv):0,jn=nx?nodes.indexOf(nx):jp;
+      const rd=(Math.round(A*Math.sin(jp*Math.PI/3.4))+Math.round(A*Math.sin(jn*Math.PI/3.4)))/2;
+      const dx=Math.round(rd+(rd>0?-1:1)*Math.min(92,A+26));li.style.transform=`translateX(${dx}px) scale(.84)`;li.dataset.dx=dx;li.classList.toggle('r',dx>0)});
+    allN.filter(li=>li.classList.contains('side')).forEach(li=>{const b=li.querySelector('.pnb');if(b&&!b.querySelector('.nsv')){const st=['done','cur','lock','opt'].find(c=>li.classList.contains(c))||'lock';
+      const shape=SHAPE_OF[li.dataset.k]||'circle';li.dataset.shape=shape;b.insertAdjacentHTML('afterbegin',stopSVG(shape,st));const ic=b.querySelector('.pni');if(ic&&st==='lock')ic.textContent=''}});
     nodes.forEach((li,j)=>{
       const dx=Math.round(A*Math.sin(j*Math.PI/3.4));li.style.transform=`translateX(${dx}px)`;li.dataset.dx=dx;
       li.classList.toggle('r',dx>0);
@@ -7156,6 +7433,12 @@ navigator.serviceWorker.ready.then(function(r){
         `<path d="${r.d}" stroke="${R[0]}" stroke-width="34" fill="none" stroke-linecap="round"/>`+
         (R[2]?`<path d="${r.d}" stroke="${R[2]}" stroke-width="3" fill="none" stroke-dasharray="12 12"/>`:'')+'</g>'});
     out+=`<path d="${lead}" stroke="#A9844F" stroke-width="34" fill="none" stroke-linecap="round" opacity=".5"/>`;
+    /* the little paths to the side stops */
+    allN.forEach((li,i)=>{if(!li.classList.contains('side'))return;const b=li.querySelector('.pnb');if(!b)return;const [x1,y1]=ctr(b);
+      const pv=allN.slice(0,i).reverse().find(x=>!x.classList.contains('side')),nx=allN.slice(i+1).find(x=>!x.classList.contains('side'));
+      const a=pv?pts[nodes.indexOf(pv)]:null,c=nx?pts[nodes.indexOf(nx)]:null;let x0,y0;
+      if(a&&c&&c[1]!==a[1]){const k=Math.max(0,Math.min(1,(y1-a[1])/(c[1]-a[1])));x0=a[0]+(c[0]-a[0])*k;y0=y1}else if(a){x0=a[0];y0=a[1]}else return;
+      out+=`<path d="M${f(x0)} ${f(y0)} Q${f((x0+x1)/2)} ${f(y1+16)} ${f(x1)} ${f(y1)}" stroke="#E2C27F" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="0.1 16"/>`});
     svg.innerHTML=out;
     /* 6: kilometre stones by the signs */
     const tot=nodes.length;
