@@ -2205,3 +2205,15 @@ body.lsdocked .gfab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!importan
 .dedpool .tile{text-align:left;white-space:normal}
 .dedgo{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0;text-align:center}
 .dedgo p{margin:0;color:var(--muted)}
+
+/* Днес: the daily session */
+.sessline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:12px 4px 4px;font-size:14.5px}
+.sessline .sstreak{font-weight:700}
+.sessline .ssteps{display:flex;gap:6px;flex-wrap:wrap}
+.sessline .sch{padding:4px 10px;border-radius:999px;background:var(--sunk,#EEF0F3);color:var(--muted);font-weight:600;font-size:13px}
+.sessline .sch.ok{background:var(--ok-soft);color:var(--ok)}
+.sessdone{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.tstart.done{cursor:default;filter:saturate(.75)}
+.sessmore{align-self:center;font:inherit;font-size:14.5px;font-weight:700;border:0;background:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);text-decoration:underline;padding:6px 10px;cursor:pointer}
+.sesstop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sesstop .sessst{font-weight:700;color:var(--rose)}

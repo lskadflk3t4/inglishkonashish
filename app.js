@@ -2863,19 +2863,19 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
 
   /* ---------- 1.1 bottom bar: Днес · Игри · Преговор · Речник · Аз ---------- */
   TABS.unshift(['today','Днес']);
-  const NAV=[['today','🏠','Днес'],['games','🎮','Игри'],['miss','🔁','Преговор'],['vocab','🃏','Флашкарти'],['prog','👤','Аз']];
-  const navOf=k=>k==='games'||GAMES.includes(k)?'games':k;
+  /* three tabs: the daily session (with the review) is on Днес; everything optional is in Упражнения */
+  const NAV=[['today','🏠','Днес'],['games','🧩','Упражнения'],['prog','👤','Аз']];
+  const navOf=k=>k==='today'?'today':['prog','album','road'].includes(k)?'prog':'games';
   let nav=null;
   function renderBnav(){
     if(!nav){nav=h('nav',{class:'bnav','aria-label':'Главно меню'});document.body.append(nav)}
     const curNav=navOf(S.tab);
-    const items=opt('easy',false)?NAV.filter(n=>['today','vocab','prog'].includes(n[0])):NAV;
+    const items=NAV;
     nav.style.setProperty('--nn',items.length);nav.dataset.n=items.length;
     nav.replaceChildren(...items.map(([k,ic,lb])=>{
       let dot=false;
       try{
-        if(k==='miss')dot=dueKeys().length>0||!!(S.run&&S.run.miss)||!!(window.__scnCount&&window.__scnCount()>0);
-        else if(k==='today')dot=!!(S.run&&S.run.today);
+        if(k==='today')dot=!!(window.__sessOpen&&window.__sessOpen());
         else if(k==='games')dot=GAMES.some(g=>{const n=TABS.some(t=>t[0]===g)&&tabNote(g);return !!(n&&n.classList&&n.classList.contains('go'))});
       }catch(e){}
       return h('button',{type:'button','aria-label':lb,'aria-current':curNav===k?'page':null,
@@ -2896,7 +2896,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     },
     post(){
       if(GAMES.includes(S.tab)){const p=$('#panel');
-        p.prepend(h('button',{type:'button',class:'backpill',onclick:()=>go('games')},h('span',{'aria-hidden':'true'},'‹'),'Всички игри'))}
+        p.prepend(h('button',{type:'button',class:'backpill',onclick:()=>go('games')},h('span',{'aria-hidden':'true'},'‹'),'Упражнения'))}
       dockLater();
     }
   });
@@ -2952,6 +2952,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     while(out.length<n&&ks.some(k=>by[k].length))ks.forEach(k=>{if(out.length<n&&by[k].length)out.push(by[k].shift())});
     return out;
   }
+  window.__todayItems=()=>todayItems();
   function todayItems(){
     const P=todayPlan();
     const intro=P.canHear?P.nw.filter(v=>v.em).map(v=>({k:'lp',w:v.en})):[];
@@ -3018,7 +3019,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     }
     area.append(h('section',{class:'sect'},h('h3',null,'Или изберете сами'),h('div',{class:'tlist'},
       h('button',{type:'button',class:'tlink',onclick:()=>go('phr')},h('span',{class:'li'},'🧳'),h('span',{class:'lt'},h('b',null,'Фрази за всеки ден'),h('span',null,'Летище, ресторант, лекар, работа…')),h('span',{class:'la'},'›')),
-      opt('easy',false)?null:      h('button',{type:'button',class:'tlink',onclick:()=>go('games')},h('span',{class:'li'},'🎮'),h('span',{class:'lt'},h('b',null,'Всички игри'),h('span',null,'Картинки, смесена тренировка, детектив, турист…')),h('span',{class:'la'},'›')),
+      opt('easy',false)?null:      h('button',{type:'button',class:'tlink',onclick:()=>go('games')},h('span',{class:'li'},'🎮'),h('span',{class:'lt'},h('b',null,'Упражнения'),h('span',null,'Картинки, смесена тренировка, детектив, турист…')),h('span',{class:'la'},'›')),
       opt('easy',false)?null:      h('button',{type:'button',class:'tlink',onclick:()=>go('miss')},h('span',{class:'li'},'🔁'),h('span',{class:'lt'},h('b',null,'Преговор и грешки'),h('span',null,P.due?`${dueKeys().length} чакат днес`:'Всичко сбъркано на едно място')),h('span',{class:'la'},'›')))));
     const tip=a2hsTip(true);if(tip)area.append(tip);
   }
@@ -3733,7 +3734,7 @@ window.__offerUpdate=function(apply){
     const easy=h('section',{class:'sect'},h('h3',null,'Лесно използване'),
       h('div',{class:'opts',style:'flex-direction:column;align-items:flex-start;gap:12px'},
         h('div',null,toggle('easySw','Лесен режим','easy',false,()=>{renderTabs();renderPanel()}),
-          h('div',{class:'muted',style:'font-size:13px;margin:2px 0 0 22px'},'Долното меню показва само Днес, Флашкарти и Аз, а Днес – само най-важното. Изключете го, за да видите отново всички игри.')),
+          h('div',{class:'muted',style:'font-size:13px;margin:2px 0 0 22px'},'В „Упражнения" се показват само основните игри – без отделните упражнения от Смесена тренировка.')),
         h('div',null,toggle('noTypeSw','Без писане','noType',true,()=>renderPanel()),
           h('div',{class:'muted',style:'font-size:13px;margin:2px 0 0 22px'},'Програмата никога не ви кара да пишете на клавиатурата – винаги избирате или подреждате блокчета.'))));
     const sayBox=h('div',{style:'display:flex;justify-content:center'});
@@ -3839,6 +3840,7 @@ window.__offerUpdate=function(apply){
     startQuiz(area,'miss',pick,renderPanel);
   }
   /* C7: the pile of mistakes that visibly empties */
+  window.__wchCard=()=>wchCard();
   function pile(compact){
     const n=openMiss().length;const wf=weekFixed();
     if(!n&&!wf)return null;
@@ -4072,6 +4074,7 @@ function baiSVG(mood,lvl){
     if(Q.ids.every(id=>qVal(id)>=QP[id][2])){Q.crown=1;S.crowns=(S.crowns||0)+1;save();
       setTimeout(()=>{try{toast('👑 Всички задачи за деня са изпълнени! Корона №'+S.crowns);sfx('ding')}catch(e){}},500)}
   }
+  window.__questCard=()=>questCard();
   function questCard(){
     const Q=dq();
     return h('div',{class:'quests'+(Q.crown?' crown':'')},h('div',{class:'qh'},h('b',null,Q.crown?'👑 Задачите за деня са изпълнени!':'Задачи за деня'),h('span',null,`👑 ${S.crowns||0}`)),
@@ -4529,6 +4532,7 @@ function baiSVG(mood,lvl){
       shuffle(V.filter(v=>v.l==='1'&&!v.en.includes(' ')&&!have.has(v.en))).forEach(v=>{if(items.length<15)items.push({k:'word',w:v.en})});}
     return shuffle(items);
   }
+  window.__bossCard=()=>bossCard();
   function bossCard(){
     if(!isSat())return null;const won=S.boss&&S.boss[wkId()];
     return h('div',{class:'bosscard'+(won?' won':'')},h('div',{class:'bcf',html:officerSVG()}),
@@ -5191,6 +5195,8 @@ function baiSVG(mood,lvl){
   const openPath=()=>{S.tab='today';S.pathView=1;if(S.run&&S.run.lesson)S.run.lesson.paused=0;save();renderTabs();renderPanel();try{window.scrollTo({top:0,behavior:'auto'})}catch(e){}};
   const closePath=()=>{S.pathView=0;if(S.run&&S.run.lesson)S.run.lesson.paused=1;save();renderPanel();try{window.scrollTo({top:0,behavior:'auto'})}catch(e){}};
   window.__openPath=openPath;
+  /* for the daily session on Днес */
+  window.__P={next:()=>nextL(),begin:c=>beginLesson(c),live:()=>!!live(),paused:()=>!!(S.run&&S.run.lesson&&S.run.lesson.paused),allDone:()=>allDone()};
   window.gPath=function(p){S.tab='today';S.pathView=1;save();setTimeout(()=>{renderTabs();renderPanel()},0)};
   let IMAP=null;
   function findItem(key){
@@ -5466,6 +5472,7 @@ function baiSVG(mood,lvl){
         const sc=SC.slice(pos).concat(SC.slice(0,pos));
         window.__scnGate({title:L.icon+' '+L.title,words:((W2['u'+(ui+1)]||[])[1])||[],scenes:sc,need:10},area,()=>{st.picOk=1;save();finish()});return}catch(e){console.error(e)}}
       const d=pst(inP2?2:1).done;if(pass)d[L.code]=Math.max(d[L.code]||0,stars);delete S.run.lesson;S.pathView=1;save();
+      if(pass){try{window.__sessLessonPassed&&window.__sessLessonPassed(L.code)}catch(e){}}
       try{logSession('path',st.firstOk,st.first,0)}catch(e){}
       if(!pass){
         area.replaceChildren(h('div',{class:'done-card'},h('div',{class:'stars'},[0,1,2].map(()=>h('span',{class:'star off'},'⭐'))),
@@ -5479,7 +5486,7 @@ function baiSVG(mood,lvl){
         h('div',{class:'acc'},h('div',{class:'big'},pct+'%'),h('span',{class:'lbl2'},'от първия опит')),
         h('p',null,L.kind==='case'?'Случаят е разкрит! Отлична детективска работа.':L.kind==='trip'?'Стигнахте до целта! Следва следващата ситуация.':L.kind==='sb'?'Браво! Подредихте изреченията – следва следващата стъпка.':L.real?'Браво! Урокът е минат – следва следващата стъпка от главата.':L.kind==='listen'?'Браво! Чухте и разбрахте записа. Можете да го чуете пак в Игри → Слушалня.':L.kind==='snd'?'Урокът е завършен!':L.kind==='tr'?'Браво! Вече можете да правите въпроси и отрицания.':L.kind==='gram'?'Браво! Правилото вече е ваше.':L.kind==='story'?(STORIES[L.sid][0]==='Диалог'?'Диалогът е минат! Можете да го чуете пак в Игри → Истории и диалози.':'Историята е прочетена! Можете да я чуете пак в Игри → Истории и диалози.'):`Урокът е завършен – знаете всички ${L.items.length} ${L.kind==='phr'?'изречения':'думи'} от него!`),
         (!inP2&&fin(1))?h('div',{class:'pthdone'},'🎓 Завършихте „Първи стъпки"! Следва „Пътят напред" – пътуването на Бай Ганьо до Лондон.'):(inP2&&fin(2))?h('div',{class:'pthdone'},'🏁 Завършихте „Пътят напред"! Оттук нататък бутонът „Започни" в Днес ви дава обичайния рунд от 30 задачи.'):null,
-        h('button',{class:'btn rose huge',type:'button',onclick:()=>{renderPanel();try{window.scrollTo({top:0})}catch(e){}}},'Продължи по пътеката →')));
+        (window.__sessDoneBtn&&window.__sessDoneBtn())||h('button',{class:'btn rose huge',type:'button',onclick:()=>{renderPanel();try{window.scrollTo({top:0})}catch(e){}}},'Продължи по пътеката →')));
       if(!inP2&&fin(1)&&!S.pathFin){S.pathFin=today();save();try{X.checkStickers(false)}catch(e){}}
       if(inP2&&fin(2)&&!S.path2Fin){S.path2Fin=today();save();try{X.checkStickers(false)}catch(e){}}
     }
@@ -5687,6 +5694,7 @@ function baiSVG(mood,lvl){
      <path d="M118 56 L104 100 H110 L118 74 L126 100 H132Z"/>${WIN([[36,56],[36,66],[36,76],[54,74],[64,74],[74,74],[82,84]])}`];
   function skylineSVG(){const P=roadPos();return `<svg class="skyline" viewBox="0 0 160 100" aria-label="${CITY[P.i][0]}" role="img">${SKY[P.i]}</svg>`}
   /* ---------- 2. the road ribbon ---------- */
+  window.__ribbon=()=>ribbon();
   function ribbon(){
     const P=roadPos(),A=CITY[P.i],B=CITY[P.i+1];const pos=(P.i+P.t)/(CITY.length-1)*100;
     const r=h('button',{type:'button',class:'roadrib','aria-label':'Пътят до Лондон',onclick:()=>{S.tab='road';save();renderTabs();renderPanel();try{window.scrollTo({top:0})}catch(e){}}},
@@ -6169,7 +6177,7 @@ const LS_GQ={
   const mins=()=>Math.floor((S.ls.ms||0)/60000);
   const doneN=()=>build().filter(p=>S.ls.done[p.id]).length;
   function drawList(p){
-    p.append(h('button',{type:'button',class:'backpill',onclick:()=>goT('games')},h('span',{'aria-hidden':'true'},'‹'),'Всички игри'));
+    p.append(h('button',{type:'button',class:'backpill',onclick:()=>goT('games')},h('span',{'aria-hidden':'true'},'‹'),'Упражнения'));
     p.append(...head('Слушалня','Слушайте сцени, истории и разговори. Докоснете ▶ до всяко изречение или пуснете всичко наведнъж. След това отговорете на въпросите и направете упражненията.'));
     const P=build();
     p.append(h('div',{class:'lsstat'},h('span',null,'🎧 ',h('b',null,mins()+' мин'),' слушане'),h('span',null,'✓ ',h('b',null,doneN()+' от '+P.length),' части')));
@@ -6399,7 +6407,7 @@ const LS_GQ={
   });
   /* the Игри button in the bottom bar stays lit */
   const _rt=renderTabs;
-  renderTabs=function(){_rt.apply(this,arguments);try{if(S.tab==='slush'){const n=document.querySelector('.bnav');if(n)n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.getAttribute('aria-label')==='Игри'?'page':'false'))}}catch(e){}};
+  renderTabs=function(){_rt.apply(this,arguments);try{if(S.tab==='slush'){const n=document.querySelector('.bnav');if(n)n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.getAttribute('aria-label')==='Упражнения'?'page':'false'))}}catch(e){}};
   /* ✕ inside a part: one step back to the list; it only asks when an exercise was started */
   document.addEventListener('click',e=>{
     if(S.tab!=='slush'||!S.lsView)return;
@@ -6464,7 +6472,7 @@ const LS_GQ={
   let tm=null;window.__scnChanged=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{if(!document.querySelector('iframe.scnframe.scnfs'))renderTabs()}catch(e){}},600)};
   window.__scnFS=on=>{document.body.classList.toggle('scnfsb',!!on)};
   function draw(p){
-    p.append(h('button',{type:'button',class:'backpill',onclick:()=>goS('games')},h('span',{'aria-hidden':'true'},'‹'),'Всички игри'));
+    p.append(h('button',{type:'button',class:'backpill',onclick:()=>goS('games')},h('span',{'aria-hidden':'true'},'‹'),'Упражнения'));
     const f=document.createElement('iframe');f.className='scnframe';f.title='Живи картини';f.setAttribute('allow','fullscreen');
     f.addEventListener('load',()=>{try{const d=f.contentDocument;const fit=()=>{if(f.classList.contains('scnfs'))return;f.style.height=Math.max(640,d.documentElement.scrollHeight)+'px'};
       try{new ResizeObserver(fit).observe(d.body)}catch(e){setInterval(fit,600)}fit()}catch(e){}});
@@ -6493,7 +6501,7 @@ const LS_GQ={
   }
   });
   const _rt=renderTabs;
-  renderTabs=function(){_rt.apply(this,arguments);try{if(S.tab==='scn'){const n=document.querySelector('.bnav');if(n)n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.getAttribute('aria-label')==='Игри'?'page':'false'))}}catch(e){}};
+  renderTabs=function(){_rt.apply(this,arguments);try{if(S.tab==='scn'){const n=document.querySelector('.bnav');if(n)n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.getAttribute('aria-label')==='Упражнения'?'page':'false'))}}catch(e){}};
   try{renderTabs();if(S.tab==='scn'||S.tab==='games')renderPanel()}catch(e){}
 })();
 
@@ -6614,3 +6622,161 @@ navigator.serviceWorker.ready.then(function(r){
   }catch(e){}};
   setTimeout(go,8000);
 }).catch(function(){});
+;
+/* ===== Днес for lazy learners: one button = the day's session (review → picture words → next lesson), then "done for today".
+   The day's state is S.sess = {d, rev, pic, les, run, keys, res}. Nothing else is on Днес; the rest lives in Упражнения and Аз. ===== */
+(function(){
+  const $p=()=>document.getElementById('panel');
+  const goT=k=>{S.tab=k;S.pathView=0;save();renderTabs();renderPanel();try{window.scrollTo({top:0})}catch(e){}};
+  const REV_N=12;
+  function sess(){const t=today();if(!S.sess||S.sess.d!==t){S.sess={d:t,rev:0,pic:0,les:0};save()}return S.sess}
+  const picN=()=>{try{return window.__scnCount?window.__scnCount():0}catch(e){return 0}};
+  const dueN=()=>{try{return dueKeys().length}catch(e){return 0}};
+  const lessonLeft=()=>{try{return !window.__P.allDone()}catch(e){return false}};
+  const nextLesson=()=>{try{return window.__P.next()}catch(e){return null}};
+  const isDone=()=>{const s=sess();return !!(s.rev&&s.pic&&s.les)};
+  window.__sessOpen=()=>!isDone();
+  /* a stage with nothing to do is done at once */
+  function settle(){const s=sess();
+    if(!s.rev&&!s.run&&!dueN()&&!(s.keys&&s.keys.length)){s.rev=1;s.revSkip=1}
+    if(s.rev&&!s.pic&&s.run!=='pic'&&!picN()){s.pic=1;s.picSkip=1}
+    save();return s}
+  function estMin(){const s=settle();let m=0;
+    if(!s.rev)m+=Math.min(REV_N,s.keys?s.keys.length-(s.res||[]).length:dueN())*20/60;
+    if(!s.pic)m+=Math.min(16,picN())*8/60;
+    if(!s.les)m+=lessonLeft()?6:5;
+    return Math.max(1,Math.round(m))}
+  /* ---------- the stages ---------- */
+  function go(){const s=settle();
+    if(!s.rev){if(!s.keys){s.keys=dueKeys().slice(0,REV_N);s.res=[]}s.run='rev';save();return draw()}
+    if(!s.pic){s.run='pic';save();return draw()}
+    if(!s.les){s.run=null;save();
+      const live=S.run&&S.run.lesson;
+      if(live){S.run.lesson.paused=0;S.pathView=1;s.inLes=1;save();renderPanel();try{window.scrollTo({top:0})}catch(e){}return}
+      const nx=nextLesson();
+      if(nx){s.inLes=1;save();window.__P.begin(nx.code);return}
+      /* the path is finished: a short mixed round instead of a lesson */
+      let it=[];try{it=(window.__todayItems()||[]).slice(0,15).map(x=>x.k?x:null).filter(Boolean)}catch(e){}
+      s.run='round';s.items=it;s.res=[];save();return draw()}
+    s.run=null;save();draw()}
+  /* "още 5 минути": more review if something is due, else the next lesson */
+  function more(){const s=sess();s.extra=1;
+    if(dueN()){s.keys=dueKeys().slice(0,REV_N);s.res=[];s.run='rev';save();return draw()}
+    const nx=nextLesson();if(nx){s.inLes=1;save();window.__P.begin(nx.code);return}
+    let it=[];try{it=(window.__todayItems()||[]).slice(0,10)}catch(e){}
+    s.run='round';s.items=it;s.res=[];save();draw()}
+  window.__sessLessonPassed=()=>{const s=sess();if(s.rev&&s.pic){s.les=1}s.inLes=0;save()};
+  window.__sessDoneBtn=()=>{const s=sess();if(!(s.rev&&s.pic&&s.les))return null;
+    return h('button',{class:'btn rose huge',type:'button',onclick:()=>goT('today')},'✓ Готово за днес →')};
+  function stop(){const s=sess();s.run=null;save();draw()}
+  function draw(){S.tab='today';S.pathView=0;save();renderTabs();renderPanel();try{window.scrollTo({top:0})}catch(e){}}
+  /* ---------- the runner: review and the short round ---------- */
+  function runner(p){
+    const s=sess();const rev=s.run==='rev';
+    const items=rev?(s.keys||[]).map(k=>specOf(k)):(s.items||[]);
+    const top=h('div',{class:'sesstop'},h('button',{type:'button',class:'backpill',onclick:stop},h('span',{'aria-hidden':'true'},'‹'),'Днес'),
+      h('span',{class:'sessst'},rev?'1 · Преговор':'Кратък рунд'));
+    const bar=h('div',{class:'bar'}),card=h('div');p.append(top,bar,card);
+    const next=()=>{
+      const i=(s.res||[]).length;
+      if(i>=items.length){s.run=null;if(rev){s.rev=1;s.keys=null}else{s.les=1}s.items=null;save();
+        try{const ok=(s.res||[]).filter(Boolean).length;if(items.length)logSession('today',ok,items.length,0)}catch(e){}
+        try{toast(rev?'✓ Преговорът е готов':'✓ Рундът е готов')}catch(e){}
+        if(isDone())return draw();return go()}
+      const sp=items[i];
+      bar.replaceChildren(h('span',null,`${i+1} / ${items.length}`),h('div',{class:'prog'},h('i',{style:`width:${100*i/items.length}%`})));
+      card.replaceChildren();
+      if(!sp){s.res.push(true);save();return next()}
+      let answered=false;
+      renderSpec(sp,card,ok=>{if(answered)return;answered=true;s.res.push(ok===true);save()},next);
+    };
+    if(!s.res)s.res=[];next();
+  }
+  function pictures(p){
+    const s=sess();
+    const top=h('div',{class:'sesstop'},h('button',{type:'button',class:'backpill',onclick:stop},h('span',{'aria-hidden':'true'},'‹'),'Днес'),
+      h('span',{class:'sessst'},(s.rev?'2':'1')+' · Думи в картини'));
+    window.__scnAuto='sess';
+    window.__scnSessDone=()=>{window.__scnSessDone=null;document.body.classList.remove('scnfsb');const t=sess();t.pic=1;t.run=null;save();if(isDone())draw();else go()};
+    const f=document.createElement('iframe');f.className='scnframe';f.title='Живи картини';
+    f.addEventListener('load',()=>{try{const d=f.contentDocument;const fit=()=>{if(f.classList.contains('scnfs'))return;f.style.height=Math.max(640,d.documentElement.scrollHeight)+'px'};
+      try{new ResizeObserver(fit).observe(d.body)}catch(e){setInterval(fit,600)}fit()}catch(e){}});
+    f.src='scn.html';p.append(top,f);
+  }
+  /* ---------- the hero button and the one status line ---------- */
+  function stepChips(){const s=settle();
+    const st=[];if(!s.revSkip)st.push(['Преговор',s.rev]);if(!s.picSkip)st.push(['Картини',s.pic]);st.push([lessonLeft()?'Урок':'Рунд',s.les]);
+    return st.map(([t,ok])=>h('span',{class:'sch'+(ok?' ok':'')},(ok?'✓ ':'○ ')+t))}
+  function heroButton(){
+    const s=settle();
+    if(isDone())return h('div',{class:'sessdone'},
+      h('div',{class:'tstart done'},h('span',{class:'tpl','aria-hidden':'true'},'✓'),h('span',{class:'tsw'},h('b',null,'Готово за днес'),h('span',null,'До утре! Бай Ганьо е доволен.'))),
+      h('button',{type:'button',class:'sessmore',onclick:more},'още 5 минути'));
+    const paused=S.run&&S.run.lesson&&s.rev&&s.pic;
+    const parts=[];
+    if(!s.rev){const n=s.keys?s.keys.length-(s.res||[]).length:Math.min(REV_N,dueN());parts.push('Преговор · '+n+(n===1?' задача':' задачи'))}
+    if(!s.pic)parts.push('думи в картини');
+    if(!s.les){const nx=nextLesson();parts.push(nx?'урок „'+nx.title+'"':'кратък рунд')}
+    const started=(s.rev&&!s.revSkip)||(s.pic&&!s.picSkip)||(s.res&&s.res.length)||paused;
+    return h('button',{type:'button',class:'tstart sessgo',onclick:go},h('span',{class:'tpl','aria-hidden':'true'},'▶'),
+      h('span',{class:'tsw'},h('b',null,started?'Продължи':'Започни'),h('span',null,parts.join(' → ')+' · около '+estMin()+' мин')));
+  }
+  function statusLine(){
+    let st=0;try{st=dayStreak()}catch(e){}
+    return h('div',{class:'sessline'},h('span',{class:'sstreak'},'🔥 '+st+' '+(st===1?'ден':'дни')+' подред'),h('span',{class:'ssteps'},...stepChips()));
+  }
+  /* ---------- Днес: keep the greeting with Бай Ганьо, the button and one line ---------- */
+  function cleanToday(){
+    const p=$p();const a=p&&p.querySelector('.today');if(!a||a.dataset.sess)return;
+    const hero=a.querySelector('.hero2');if(!hero)return;
+    a.dataset.sess=1;
+    hero.querySelectorAll('.hrank,.roadrib,.tparts').forEach(x=>x.remove());
+    const st=hero.querySelector('.tstart');const btn=heroButton();if(st)st.replaceWith(btn);else hero.append(btn);
+    if(isDone()){const say=hero.querySelector('.baisay');if(say)say.textContent='Ха така! Днес сме за пример на цяла Европа!'}
+    /* everything else goes; the шевица bands stay: hero · band · status line · band */
+    [...a.children].forEach(c=>{if(c===hero||c.classList.contains('shev'))return;c.remove()});
+    const sh=[...a.querySelectorAll(':scope > .shev')],line=statusLine();
+    if(sh.length){sh[0].after(line);hero.after(sh[0]);if(sh.length>1)line.after(sh[sh.length-1]);sh.slice(1,-1).forEach(x=>x.remove())}else hero.after(line);
+  }
+  panelLayer({
+    pre(){
+      if(S.tab!=='today'||S.pathView)return;
+      const s=sess();
+      if(s.run==='rev'||s.run==='round'){const p=$p();try{ttsStop()}catch(e){}p.replaceChildren();runner(p);return true}
+      if(s.run==='pic'){const p=$p();try{ttsStop()}catch(e){}p.replaceChildren();pictures(p);return true}
+    },
+    post(){
+      try{
+        if(S.tab==='today'&&!S.pathView)cleanToday();
+        if(S.tab==='games'){const p=$p();const ph=p.querySelector('.phead h2');if(ph&&ph.textContent==='Игри'){ph.textContent='Упражнения';
+          const sub=p.querySelector('.phead p');if(sub)sub.textContent='Всичко по желание: допълнителен преговор, флашкарти, слушане и игри.'}
+          const hub=p.querySelector('.ghub');
+          if(hub&&!hub.querySelector('.xcard')){const n=dueN()+picN();
+            const mk=(ic,t,d,k,col,note)=>{const c=h('button',{type:'button',class:'gmcard xcard',onclick:()=>goT(k)},h('span',{class:'gi','aria-hidden':'true'},ic),
+              h('span',{class:'gt'},h('b',null,t),h('span',null,d),note||null));c.style.setProperty('--gc',col);return c};
+            hub.prepend(mk('🔁','Преговор и грешки','Още преговор и всички грешки – думи, изречения и думи в картини.','miss','var(--rose-soft)',n?h('span',{class:'tn'},n+' чакат'):null),
+              mk('🃏','Флашкарти и речник','Всички думи – като флашкарти или като речник с търсене.','vocab','var(--tab-blue-soft,#E3EEFB)'))}
+          if(opt('easy',false)){const dc=p.querySelector('.drcard');if(dc){let sec=dc;while(sec.parentElement&&sec.parentElement!==p)sec=sec.parentElement;if(sec!==p)sec.remove()}}}
+        if(S.tab==='miss'||S.tab==='vocab'){const p=$p();if(!p.querySelector(':scope > .backpill.xback'))p.prepend(h('button',{type:'button',class:'backpill xback',onclick:()=>goT('games')},h('span',{'aria-hidden':'true'},'‹'),'Упражнения'))}
+      }catch(e){console.error(e)}
+    }
+  });
+  /* ---------- Аз: what used to be on Днес ---------- */
+  progLayer(function(p){
+    try{
+      const items=[];
+      try{const r=window.__ribbon&&window.__ribbon();if(r)items.push(r)}catch(e){}
+      try{const q=window.__questCard&&window.__questCard();if(q)items.push(q)}catch(e){}
+      try{if(typeof f100Done==='function'&&!f100Done())items.push(f100Row(false))}catch(e){}
+      try{const w=window.__wchCard&&window.__wchCard();if(w)items.push(w)}catch(e){}
+      try{const b=window.__bossCard&&window.__bossCard();if(b)items.push(b)}catch(e){}
+      if(!items.length)return;
+      const sec=h('section',{class:'sect azmore'},h('h3',null,'Пътят, задачите и наградите'),...items);
+      const put=()=>{const hero=p.querySelector('.azhero')||p.querySelector(':scope > .phead');if(hero)hero.after(sec);else p.prepend(sec)};
+      put();setTimeout(()=>{if(sec.isConnected&&p.querySelector('.azhero')&&sec.previousElementSibling!==p.querySelector('.azhero'))put()},0);
+    }catch(e){console.error(e)}
+  });
+  /* easy mode now only trims Упражнения */
+  try{if(typeof TABINFO==='object'){}}catch(e){}
+  try{renderTabs();if(S.tab==='today'||S.tab==='games')renderPanel()}catch(e){}
+})();
