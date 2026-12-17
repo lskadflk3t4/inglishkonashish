@@ -2188,11 +2188,33 @@ body.lsdocked .gfab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!importan
 .les[open] > summary::after{transform:rotate(90deg)}
 .les .lest{flex:1;min-width:0}
 .lesb{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.lest .bgt{display:block;margin-top:3px;font-weight:500}
+/* the small Bulgarian translation next to an English word or term */
+.bgt{font-size:.82em;font-weight:400;color:var(--muted);line-height:1.35}
+.ent{font-weight:600}
+.nw{white-space:nowrap}
+.gtab .bgt,.gtab .ent{display:block}
+.gsbar{position:sticky;top:0;z-index:2}
+.gpb > .gsbar{top:-12px;margin:-12px -16px 0;padding:12px 16px 8px;background:var(--surface)}
+.lessec{display:flex;flex-direction:column;gap:10px}
+.gsub{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--muted)}
+.less{margin:0;font-size:16px;line-height:1.45;font-weight:500}
+.lesl > .les{display:block}
+.lesp{border-left:3px solid var(--rose);padding:1px 0 1px 10px;display:flex;flex-direction:column;gap:2px}
+.lespf{font-size:14px;line-height:1.4;color:var(--muted)}
+.lespf b{color:var(--rose)}
+.lesk{font-weight:700;color:var(--ink);margin-right:2px}
+.lesb .gex,.gcard .lesp .gex,.gcard .lesx .gex{padding-left:0;line-height:1.4;font-size:15.5px}
+.gex .bgt{display:block}
+.lesmore > summary{cursor:pointer;font-weight:600;font-size:14.5px;color:var(--rose);padding:6px 0}
+.lescard{display:flex;flex-direction:column;gap:10px}
+.lesl > .les{scroll-margin-top:64px}
+.lesmore .lesx{margin:6px 0 10px}
+.lesb .gex i,.gcard .lesx .gex i,.gcard .lesp .gex i{font-style:normal;font-weight:600;color:var(--ink)}
+.gcard .lesg{margin:0;font-size:13.5px}
 .lesr{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;line-height:1.45}
 .lesbg{background:var(--gold-soft);border-radius:12px;padding:10px 12px;line-height:1.45;font-size:14.5px}
 .lesx{display:flex;flex-direction:column;gap:8px}
-.lese{border-left:3px solid var(--ok);padding-left:10px}
-.lese .muted{font-size:14px}
 .lesw{display:flex;flex-direction:column;gap:2px;font-size:14.5px}
 .lesw .no{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
 .lesw .yes{color:var(--ok);font-weight:600}

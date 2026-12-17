@@ -610,7 +610,13 @@ function gPics(p){
   else play();
 }
 /* ---------- grammar terms (clickable notes) ---------- */
-const TERM={};DATA.GR.forEach(g=>g.i.forEach(i=>{TERM[i[0]]={en:i[1],bg:i[2],x:i[3],ex:i[4]}}));
+const TERM={};DATA.GR.forEach(g=>g.i.forEach(i=>{TERM[i[0]]={en:i[1],bg:i[2],x:i[3],ex:i[4],exb:i[5]}}));
+/* text of the explanations: {English|български} = English with a small Bulgarian translation, *x* = highlighted */
+function rich(s,cell){
+  return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+    .replace(/\{([^{}|]+)\|([^{}|]+)\}/g,(m,en,bg)=>`<span class="ent" lang="en">${en}</span> <small class="bgt">${cell?bg:`(${bg})`}</small>`)
+    .replace(/\*([^*]+)\*/g,(m,t)=>t[0]==='-'?`<b class="nw">${t}</b>`:`<b>${t}</b>`);
+}
 function terms(keys,label,task,align){
   const box=h('div',{class:'terms'+(align?' left':'')});const note=h('div',{class:'termnote'});note.hidden=true;let cur=null;
   const row=h('div',{class:'trow'});
@@ -620,7 +626,7 @@ function terms(keys,label,task,align){
     b.addEventListener('click',e=>{e.stopPropagation();
       if(cur===k){note.hidden=true;cur=null;b.setAttribute('aria-expanded','false');return}
       row.querySelectorAll('.term').forEach(x=>x.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded','true');cur=k;
-      note.replaceChildren(h('b',null,`${t.bg} (${t.en})`),h('span',null,t.x),h('span',{class:'ex'},'Пример: ',h('i',null,t.ex)));note.hidden=false});
+      note.replaceChildren(h('b',null,t.en+' ',h('small',{class:'bgt'},t.bg)),h('span',{html:rich(t.x)}),h('span',{class:'ex'},h('i',null,t.ex),' ',t.exb?h('small',{class:'bgt'},t.exb):null));note.hidden=false});
     row.append(b)});
   box.append(row);if(task)box.append(h('div',{class:'task'},task));box.append(note);return box;
 }
@@ -1470,16 +1476,39 @@ function tourStep(c,i,q,done){
 /* ---------- 10. grammar guide ---------- */
 function gGram(p){
   if(gramResume(p))return;
-  p.append(...head('Бързи обяснения','Кратки обяснения на граматичните термини, които срещате в игрите. Същите обяснения се отварят, когато натиснете термин с ⓘ в задачите.',null));
-  const q=h('input',{class:'search',type:'search',id:'gsearch',placeholder:'Търсене на термин (напр. член, past, глагол)…','aria-label':'Търсене'});
-  const list=h('div',{class:'glist'});p.append(h('div',{class:'opts'},q),list);
-  const draw=()=>{const s=q.value.trim().toLowerCase();list.replaceChildren();
-    DATA.GR.forEach(g=>{const its=g.i.filter(i=>!s||i.slice(1).join(' ').toLowerCase().includes(s));if(!its.length)return;
-      list.append(h('h3',{class:'gsec'},g.s),h('div',{class:'gcards'},its.map(i=>h('div',{class:'gcard',id:'t-'+i[0]},
-        h('div',{class:'gt'},h('strong',null,i[2]),h('span',{class:'gen'},i[1])),h('p',null,i[3]),h('p',{class:'gex'},h('span',{class:'lbl'},'Пример'),' ',h('i',null,i[4]))))))});
-    if(!list.children.length)list.append(h('p',{class:'empty'},'Няма такъв термин.'))};
+  p.append(...head('Бързи обяснения','Потърсете това, което искате да кажете, или отворете тема от списъка.',null));
+  const q=h('input',{class:'search',type:'search',id:'gsearch',placeholder:'Търсене: вчера, ще, мога, the…','aria-label':'Търсене в обясненията'});
+  const les=h('div',{class:'lessec'}),list=h('div',{class:'glist'}),none=h('p',{class:'empty'},'Няма такова обяснение. Опитайте с една дума, например „вчера“ или „трябва“.');
+  p.append(h('div',{class:'opts gsbar'},q));
+  if(p.id==='panel')p.append(h('div',{id:'gramdrill'}));
+  p.append(les,list,none);
+  const LX=(DATA.LES||[]).map(l=>({l,a:gWords([l.t,l.g,l.gb,l.kw].join(' ')),b:gWords(JSON.stringify([l.s,l.p,l.tb,l.r,l.bg,l.ex]))}));
+  const TX=DATA.GR.map(g=>({s:g.s,i:g.i.map(i=>({l:i,a:gWords(i[1]+' '+i[2]),b:gWords(i.slice(3).join(' '))}))}));
+  const draw=()=>{
+    const s=gWords(q.value),flat=TX.flatMap(g=>g.i);
+    let L=LX,T=null;
+    if(s.length){
+      /* first what matches by name or by everyday word; only if nothing does, look inside the texts */
+      L=gFind(LX,s,'a');T=gFind(flat,s,'a');
+      if(!L.length&&!T.length){L=gFind(LX,s,'b');T=gFind(flat,s,'b')}
+      if(!L.length&&!T.length&&s.length>1){const w=s.filter(x=>x.length>2);L=LX.filter(x=>w.some(y=>gHit(x.a,y)))}
+    }
+    les.replaceChildren(...(L.length?[h('h3',{class:'gsec'},'📘 Какво искате да кажете?'),lessonCards(L.map(x=>x.l),s.length>0&&L.length===1)]:[]));
+    const gs=TX.map(g=>({s:g.s,i:T?g.i.filter(x=>T.includes(x)):g.i})).filter(g=>g.i.length);
+    list.replaceChildren(...(gs.length?[h('h3',{class:'gsec'},'📖 Термини')]:[]),...gs.flatMap(g=>[h('h4',{class:'gsub'},g.s),h('div',{class:'gcards'},g.i.map(({l:i})=>
+      h('div',{class:'gcard',id:'t-'+i[0]},h('div',{class:'gt'},h('strong',{lang:'en'},i[1]),h('small',{class:'bgt'},i[2])),h('p',{html:rich(i[3])}),
+        h('p',{class:'gex'},h('i',{lang:'en'},i[4]),' ',h('small',{class:'bgt'},i[5])))))]));
+    none.hidden=!!(L.length||gs.length);
+    if(p.id!=='panel')try{decorate(p)}catch(e){}
+  };
   q.addEventListener('input',draw);draw();
-  gramLessons(p);
+}
+/* search: whole words from their beginning („ще“ does not find „къща“); apostrophes do not matter */
+function gWords(s){return String(s).toLowerCase().replace(/[’'`]/g,'').split(/[^a-zа-яѝ0-9]+/).filter(Boolean)}
+function gHit(words,w){return words.some(x=>x===w||(w.length>2&&x.startsWith(w))||(x.length>4&&w.startsWith(x)))}
+function gFind(X,s,k){
+  const r=X.filter(x=>s.every(w=>gHit(x[k],w))),ex=r.filter(x=>s.every(w=>x[k].includes(w)));
+  return ex.length?[...ex,...r.filter(x=>!ex.includes(x))]:r;
 }
 /* ---------- vocab list ---------- */
 function gVocabList(p){
@@ -2641,39 +2670,38 @@ function lessonDrill(id){
   S.gramLes=id;S.tab='gram';S.run.gram={kind:'quiz',items,res:[],retry:0,t0:Date.now()};save();renderTabs();renderPanel();
   try{window.scrollTo({top:0})}catch(e){}
 }
-function lessonCards(){
-  const L=DATA.LES||[];if(!L.length)return null;
+/* the parts of a lesson's explanation */
+function lessonHtml(l){
+  const eg=(en,bg)=>`<p class="gex"><i lang="en">${rich(en)}</i> <small class="bgt">${rich(bg)}</small></p>`;
+  const row=(r,t)=>'<tr>'+r.map(c=>`<${t}>${rich(c,1)}</${t}>`).join('')+'</tr>';
+  return {core:`<p class="less">${rich(l.s)}</p>`+
+    (l.tb?`<table class="gtab">${row(l.tb[0],'th')}${l.tb.slice(1).map(r=>row(r,'td')).join('')}</table>`:'')+
+    (l.p||[]).map(([k,f,en,bg])=>`<div class="lesp"><div class="lespf"><span class="lesk">${rich(k)}</span> ${rich(f)}</div>${eg(en,bg)}</div>`).join(''),
+    rules:`<ul class="lesr">${l.r.map(x=>`<li>${rich(x)}</li>`).join('')}</ul>`,
+    ex:`<div class="lesx">${l.ex.map(x=>eg(...x)).join('')}</div>`,
+    bg:`<div class="lesbg"><b>🇧🇬 За българи:</b> ${rich(l.bg)}</div><div class="lesw"><span class="no">✗ ${rich(l.warn[0])}</span><span class="yes">✓ ${rich(l.warn[1])}</span><small class="bgt">${rich(l.warn[2])}</small></div>`};
+}
+const lessonName=l=>[h('span',{lang:'en'},l.g),' · '+l.gb];
+function lessonCards(L,only){
   const open=S.gramLes;
   return h('div',{class:'lesl'},L.map(l=>{
-    const n=Math.min(12,lessonItems(l).length);
+    const n=Math.min(12,lessonItems(l).length),x=lessonHtml(l);
     const det=h('details',{class:'les',id:'les-'+l.id},
-      h('summary',null,h('span',{class:'lest'},l.t),h('span',{class:'tag'},l.lv)),
-      h('div',{class:'lesb'},
-        h('ul',{class:'lesr'},l.r.map(x=>h('li',null,x))),
-        h('div',{class:'lesbg'},h('b',null,'🇧🇬 За българи: '),l.bg),
-        h('div',{class:'lesx'},l.ex.map(([en,bg])=>h('div',{class:'lese'},h('div',null,h('b',null,en),' ',spkBtn(en)),h('div',{class:'muted'},bg)))),
-        h('div',{class:'lesw'},h('span',{class:'no'},'✗ '+l.warn[0]),h('span',{class:'yes'},'✓ '+l.warn[1])),
+      h('summary',null,h('span',{class:'lest'},l.t,h('small',{class:'bgt'},...lessonName(l))),h('span',{class:'tag'},l.lv)),
+      h('div',{class:'lesb',html:x.core+x.bg+`<details class="lesmore"><summary>Още примери и подробности</summary>${x.ex+x.rules}</details>`},
         n?h('button',{class:'btn rose',type:'button',onclick:()=>lessonDrill(l.id)},`▶ Упражни това · ${n} задачи`):null));
-    if(open===l.id)det.open=true;
+    if(only||open===l.id)det.open=true;
     return det}));
 }
-/* the Бързи обяснения page: a lesson drill in progress takes the page; otherwise the lessons go above the terms */
+/* the Бързи обяснения page: a lesson drill in progress takes the page; otherwise gGram shows the search, the lessons and the terms */
 function gramResume(p){
   if(p.id!=='panel')return false;
   const R=S.run&&S.run.gram;
   if(R&&R.kind==='quiz'){const l=(DATA.LES||[]).find(x=>x.id===S.gramLes);
-    p.append(...head(l?l.t:'Граматика','Упражнение към урока.',null));const rb=h('div'),area=h('div',{id:'gramdrill'});p.append(rb,area);
+    p.append(...head(l?l.t:'Граматика',l?l.g+' · '+l.gb:'Упражнение към урока.',null));const rb=h('div'),area=h('div',{id:'gramdrill'});p.append(rb,area);
     if(R.res.some(x=>x!=null))rb.replaceChildren(resumeBar('gram',renderPanel));resumeQuiz(area,'gram',renderPanel);return true}
   if(R)delete S.run.gram;
   return false;
-}
-function gramLessons(p){
-  const cards=lessonCards();if(!cards)return;
-  const sec=h('section',{class:'sect lessec'},h('h3',null,'📘 Уроци по граматика'),
-    h('p',{class:'muted'},'Кратко правило, какво е различно от българския, примери и упражнение само по тази тема.'),cards);
-  const anchor=p.querySelector(':scope > .opts');
-  if(anchor)anchor.before(sec,h('h3',{class:'gsec'},'📖 Термини'));else p.append(sec);
-  if(p.id==='panel')sec.before(h('div',{id:'gramdrill'}));
 }
 window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderTabs();renderPanel()};
 ;
@@ -3386,9 +3414,9 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
       const t=TERM[TIPS[nextOf('tip',TIPS.length,()=>true)]];
       const words=String(t.ex).split(/\s+/).filter(Boolean);
       c.append(h('span',{class:'bem','aria-hidden':'true'},'💡'),h('span',{class:'blab'},'Бързо обяснение'),
-        h('div',{class:'btxt'},h('div',{class:'bterm'},t.bg+' ',h('i',null,'('+t.en+')')),t.x),
+        h('div',{class:'btxt'},h('div',{class:'bterm'},t.en+' ',h('small',{class:'bgt'},t.bg)),h('span',{html:rich(t.x)})),
         h('div',{class:'bex',lang:'en'},words.map((w,i)=>{const s=h('span',{class:'w'},w);s.style.setProperty('--i',i);return s}),
-          typeof spkBtn==='function'?spkBtn(t.ex):null));
+          typeof spkBtn==='function'?spkBtn(t.ex):null),t.exb?h('small',{class:'bgt'},t.exb):null);
     }else{
       const list=kind==='motiv'?MOTIV:FUNNY;
       const [em,txt]=list[nextOf(kind,list.length,i=>okFor(list[i][2],n))];
@@ -5204,9 +5232,7 @@ function baiSVG(mood,lvl){
   const MCAT={'G:freq':['freq'],'F:conj':['conj'],'F:help':['aux']};
   const LESG={inf:'🔁',rel:'🔗',pass:'🏗️'};
   const lesById=id=>(DATA.LES||[]).find(x=>x.id===id);
-  const lesCards=l=>[[l.t,'<ul class="gl">'+l.r.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'],
-    ['🇧🇬 За българи','<p>'+esc(l.bg)+'</p><div class="lesx">'+l.ex.map(([en,bg])=>'<p class="gex"><i>'+esc(en)+'</i> – '+esc(bg)+'</p>').join('')+'</div>'+
-      '<div class="lesw"><span class="no">✗ '+esc(l.warn[0])+'</span> <span class="yes">✓ '+esc(l.warn[1])+'</span></div>']];
+  const lesCards=l=>{const x=lessonHtml(l);return [[l.t,'<p class="bgt lesg"><span lang="en">'+esc(l.g)+'</span> · '+esc(l.gb)+'</p>'+x.core+x.rules],['Примери и чести грешки',x.ex+x.bg]].map(([t,c])=>[t,'<div class="lescard">'+c+'</div>'])};
   const P2NEW=c=>/^(N|Q|M|C):|^R:u|^X:tr2$|^G:(inf|rel|pass)$|^K:(?!1)/.test(c);
   const NEWC=c=>/^(N|Q|K|M|C):|^R:u|^X:tr2$|^G:(inf|rel|pass)$/.test(c);
   function kUnit(a){const K=KT[a];if(!K||a[0]==='1')return undefined;
@@ -5546,10 +5572,10 @@ function baiSVG(mood,lvl){
     function intro(){
       const cards=CARDS;if(st.gi>=cards.length){st.stage=(L.kind==='tr'||L.kind==='gram')?'prac':L.kind==='spec'?'xt':'meet';if(st.stage==='prac')buildQ();save();return route()}
       const [t,html]=cards[st.gi];
-      area.replaceChildren(h('div',{class:'lesbar'},h('span',null,L.icon+' '+L.title),h('span',null,cards.length>1?`📘 ${st.gi+1} / ${cards.length}`:'📘 Обяснение')),
+      area.replaceChildren(...[h('div',{class:'lesbar'},h('span',null,L.icon+' '+L.title),h('span',null,cards.length>1?`📘 ${st.gi+1} / ${cards.length}`:'📘 Обяснение')),
         h('div',{class:'gcard big'},h('h3',null,t),h('div',{html})),st.gi===cards.length-1?lesLink():null,
         h('div',{class:'mnav'},st.gi>0?h('button',{type:'button',class:'btn alt',onclick:()=>{st.gi--;save();intro()}},'←'):null,
-          h('button',{type:'button',class:'btn rose huge',onclick:()=>{st.gi++;save();intro();try{window.scrollTo({top:0})}catch(e){}}},st.gi===cards.length-1?((L.kind==='tr'||L.kind==='gram'||L.kind==='spec')?'Към упражнението →':'Към думите →'):'Напред →')));
+          h('button',{type:'button',class:'btn rose huge',onclick:()=>{st.gi++;save();intro();try{window.scrollTo({top:0})}catch(e){}}},st.gi===cards.length-1?((L.kind==='tr'||L.kind==='gram'||L.kind==='spec')?'Към упражнението →':'Към думите →'):'Напред →'))].filter(Boolean));
     }
     function buildQ(){
       if(L.kind==='tr'){const g=k=>shuffle(L.items.filter((_,i)=>k(i)));st.Q=[...g(i=>i<8),...g(i=>i>=8&&i<22),...g(i=>i>=22)].map(it=>[it.key,'tr',0])}
