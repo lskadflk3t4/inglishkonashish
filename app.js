@@ -426,7 +426,7 @@ function setOpt(k,v){S.opt[k]=v;save()}
 function renderLevels(){const lb=$('#levels');if(lb){lb.replaceChildren();lb.hidden=true}}
 /* ---------- tabs ---------- */
 const TABS=[
-  ['path','Първи стъпки'],['stories','Истории и диалози'],['pics','Думи и картинки'],['mix','Смесена тренировка'],['phr','Фрази за всеки ден'],['blitz','Match Madness'],['cat','Категории'],['det','Детектив'],['tour','Изгубеният турист'],['trap','Капани за българи'],['gram','Пищови'],['vocab','Речник'],['miss','Преговор и грешки'],['prog','Напредък']];
+  ['path','Първи стъпки'],['stories','Истории и диалози'],['pics','Думи и картинки'],['mix','Смесена тренировка'],['phr','Фрази за всеки ден'],['blitz','Match Madness'],['cat','Категории'],['det','Детектив'],['tour','Изгубеният турист'],['trap','Капани за българи'],['gram','Царски пищови'],['vocab','Речник'],['miss','Преговор и грешки'],['prog','Напредък']];
 function dueKeys(){const tn=tnum();return Object.keys(S.sr).filter(k=>S.sr[k].due<=tn&&specOf(k)).sort((a,b)=>S.sr[a].due-S.sr[b].due)}
 function tabNote(k){
   if(S.run&&S.run[k])return h('span',{class:'tn go'},S.run[k].retry&&S.redo&&S.redo[k]?'поправка на грешки':'незавършен рунд');
@@ -1476,8 +1476,8 @@ function tourStep(c,i,q,done){
 /* ---------- 10. grammar guide ---------- */
 function gGram(p){
   if(gramResume(p))return;
-  p.append(...head('Пищови','Потърсете това, което искате да кажете, или отворете тема от списъка.',null));
-  const q=h('input',{class:'search',type:'search',id:'gsearch',placeholder:'Търсене: вчера, ще, мога, the…','aria-label':'Търсене в пищовите'});
+  p.append(...head('Царски пищови','Потърсете това, което искате да кажете, или отворете тема от списъка.',null));
+  const q=h('input',{class:'search',type:'search',id:'gsearch',placeholder:'Търсене: вчера, ще, мога, the…','aria-label':'Търсене в царските пищови'});
   const les=h('div',{class:'lessec'}),list=h('div',{class:'glist'}),none=h('p',{class:'empty'},'Няма такъв пищов. Опитайте с една дума, например „вчера“ или „трябва“.');
   p.append(h('div',{class:'opts gsbar'},q));
   if(p.id==='panel')p.append(h('div',{id:'gramdrill'}));
@@ -2651,7 +2651,7 @@ window.gTrap=function(p){
 };
 
 ;
-/* ===== grammar lessons in Пищови: rule, how Bulgarian differs, examples, a common mistake, and a drill ===== */
+/* ===== grammar lessons in Царски пищови: rule, how Bulgarian differs, examples, a common mistake, and a drill ===== */
 function lessonItems(l){
   const d=l.d||{},out=[];
   DATA.M.forEach((x,i)=>{if((d.M||[]).includes(x[1]))out.push({k:'multi',i})});(d.Mi||[]).forEach(i=>DATA.M[i]&&out.push({k:'multi',i}));
@@ -2693,7 +2693,7 @@ function lessonCards(L,only){
     if(only||open===l.id)det.open=true;
     return det}));
 }
-/* the Пищови page: a lesson drill in progress takes the page; otherwise gGram shows the search, the lessons and the terms */
+/* the Царски пищови page: a lesson drill in progress takes the page; otherwise gGram shows the search, the lessons and the terms */
 function gramResume(p){
   if(p.id!=='panel')return false;
   const R=S.run&&S.run.gram;
@@ -3413,7 +3413,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     if(kind==='tip'&&TIPS.length){
       const t=TERM[TIPS[nextOf('tip',TIPS.length,()=>true)]];
       const words=String(t.ex).split(/\s+/).filter(Boolean);
-      c.append(h('span',{class:'bem','aria-hidden':'true'},'💡'),h('span',{class:'blab'},'Пищов'),
+      c.append(h('span',{class:'bem','aria-hidden':'true'},'💡'),h('span',{class:'blab'},'Царски пищов'),
         h('div',{class:'btxt'},h('div',{class:'bterm'},t.en+' ',h('small',{class:'bgt'},t.bg)),h('span',{html:rich(t.x)})),
         h('div',{class:'bex',lang:'en'},words.map((w,i)=>{const s=h('span',{class:'w'},w);s.style.setProperty('--i',i);return s}),
           typeof spkBtn==='function'?spkBtn(t.ex):null),t.exb?h('small',{class:'bgt'},t.exb):null);
@@ -3424,7 +3424,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
         h('div',{class:'btxt',html:fill(txt,n)}));
     }
     const foot=h('div',{class:'bfoot'},
-      kind==='tip'?h('button',{type:'button',class:'bmore',onclick:()=>{S.tab='gram';save();renderTabs();renderPanel();try{scrollTo(0,0)}catch(e){}}},'Всички пищови →'):h('span'),
+      kind==='tip'?h('button',{type:'button',class:'bmore',onclick:()=>{S.tab='gram';save();renderTabs();renderPanel();try{scrollTo(0,0)}catch(e){}}},'Всички царски пищови →'):h('span'),
       h('button',{type:'button',class:'bnext','aria-label':'Покажи друго'},'↻ Още едно'));
     c.append(foot);
     foot.lastChild.addEventListener('click',()=>{const k=nextKind();const nc=card(k,true);c.replaceWith(nc)});
@@ -5168,7 +5168,7 @@ function baiSVG(mood,lvl){
   /* ===================== every exercise of Упражнения on the road =====================
      N: new words of a part (Думи и картинки) · Q: Фрази за всеки ден · K: Капани за българи (side stop)
      X:tr2 Трансформация · R:u… checkpoint of a part · M:u… Match Madness boss (side) · C:u… Живи картини (side)
-     G:inf / G:rel / G:pass grammar from Пищови. Inside lessons: a few extra tasks from Смесена тренировка. */
+     G:inf / G:rel / G:pass grammar from Царски пищови. Inside lessons: a few extra tasks from Смесена тренировка. */
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const NU=[[[21,3],'Вкъщи и всеки ден','🏠'],[[11,23],'На път','🧳'],[[14],'Още действия','🏃'],[[10],'В града','🏙️'],
     [[4,13],'Дрехи и пари','👛'],[[9,8],'Природа и календар','🌦️'],[[2],'Още храна','🥗'],[[16,0],'Хора и характер','🙂']];
@@ -5224,7 +5224,7 @@ function baiSVG(mood,lvl){
   const ORDER1X=()=>{const o=ORDER.slice();Object.keys(KT).filter(k=>k[0]==='1').forEach(k=>{const i=o.indexOf(KT[k][1]);o.splice(i<0?o.length:i+1,0,'K:'+k)});return o};
   /* Живи картини scenes that the lessons of the part do not use yet */
   const PICS=[['bathroom','garden'],['agency','beach'],['office','body'],['bank','post'],['pharmacy','sports'],['camping','zoo'],['farm','garden'],['hospital','accident']];
-  /* the road's grammar lessons and their lesson in Пищови */
+  /* the road's grammar lessons and their lesson in Царски пищови */
   const LESMAP={'F:be':'be','G:was':'be','G:pres':'pres','G:freq':'pres','G:cont':'cont','G:contvs':'cont','G:past':'past','G:pastq':'quest','G:pc':'pc','G:perf':'perf',
     'G:going':'fut','G:will':'fut','G:modal':'modal','G:would':'modal','F:help':'quest','F:art':'art','G:count':'count','G:much':'count','G:there':'count',
     'F:place':'prep','F:small':'prep','G:comp':'comp','F:ques':'quest','G:if2':'cond','F:pron':'pron','F:poss':'pron','G:obj':'pron','X:tr':'quest','X:tr2':'past',
@@ -5253,7 +5253,7 @@ function baiSVG(mood,lvl){
       specs:()=>{const T=DATA.TR.map((x,i)=>[x,i]).filter(([x])=>x[0]==='1'&&TRC.includes(x[1]));
         const P=T.filter(([x])=>x[2]==='p'),Q=T.filter(([x])=>'qnw'.includes(x[2]));return shuffle([...sample(P,5),...sample(Q,7)]).map(([,i])=>({k:'trans',i}))}};
     if(t==='G'&&LESG[a]){const l=lesById(a);if(!l)return {code,kind:'spec',items:[]};
-      return {code,icon:LESG[a],title:l.t,sub:'Граматика от „Пищови" · '+l.lv,kind:'spec',dk:'gram',unit:befUnit(code),items:null,cards:lesCards(l),
+      return {code,icon:LESG[a],title:l.t,sub:'Граматика от „Царски пищови" · '+l.lv,kind:'spec',dk:'gram',unit:befUnit(code),items:null,cards:lesCards(l),
         specs:()=>shuffle(lessonItems(l)).slice(0,10)}}
     if(t==='R'&&a){const u=+a.slice(1)-1;
       return {code,icon:'🎓',title:'Голям преговор на частта',sub:'Думи, фрази и граматика от „'+UNITS[u][1]+'" · нужни са 90%',kind:'rev',dk:'rev',unitRev:1,unit:u,items:null,
@@ -5565,7 +5565,7 @@ function baiSVG(mood,lvl){
     const lesId=LESMAP[L.code],lesL=lesId&&lesById(lesId);
     const openLes=()=>{st.paused=1;S.gramLes=lesId;S.tab='gram';S.pathView=0;save();renderTabs();renderPanel();
       setTimeout(()=>{const el=document.getElementById('les-'+lesId);if(el){el.open=true;try{el.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}},300)};
-    const lesLink=()=>lesL&&!LESG[lesId]?h('button',{type:'button',class:'btn alt leslink',onclick:openLes},'📗 Повече за това: „'+lesL.t+'" в Пищови'):null;
+    const lesLink=()=>lesL&&!LESG[lesId]?h('button',{type:'button',class:'btn alt leslink',onclick:openLes},'📗 Повече за това: „'+lesL.t+'" в Царски пищови'):null;
     const gBtn=()=>(CARDS||lesL)?h('button',{type:'button',class:'gbtn','aria-label':'Обяснението',onclick:showGr},'📘'):null;
     function showGr(){const ov=h('div',{class:'cleanov grov',role:'dialog'},h('div',{class:'cc gcc'},...(CARDS||[]).map(([t,html])=>h('div',{class:'gcard'},h('h3',null,t),h('div',{html}))),
         lesLink(),h('button',{class:'btn rose',type:'button'},'Разбрах')));ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.btn'))ov.remove()});document.body.append(ov)}
@@ -5687,7 +5687,7 @@ function baiSVG(mood,lvl){
         if(ok)st.done++;else{c[2]++;if(c[2]<2)st.Q.splice(Math.min(st.Q.length,3),0,[c[0],c[1],c[2]]);else st.done++}
         c[3]=1;save()},lm);
     }
-    /* ---- extra tasks (Смесена тренировка, Капани, Пищови): in a 'spec' stop they are the lesson; elsewhere a bonus ---- */
+    /* ---- extra tasks (Смесена тренировка, Капани, Царски пищови): in a 'spec' stop they are the lesson; elsewhere a bonus ---- */
     function xtStage(){
       const gate=L.kind==='spec';
       if(!Array.isArray(st.xq)){const sp=gate?(L.specs?L.specs():[]):[];st.xq=sp.map(x=>[Object.assign({nt:1},x),0]);st.xn=st.xq.length;st.xd=0;save()}
@@ -6229,14 +6229,14 @@ function baiSVG(mood,lvl){
 (function(){
   const $p=()=>document.getElementById('panel');
   /* 💡 the explanations window, from any screen */
-  const fab=h('button',{type:'button',class:'gfab','aria-label':'Пищови','aria-expanded':'false',title:'Пищови'},'💡');
+  const fab=h('button',{type:'button',class:'gfab','aria-label':'Царски пищови','aria-expanded':'false',title:'Царски пищови'},'💡');
   let pop=null,lastFocus=null;
   function closeG(){if(!pop)return;pop.remove();pop=null;fab.setAttribute('aria-expanded','false');fab.textContent='💡';try{lastFocus&&lastFocus.focus()}catch(e){}}
   function openG(){
     if(pop)return closeG();lastFocus=document.activeElement;
-    const body=h('div',{class:'gpb'});try{gGram(body)}catch(e){body.append(h('p',null,'Пищовите не можаха да се заредят.'))}
+    const body=h('div',{class:'gpb'});try{gGram(body)}catch(e){body.append(h('p',null,'Царските пищови не можаха да се заредят.'))}
     const x=h('button',{type:'button','aria-label':'Затвори'},'✕');x.onclick=closeG;
-    pop=h('div',{class:'gpop',role:'dialog','aria-modal':'true','aria-label':'Пищови'},h('div',{class:'gpw'},h('div',{class:'gph'},h('h2',null,'💡 Пищови'),x),body));
+    pop=h('div',{class:'gpop',role:'dialog','aria-modal':'true','aria-label':'Царски пищови'},h('div',{class:'gpw'},h('div',{class:'gph'},h('h2',null,'💡 Царски пищови'),x),body));
     pop.addEventListener('click',e=>{if(e.target===pop)closeG()});
     document.body.append(pop);fab.setAttribute('aria-expanded','true');fab.textContent='✕';
     setTimeout(()=>{const q=pop&&pop.querySelector('input');if(q&&matchMedia('(min-width:701px)').matches)q.focus();else x.focus()},50);
