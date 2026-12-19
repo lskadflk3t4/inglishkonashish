@@ -5366,8 +5366,8 @@ function baiSVG(mood,lvl){
     if(t==='L'){const [g,ix]=a.split('-');const P=window.__lsParts?window.__lsParts().filter(x=>x.g===g):[];const part=P[+ix];const u=LSU.findIndex(x=>x.includes(a));
       if(!part||u<0)return {code,kind:'listen',items:[]};return {code,icon:part.e,title:part.t,sub:'Слушалня · '+part.kind+' · най-много 1 грешка',kind:'listen',unit:8+u,part:part.id,items:null}}
     if(t==='E'){return window.__reLesson?window.__reLesson(code):{code,kind:'listen',items:[]}}
-    if(t==='D'){const c=DATA.K.find(x=>x.id===a);if(!c)return {code,kind:'case',items:[]};return {code,icon:'🕵️',title:c.t,sub:'Досие · '+(c.d?c.d.length+' заключения и ':'')+c.q.length+' въпроса · нужни са 90%',kind:'case',cid:a,unit:100,items:null}}
-    if(t==='O'){const c=DATA.TO.find(x=>x.id===a);if(!c)return {code,kind:'trip',items:[]};return {code,icon:'🧭',title:c.t,sub:c.s+' · '+c.st.length+' задачи · нужни са 90%',kind:'trip',cid:a,unit:101,items:null}}
+    if(t==='D'){const c=DATA.K.find(x=>x.id===a);if(!c)return {code,kind:'case',items:[]};return {code,icon:'🕵️',title:c.t,sub:'Досие · '+(c.d?c.d.length+' заключения и ':'')+c.q.length+' въпроса · най-много 1 грешка',kind:'case',cid:a,unit:100,items:null}}
+    if(t==='O'){const c=DATA.TO.find(x=>x.id===a);if(!c)return {code,kind:'trip',items:[]};return {code,icon:'🧭',title:c.t,sub:c.s+' · '+c.st.length+' задачи · най-много 1 грешка',kind:'trip',cid:a,unit:101,items:null}}
     if(t==='B'){const [k,r]=a.split('/');
       if(k==='E')return window.__reLesson?window.__reLesson(code):{code,kind:'sb',items:[]};
       const P=sbPairs(code);if(!P.length)return {code,kind:'sb',items:[]};let unit,sub;
@@ -5466,7 +5466,7 @@ function baiSVG(mood,lvl){
     const isC=L.kind==='case',c=(isC?DATA.K:DATA.TO).find(x=>x.id===L.cid);
     if(!c){finish();return}
     const qs=isC?c.q:c.st;if(!Array.isArray(st.res))st.res=[];
-    if(isC&&c.d&&c.f&&!st.rev&&!st.res.length){detDeduce(c,area,st,()=>caseRun(area,st,L,finish),[h('div',{class:'lesbar'},h('span',null,L.icon+' Детектив'),h('span',null,'нужни са 90%'))]);return}
+    if(isC&&c.d&&c.f&&!st.rev&&!st.res.length){detDeduce(c,area,st,()=>caseRun(area,st,L,finish),[h('div',{class:'lesbar'},h('span',null,L.icon+' Детектив'),h('span',null,'най-много 1 грешка'))]);return}
     const dd=isC&&Array.isArray(st.ded)?st.ded:[];
     const trEl=h('p',{class:'ctr'},isC?c.b:c.y);trEl.hidden=true;
     const trBtn=h('button',{class:'btn alt',type:'button',onclick:()=>{trEl.hidden=!trEl.hidden;trBtn.textContent=trEl.hidden?'Покажи превода':'Скрий превода'}},'Покажи превода');
@@ -5474,7 +5474,7 @@ function baiSVG(mood,lvl){
       h('div',{class:'chead'},h('span',{class:'cno'},isC?'ДОСИЕ № '+(DATA.K.indexOf(c)+101):'ПЪТЕВОДИТЕЛ'),h('span',{class:'stamp'},c.s)),h('h3',null,c.t),
       (!isC&&c.m&&c.m.length)?mapEl(c.m,c.lg):null,audioText(c.x,(isC?'det-':'tour-')+c.id),trEl,h('div',null,trBtn));
     const qa=h('div');
-    area.replaceChildren(h('div',{class:'lesbar'},h('span',null,L.icon+' '+(isC?'Детектив':'Изгубеният турист')),h('span',null,'нужни са 90%')),card,qa);
+    area.replaceChildren(h('div',{class:'lesbar'},h('span',null,L.icon+' '+(isC?'Детектив':'Изгубеният турист')),h('span',null,'най-много 1 грешка')),card,qa);
     const ask=()=>{
       if(!area.isConnected)return;
       const i=st.res.length,score=st.res.filter(Boolean).length;
@@ -5490,7 +5490,9 @@ function baiSVG(mood,lvl){
   }
   /* ---------- „Подреди изреченията": after every listening – the Bulgarian sentence is given, the English one is built from blocks ---------- */
   const SBC={},SB_N=10;
-  const sbRule=n=>n>=5?'най-много 1 грешка':'без грешки';window.__sbRule=sbRule;
+  /* how many first-try mistakes a lesson of n tasks forgives: about 10%, but always at least one, so one slip never blocks the path, however short the lesson */
+  window.__maxMiss=n=>{let w=1;while(w+1<n&&Math.round(100*(n-w-1)/n)>=90)w++;return w};
+  const sbRule=()=>'най-много 1 грешка';window.__sbRule=sbRule;
   /* a sentence ends at . ! ? followed by a capital letter, a quote or a digit – so "1910 г. и" and "Mr Popov" do not split */
   const sbSents=t=>String(t).replace(/\s+/g,' ').trim().split(/(?<=[.!?]["”“']?)\s+(?=[A-ZА-Я„"“'(0-9])/).map(x=>x.trim()).filter(x=>/[.!?]["”“']?$/.test(x));
   function sbPairs(code){
@@ -5758,9 +5760,8 @@ function baiSVG(mood,lvl){
       area.replaceChildren(h('div',{class:'lesbar'},h('span',null,L.icon+' '+L.title),h('span',null,'Част '+(L.unit+1))),v,h('div',{class:'mnav'},go));
     }
     function finish(){
-      /* listenings (Слушалня parts and the real recordings) have 6–17 tasks, except the long word review (step 4), which keeps 90%: one mistake is always allowed, otherwise in the short ones (6 tasks → 83%) a single slip would block the path */
-      const lsPart=L.kind==='listen'&&L.step!==4;
-      const pct=st.first?Math.round(100*st.firstOk/st.first):100,pass=L.kind==='story'||(L.kind==='mm'?!!st.mmOk:L.kind==='pic'?!!st.picDone:L.kind==='spec'?st.first>0&&(st.first-st.firstOk)<=Math.max(1,Math.floor(st.first*.1)):(L.kind==='sb'||L.sbr)?(st.first-st.firstOk)<=(st.first>=5?1:0)&&st.first>0:(pct>=90||(lsPart&&st.first-st.firstOk<=1))&&!(L.kind==='listen'&&!st.first)),
+      const maxMiss=window.__maxMiss(st.first),missOk=st.first>0&&st.first-st.firstOk<=maxMiss;
+      const pct=st.first?Math.round(100*st.firstOk/st.first):100,pass=L.kind==='story'||(L.kind==='mm'?!!st.mmOk:L.kind==='pic'?!!st.picDone:(L.kind==='spec'||L.kind==='sb'||L.kind==='listen')?missOk:(missOk||!st.first)),
         stars=L.kind==='mm'?(st.mmMiss===0?3:st.mmMiss<=2?2:1):pct>=100?3:pct>=95?2:1;
       const inP2=inP2c(L.code)||L.kind==='listen'||L.kind==='case'||L.kind==='trip'||L.kind==='sb';
       /* a few bonus tasks from Смесена тренировка at the end of a passed lesson */
@@ -5779,7 +5780,7 @@ function baiSVG(mood,lvl){
       if(!pass){
         area.replaceChildren(h('div',{class:'done-card'},h('div',{class:'stars'},[0,1,2].map(()=>h('span',{class:'star off'},'⭐'))),
           h('div',{class:'acc'},h('div',{class:'big'},pct+'%'),h('span',{class:'lbl2'},'от първия опит')),
-          h('p',null,L.kind==='mm'?'Времето свърши – свързахте '+st.firstOk+' от '+st.first+' двойки. Опитайте пак – вторият път тухлите са познати!':L.kind==='spec'?'За да продължите, допуска се най-много '+Math.max(1,Math.floor(st.first*.1))+' грешка от първия опит. Опитайте пак – вторият път е по-лесно!':(L.kind==='sb'||L.sbr)?'За да продължите, допуска се '+(st.first>=5?'най-много 1 грешка':'0 грешки')+' от първия опит. Опитайте пак – изреченията се подреждат по-лесно втория път!':lsPart?'За да продължите, допуска се най-много 1 грешка от първия опит. Повторете записа – вторият път винаги е по-лесно!':'За да продължите, трябват поне 90% от първия опит. Повторете урока – вторият път винаги е по-лесно!'),
+          h('p',null,L.kind==='mm'?'Времето свърши – свързахте '+st.firstOk+' от '+st.first+' двойки. Опитайте пак – вторият път тухлите са познати!':(maxMiss===1?'За да продължите, допуска се най-много 1 грешка':'За да продължите, допускат се най-много '+maxMiss+' грешки')+' от първия опит. Повторете урока – вторият път винаги е по-лесно!'),
           h('button',{class:'btn rose huge',type:'button',onclick:()=>beginLesson(L.code)},'↻ Повтори урока'),
           h('button',{class:'btn alt',type:'button',onclick:()=>{renderPanel();try{window.scrollTo({top:0})}catch(e){}}},'Към пътеката')));
         return;
