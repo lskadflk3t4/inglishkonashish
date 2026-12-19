@@ -5758,8 +5758,8 @@ function baiSVG(mood,lvl){
       area.replaceChildren(h('div',{class:'lesbar'},h('span',null,L.icon+' '+L.title),h('span',null,'Част '+(L.unit+1))),v,h('div',{class:'mnav'},go));
     }
     function finish(){
-      /* Слушалня parts have 6–16 tasks: one mistake is always allowed, otherwise in the short ones (6 tasks → 83%) a single slip would block the path */
-      const lsPart=L.kind==='listen'&&!L.real;
+      /* listenings (Слушалня parts and the real recordings) have 6–17 tasks, except the long word review (step 4), which keeps 90%: one mistake is always allowed, otherwise in the short ones (6 tasks → 83%) a single slip would block the path */
+      const lsPart=L.kind==='listen'&&L.step!==4;
       const pct=st.first?Math.round(100*st.firstOk/st.first):100,pass=L.kind==='story'||(L.kind==='mm'?!!st.mmOk:L.kind==='pic'?!!st.picDone:L.kind==='spec'?st.first>0&&(st.first-st.firstOk)<=Math.max(1,Math.floor(st.first*.1)):(L.kind==='sb'||L.sbr)?(st.first-st.firstOk)<=(st.first>=5?1:0)&&st.first>0:(pct>=90||(lsPart&&st.first-st.firstOk<=1))&&!(L.kind==='listen'&&!st.first)),
         stars=L.kind==='mm'?(st.mmMiss===0?3:st.mmMiss<=2?2:1):pct>=100?3:pct>=95?2:1;
       const inP2=inP2c(L.code)||L.kind==='listen'||L.kind==='case'||L.kind==='trip'||L.kind==='sb';
