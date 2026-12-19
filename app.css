@@ -1054,6 +1054,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .q:has(> .lbox ~ .build) > *{grid-column:1/-1}
   .q:has(> .lbox ~ .build) > .lbox{grid-column:1}
   .q:has(> .lbox ~ .build) > .build{grid-column:2;margin:0}
+  /* with the instructions open the player needs the whole width, so the answer goes on its own row */
+  .q.qopen:has(> .lbox ~ .build) > .lbox,.q.qopen:has(> .lbox ~ .build) > .build{grid-column:1/-1}
+  .q.qopen:has(> .lbox ~ .build) > .build{margin-top:10px}
   .q:has(> .lbox ~ .build) .lplay{width:52px;height:52px}
   /* with Провери pinned below, "Изчисти" no longer needs a full row */
   .q .typerow:has(> .docked){justify-content:center}

@@ -3091,7 +3091,8 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   function resetDock(){restore();if(target){target.classList.remove('docked');target=null}}
   window.__resetDock=resetDock;
   function pick(){
-    const bs=[...document.querySelectorAll('#panel button')].filter(b=>MAIN.has(b.textContent.trim())&&!b.closest('[hidden],.done-card,details:not([open])>*:not(summary)'));
+    /* .lsw = a listening page: its audio player sits at the bottom over the dock, so its buttons must stay in place */
+    const bs=[...document.querySelectorAll('#panel button')].filter(b=>MAIN.has(b.textContent.trim())&&!b.closest('[hidden],.done-card,.lsw,details:not([open])>*:not(summary)'));
     const live=bs.filter(b=>!b.disabled);
     return live.length?live[live.length-1]:(bs.length?bs[bs.length-1]:null);
   }
@@ -5363,7 +5364,7 @@ function baiSVG(mood,lvl){
     if(t==='G'){const L=G2[a];return {code,icon:'📐',title:L[0],sub:'Кратко обяснение и упражнение.',kind:'gram',unit:ORDER2.includes(code)?Math.floor(ORDER2.indexOf(code)/4):exUnit(code),items:L[2].map((x,i)=>({k:'g',s:x[0],ans:x[1],wr:x[2],en:x[0].replace('___',x[1]),bg:x[3],key:'§G'+a+i}))}}
     if(t==='Y'){const L=STORIES[a];return {code,icon:L[0]==='Диалог'?'💬':'📖',title:L[1],sub:L[0]+' и въпроси към него',kind:'story',sid:a,unit:L[2],items:L[4].map((x,i)=>({k:'sq',q:x[0],en:x[1],wr:[x[2],x[3]],bg:'',key:'§Y'+a+i}))}}
     if(t==='L'){const [g,ix]=a.split('-');const P=window.__lsParts?window.__lsParts().filter(x=>x.g===g):[];const part=P[+ix];const u=LSU.findIndex(x=>x.includes(a));
-      if(!part||u<0)return {code,kind:'listen',items:[]};return {code,icon:part.e,title:part.t,sub:'Слушалня · '+part.kind+' · нужни са 90%',kind:'listen',unit:8+u,part:part.id,items:null}}
+      if(!part||u<0)return {code,kind:'listen',items:[]};return {code,icon:part.e,title:part.t,sub:'Слушалня · '+part.kind+' · най-много 1 грешка',kind:'listen',unit:8+u,part:part.id,items:null}}
     if(t==='E'){return window.__reLesson?window.__reLesson(code):{code,kind:'listen',items:[]}}
     if(t==='D'){const c=DATA.K.find(x=>x.id===a);if(!c)return {code,kind:'case',items:[]};return {code,icon:'🕵️',title:c.t,sub:'Досие · '+(c.d?c.d.length+' заключения и ':'')+c.q.length+' въпроса · нужни са 90%',kind:'case',cid:a,unit:100,items:null}}
     if(t==='O'){const c=DATA.TO.find(x=>x.id===a);if(!c)return {code,kind:'trip',items:[]};return {code,icon:'🧭',title:c.t,sub:c.s+' · '+c.st.length+' задачи · нужни са 90%',kind:'trip',cid:a,unit:101,items:null}}
@@ -5376,7 +5377,7 @@ function baiSVG(mood,lvl){
       return {code,icon:'🧩',title:'Подреди изреченията',sub:sub+' · '+P.length+' изречения · '+sbRule(P.length),kind:'sb',unit,items:null}}
     if(t==='R'){return {code,icon:'🎓',title:'Голям преговор',sub:'Всичко от „Първи стъпки" – последната стъпка!',kind:'rev',items:null}}
   }
-  /* Слушалня inside „Пътят напред": after every unit, a listening unit; each recording needs 90% to unlock the next lesson */
+  /* Слушалня inside „Пътят напред": after every unit, a listening unit; each recording allows one first-try mistake to unlock the next lesson */
   /* every recording comes after the grammar it uses: „Как мина уикендът?" (past simple) after Part 4, the job interview
      and the lost phone (present perfect, past continuous) after the new grammar lessons; „G:…" entries are grammar lessons */
   const LSU=[['sc-7','dl-0','dl-12','dl-4','bg-0'],['sc-0','sc-4','dl-8','dl-20','bg-1'],['sc-8','dl-21','dl-1','bg-2'],['sc-1','dl-3','dl-11','dl-13','dl-10','bg-3'],
@@ -5757,7 +5758,9 @@ function baiSVG(mood,lvl){
       area.replaceChildren(h('div',{class:'lesbar'},h('span',null,L.icon+' '+L.title),h('span',null,'Част '+(L.unit+1))),v,h('div',{class:'mnav'},go));
     }
     function finish(){
-      const pct=st.first?Math.round(100*st.firstOk/st.first):100,pass=L.kind==='story'||(L.kind==='mm'?!!st.mmOk:L.kind==='pic'?!!st.picDone:L.kind==='spec'?st.first>0&&(st.first-st.firstOk)<=Math.max(1,Math.floor(st.first*.1)):(L.kind==='sb'||L.sbr)?(st.first-st.firstOk)<=(st.first>=5?1:0)&&st.first>0:pct>=90&&!(L.kind==='listen'&&!st.first)),
+      /* Слушалня parts have 6–16 tasks: one mistake is always allowed, otherwise in the short ones (6 tasks → 83%) a single slip would block the path */
+      const lsPart=L.kind==='listen'&&!L.real;
+      const pct=st.first?Math.round(100*st.firstOk/st.first):100,pass=L.kind==='story'||(L.kind==='mm'?!!st.mmOk:L.kind==='pic'?!!st.picDone:L.kind==='spec'?st.first>0&&(st.first-st.firstOk)<=Math.max(1,Math.floor(st.first*.1)):(L.kind==='sb'||L.sbr)?(st.first-st.firstOk)<=(st.first>=5?1:0)&&st.first>0:(pct>=90||(lsPart&&st.first-st.firstOk<=1))&&!(L.kind==='listen'&&!st.first)),
         stars=L.kind==='mm'?(st.mmMiss===0?3:st.mmMiss<=2?2:1):pct>=100?3:pct>=95?2:1;
       const inP2=inP2c(L.code)||L.kind==='listen'||L.kind==='case'||L.kind==='trip'||L.kind==='sb';
       /* a few bonus tasks from Смесена тренировка at the end of a passed lesson */
@@ -5776,7 +5779,7 @@ function baiSVG(mood,lvl){
       if(!pass){
         area.replaceChildren(h('div',{class:'done-card'},h('div',{class:'stars'},[0,1,2].map(()=>h('span',{class:'star off'},'⭐'))),
           h('div',{class:'acc'},h('div',{class:'big'},pct+'%'),h('span',{class:'lbl2'},'от първия опит')),
-          h('p',null,L.kind==='mm'?'Времето свърши – свързахте '+st.firstOk+' от '+st.first+' двойки. Опитайте пак – вторият път тухлите са познати!':L.kind==='spec'?'За да продължите, допуска се най-много '+Math.max(1,Math.floor(st.first*.1))+' грешка от първия опит. Опитайте пак – вторият път е по-лесно!':(L.kind==='sb'||L.sbr)?'За да продължите, допуска се '+(st.first>=5?'най-много 1 грешка':'0 грешки')+' от първия опит. Опитайте пак – изреченията се подреждат по-лесно втория път!':'За да продължите, трябват поне 90% от първия опит. Повторете урока – вторият път винаги е по-лесно!'),
+          h('p',null,L.kind==='mm'?'Времето свърши – свързахте '+st.firstOk+' от '+st.first+' двойки. Опитайте пак – вторият път тухлите са познати!':L.kind==='spec'?'За да продължите, допуска се най-много '+Math.max(1,Math.floor(st.first*.1))+' грешка от първия опит. Опитайте пак – вторият път е по-лесно!':(L.kind==='sb'||L.sbr)?'За да продължите, допуска се '+(st.first>=5?'най-много 1 грешка':'0 грешки')+' от първия опит. Опитайте пак – изреченията се подреждат по-лесно втория път!':lsPart?'За да продължите, допуска се най-много 1 грешка от първия опит. Повторете записа – вторият път винаги е по-лесно!':'За да продължите, трябват поне 90% от първия опит. Повторете урока – вторият път винаги е по-лесно!'),
           h('button',{class:'btn rose huge',type:'button',onclick:()=>beginLesson(L.code)},'↻ Повтори урока'),
           h('button',{class:'btn alt',type:'button',onclick:()=>{renderPanel();try{window.scrollTo({top:0})}catch(e){}}},'Към пътеката')));
         return;
@@ -6632,7 +6635,10 @@ const LS_GQ={
       const sc=h('span',{class:'lsscore'});
       const nm=s=>String(s).toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z0-9']/g,'');
       try{window.__lsHook&&window.__lsHook('reg','g')}catch(e){}
-      function chk(){let ok=0;gaps.forEach((g,k)=>{const v=ins[k].value.trim(),good=nm(v)===nm(g.a);ins[k].classList.toggle('ok',good);ins[k].classList.toggle('bad',!!v&&!good);if(good)ok++});try{window.__lsHook&&window.__lsHook('g',ok,gaps.length)}catch(e){}
+      function chk(){
+        /* in a lesson only the first check counts, so empty gaps are not scored as mistakes */
+        if(window.__lsHook){const e0=ins.find(x=>!x.value.trim());if(e0){sc.textContent='Първо попълнете всички празни места.';lastIn=e0;try{e0.focus()}catch(e){}return}}
+        let ok=0;gaps.forEach((g,k)=>{const v=ins[k].value.trim(),good=nm(v)===nm(g.a);ins[k].classList.toggle('ok',good);ins[k].classList.toggle('bad',!!v&&!good);if(good)ok++});try{window.__lsHook&&window.__lsHook('g',ok,gaps.length)}catch(e){}
         sc.textContent=ok+' от '+gaps.length+' верни';if(ok===gaps.length){try{sfx('ding')}catch(e){}}}
       box.append(bank,...rows,h('div',{class:'lsrow'},h('button',{type:'button',class:'btn rose',onclick:chk},'Провери'),
         h('button',{type:'button',class:'btn alt',onclick:()=>{try{window.__lsHook&&window.__lsHook('g',0,gaps.length)}catch(e){}gaps.forEach((g,k)=>{ins[k].value=g.a;ins[k].className='lsin ok'});sc.textContent=''}},'Покажи'),
@@ -6805,7 +6811,7 @@ const LS_GQ={
   try{renderTabs();if(S.tab==='scn'||S.tab==='games')renderPanel()}catch(e){}
 })();
 
-/* ===== Слушалня records as lessons in „Пътят напред": every exercise must be done, 90% first-try to pass ===== */
+/* ===== Слушалня records as lessons in „Пътят напред": every exercise must be done, at most 1 first-try mistake to pass ===== */
 (function(){
   const st0=document.createElement('style');
   st0.textContent='.lsunit .lspick,.lsunit .lsdock .lsnb,.lsunit .lsend,.lsunit .lstg[title="Покажи верните отговори"]{display:none!important}'+
@@ -6826,7 +6832,7 @@ const LS_GQ={
     function upd(){const left=need.filter(k=>!got[k]);const p=pctNow();
       info.textContent=(p==null?'':'Резултат: '+p+'% · ')+(need.length-left.length)+' от '+need.length+' упражнения';
       if(need.length&&!left.length){let ok=0,n=0;need.forEach(k=>{ok+=got[k][0];n+=got[k][1]});
-        foot.replaceChildren(h('p',null,'Всички упражнения са готови: '+ok+' от '+n+' верни от първия път ('+Math.round(100*ok/(n||1))+'%). За да продължите, трябват поне 90%.'),
+        foot.replaceChildren(h('p',null,'Всички упражнения са готови: '+ok+' от '+n+' верни от първия път ('+Math.round(100*ok/(n||1))+'%). '+(n-ok<=1?'Можете да продължите!':'За да продължите, допуска се най-много 1 грешка.')),
           h('button',{type:'button',class:'btn rose huge',onclick:()=>{try{if(holder.__stop)holder.__stop()}catch(e){};try{ttsStop()}catch(e){}window.__lsHook=null;st.first=n;st.firstOk=ok;save();finish()}},'Завърши записа →'))}
       else foot.replaceChildren(h('p',null,'Слушайте записа и направете всички упражнения отдолу: '+left.map(k=>NAME[k]).join(', ')+'. Брои се първият опит.'))}
     window.__lsHook=(k,ok,n)=>{if(!holder.isConnected){window.__lsHook=null;return}
