@@ -33,7 +33,7 @@ window.__REE={"order":["lostluggage","finalcall","flightdelay","fooddelivery","s
     if(n===4){const nx=EP[ORDER[i+1]];if(!nx)return {code,kind:'listen',items:[]};
       return {code,icon:'📚',title:'Думи: преговор и подготовка',sub:'Думите от „'+e.bg+'“ и от следващия запис „'+nx.bg+'“ · нужни са 90%',kind:'listen',real:1,ep:id,step:4,unit:BASE+i,items:null}}
     if(n===5){const k=bPick(id).length;if(!k)return {code,kind:'listen',items:[]};
-      return {code,icon:STEPS[4][0],title:STEPS[4][1],sub:e.icon+' '+e.bg+' · '+k+' изречения · '+(k>=5?'най-много 1 грешка':'без грешки'),kind:'listen',real:1,sbr:1,ep:id,step:5,unit:BASE+i,items:null}}
+      return {code,icon:STEPS[4][0],title:STEPS[4][1],sub:e.icon+' '+e.bg+' · '+k+' изречения · '+'най-много 1 грешка',kind:'listen',real:1,sbr:1,ep:id,step:5,unit:BASE+i,items:null}}
     return {code,icon:STEPS[n-1][0],title:STEPS[n-1][1],sub:e.icon+' '+e.bg+' · най-много 1 грешка',kind:'listen',real:1,ep:id,step:n,unit:BASE+i,items:null};
   };
 
@@ -105,7 +105,7 @@ window.__REE={"order":["lostluggage","finalcall","flightdelay","fooddelivery","s
     const upd=()=>{const k=Object.keys(got),left=need.filter(x=>!(x in got)).length;
       info.textContent=(k.length?'Резултат: '+Math.round(100*k.filter(x=>got[x]).length/k.length)+'% · ':'')+(need.length-left)+' от '+need.length;
       if(need.length&&!left){const ok=need.filter(x=>got[x]).length;
-        foot.replaceChildren(h('p',null,`Готово: ${ok} от ${need.length} верни от първия път (${Math.round(100*ok/need.length)}%). За да продължите, трябват поне 90%.`),
+        foot.replaceChildren(h('p',null,`Готово: ${ok} от ${need.length} верни от първия път (${Math.round(100*ok/need.length)}%). ${need.length-ok<=window.__maxMiss(need.length)?'Можете да продължите!':'За да продължите, трябват поне 90%.'}`),
           h('button',{type:'button',class:'btn rose huge',onclick:()=>{stop();st.first=need.length;st.firstOk=ok;try{save()}catch(er){}finish()}},'Завърши урока →'))}
       else foot.replaceChildren(h('p',null,'Изберете верния отговор за всяка дума. Брои се първият опит.'))};
     const mark=(k,ok)=>{if(k in got)return;got[k]=!!ok;upd()};
@@ -181,7 +181,7 @@ window.__REE={"order":["lostluggage","finalcall","flightdelay","fooddelivery","s
     const warn=h('p',{class:'rewarn',hidden:true},'📶 Записът не можа да се зареди. Свържете се с интернет веднъж – после ще работи и без връзка.');
     const qa=h('div');const ix=ORDER.indexOf(id);
     area.replaceChildren(h('div',{class:'storyw rew rebuild'},
-      h('div',{class:'lesbar'},h('span',null,STEPS[4][0]+' '+STEPS[4][1]),h('span',null,P.length>=5?'най-много 1 грешка':'без грешки')),
+      h('div',{class:'lesbar'},h('span',null,STEPS[4][0]+' '+STEPS[4][1]),h('span',null,'най-много 1 грешка')),
       h('div',{class:'lshead'},h('small',null,'Глава '+(ix+1)+' от '+ORDER.length+' · '+e.ser+' · урок 3 от 4'),h('h3',null,e.icon+' '+e.bg),h('p',null,'„'+e.t+'“')),
       h('p',{class:'sbnote'},'Чуйте изречението от записа и подредете думите точно както ги чувате. Можете да го пускате колкото пъти искате.'),warn,qa));
     try{window.scrollTo({top:0})}catch(er){}
