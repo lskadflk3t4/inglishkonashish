@@ -4607,7 +4607,7 @@ function baiSVG(mood,lvl){
           if(dead)setTimeout(()=>{if(area.isConnected)lose()},1400);
         },()=>{i++;if(!dead)me.innerHTML=baiSVG('happy',rankIx());step()});
       };
-      function lose(){if(area.dataset.end)return;area.dataset.end=1;rc();
+      function lose(){if(area.dataset.end)return;area.dataset.end=1;rc();S.duel={d:today(),t:Date.now(),tried:1};save();
         area.replaceChildren(h('div',{class:'bend'},h('div',{class:'bbig'},'💀'),h('h3',null,'Митничарят ви върна на границата!'),
           h('p',null,`Стигнахте до задача ${Math.min(i+1,items.length)} от ${items.length}. Грешките отиват в Преговор – поупражнявайте и опитайте пак.`),
           h('button',{class:'btn rose huge',type:'button',onclick:()=>{delete area.dataset.end;fight()}},'Опитай пак')))}
@@ -4619,8 +4619,41 @@ function baiSVG(mood,lvl){
         try{sfx('fanfare');buzz([30,50,30,50,120])}catch(e){}}
       step();
     }
-    intro();
+    if(window.__duelGo){window.__duelGo=0;fight()}else intro();
   };
+  /* ---------- the duel invites the user itself: a popup when the app is opened on a Saturday ----------
+     It comes until the duel is won or at least tried that day; after „По-късно" it stays away for two hours.
+     S.duel = {d: day, t: when the user last answered, tried: fought and lost today} */
+  const DUEL_WAIT=2*60*60*1000;
+  function duelDue(){
+    if(!isSat()||(S.boss&&S.boss[wkId()]))return false;
+    if(Object.keys(S.w||{}).length<10)return false;            // a beginner has no difficult tasks to fight with yet
+    const d=S.duel;return !(d&&d.d===today()&&(d.tried||Date.now()-d.t<DUEL_WAIT));
+  }
+  function duelPop(){
+    const answer=()=>{S.duel={d:today(),t:Date.now()};save();ov.remove()};
+    const go=h('button',{class:'btn rose huge',type:'button',onclick:()=>{answer();window.__duelGo=1;goTab('boss')}},'⚔️ Започни двубоя');
+    const ov=h('div',{class:'cleanov duelov',role:'dialog','aria-modal':'true','aria-labelledby':'duelt'},h('div',{class:'cc'},
+      h('div',{class:'bvs'},h('div',{class:'bfig',html:baiSVG('proud',rankIx())}),h('b',null,'VS'),h('div',{class:'bfig',html:officerSVG()})),
+      h('h3',{id:'duelt'},'Съботен двубой'),
+      h('p',null,'Митничарят не пуска Бай Ганьо през границата! Отговорете на 15 задачи и го победете. Имате 4 ❤️ – всяка грешка взима едно.'),
+      h('p',{class:'duelw'},'🏅 Медал и +200 точки – само днес'),
+      h('div',{class:'duelb'},go,h('button',{class:'btn alt',type:'button',onclick:answer},'По-късно'))));
+    ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();answer()}});
+    try{ttsStop()}catch(e){}document.body.append(ov);try{go.focus({preventScroll:true})}catch(e){}
+  }
+  let duelT=0;
+  function duelCheck(opened){
+    clearTimeout(duelT);
+    if(document.visibilityState==='hidden'||document.querySelector('.duelov')||S.tab==='boss'||!duelDue())return;
+    /* coming back in the middle of a lesson or a round: it waits until that is finished. Another popup also goes first */
+    const busy=document.querySelector('.cleanov,.rpostov')||(!opened&&(document.body.classList.contains('playing')||$p().querySelector('.done-card')));
+    if(busy){duelT=setTimeout(()=>duelCheck(opened),2000);return}
+    duelPop();
+  }
+  const duelOpen=()=>setTimeout(()=>duelCheck(true),300);
+  if(document.readyState==='complete')duelOpen();else addEventListener('load',duelOpen,{once:true});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>duelCheck(false),300)});
 
   /* =============== 3. perfect rounds =============== */
   const _ls=logSession;
