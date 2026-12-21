@@ -6952,13 +6952,17 @@ navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!
 navigator.serviceWorker.register('sw.js').then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){r.update();try{navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage('checkUpdate')}catch(e){}}})}).catch(function(){});
 /* the app opens from the saved copy at once; when the service worker has downloaded a newer version, offer it */
 navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='codeUpdated'){try{window.__offerUpdate?window.__offerUpdate(function(){location.reload()}):location.reload()}catch(_){}}});})()}
-/* the real recordings in Слушалня: saved for offline use in the background, only on Wi-Fi (or when the type of network is unknown, e.g. on a PC) and never in data-saver mode; whatever is missing is retried at the next start */
+/* the real recordings in Слушалня and the pictures of Живи картини: saved for offline use in the background, only on Wi-Fi (or when the type of network is unknown, e.g. on a PC) and never in data-saver mode; whatever is missing is retried at the next start */
 navigator.serviceWorker.ready.then(function(r){
   var go=function(){try{
     var cn=navigator.connection;if(cn&&(cn.saveData||cn.type==='cellular'))return;
     var R=window.__REE;if(!R||!R.eps||!r.active)return;
     var urls=Object.keys(R.eps).map(function(k){return R.eps[k].a}).filter(Boolean);
     if(urls.length)r.active.postMessage({type:'cacheAudio',urls:urls});
+    /* the pictures of „Живи картини" (about 17 MB), the same way */
+    fetch('scn-photos.js').then(function(x){return x.text()}).then(function(t){var u=[],m,re=/"f":"([a-z]+-\d+)"/g,first={};
+      while((m=re.exec(t))){u.push('pic/'+m[1]+'.webp');var pl=m[1].replace(/-\d+$/,'');if(!first[pl]){first[pl]=1;u.push('pic/t/'+m[1]+'.webp')}}
+      if(u.length&&r.active)r.active.postMessage({type:'cacheAudio',urls:u})}).catch(function(){});
   }catch(e){}};
   setTimeout(go,8000);
 }).catch(function(){});
