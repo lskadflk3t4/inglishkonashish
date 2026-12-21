@@ -3170,7 +3170,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   function countUp(el,to){
     if(RM()){el.textContent=to+'%';return}
     const t0=performance.now(),D=750;
-    const f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e)+'%';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+    const f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/D)),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e)+'%';if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
   }
   function missedBox(specs){
     const seen=new Set(),rows=[];
