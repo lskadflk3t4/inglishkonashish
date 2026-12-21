@@ -5508,11 +5508,11 @@ function baiSVG(mood,lvl){
     P.forEach(([n,Ls])=>{
       const d=pst(n).done,k=dn(n),full=fin(n),skipped=n===1&&pv===2&&!full;
       list.append(h('li',{class:'pstage'+(full?' ok':pv===n?' now':''),'data-stage':String(n)},h('span',{class:'psi'},n===1?'👣':'🗺️'),
-        h('div',{class:'pst'},h('small',null,'Етап '+n),h('b',null,PNAME(n)),skipped?h('span',null,'Пропуснат, защото вече знаете над 200 думи. Уроците са отворени по желание.'):n===2&&pv===1?h('span',null,'Отключва се след „Първи стъпки".'):null),
+        h('div',{class:'pst'},h('small',null,'Етап '+n),h('b',null,PNAME(n)),skipped?h('span',null,'Пропуснат, защото вече знаете над 200 думи. Уроците са отворени по желание.'):n===2&&pv===1?h('span',null,S.master?'🔓 Отключен с главния код.':'Отключва се след „Първи стъпки".'):null),
         h('span',{class:'pup'},full?'✓':`${k}/${Ls.length}`)));
       Ls.forEach((L,i)=>{
         const late=isLate(n,L.code),skp=isSkip(n,L.code);
-        const st=(pv===n&&nx&&nx.code===L.code)?'cur':d[L.code]?'done':(n<pv||late||skp)?'opt':'lock';const going=cur&&cur.code===L.code&&!cur.paused;
+        const st=(pv===n&&nx&&nx.code===L.code)?'cur':d[L.code]?'done':(n<pv||late||skp||S.master)?'opt':'lock';const going=cur&&cur.code===L.code&&!cur.paused;
         if(n===2&&L.unit!=null&&(i===0||Ls[i-1].unit!==L.unit)){const U=CU[L.unit]?CU[L.unit]:L.unit>=16&&window.__reHead?window.__reHead(L.unit):UNITS[L.unit]||['🎧','Слушай и разбирай: '+UNITS[L.unit-8][1]];const inU=Ls.filter(x=>x.unit===L.unit);const du=inU.filter(x=>d[x.code]).length,uok=inU.every(x=>d[x.code]||x.side||free(n,x));
           list.append(h('li',{class:'punit'+(uok?' ok':inU.some(x=>pv===2&&nx&&x.code===nx.code)?' now':''),'data-u':String(L.unit)},h('span',{class:'pui'},U[0]),
             h('div',{class:'put'},h('small',null,CU[L.unit]?CU[L.unit][2]:L.unit>=16&&window.__reSmall?window.__reSmall(L.unit):L.unit>=8?'Слушалня · след част '+(L.unit-7):'Част '+(L.unit+1)),h('b',null,U[1]),L.unit<8?h('button',{type:'button',class:'pdict',onclick:()=>{window.__vocUnit={n:UNITS[L.unit][1],w:unitWords(L.unit)};VOC_FC=true;S.tab='vocab';S.pathView=0;save();renderTabs();renderPanel();try{window.scrollTo({top:0})}catch(e){}}},'📖 Речник на частта'):null),h('span',{class:'pup'},uok?'✓':`${du}/${inU.length}`)))}
@@ -5939,7 +5939,7 @@ function baiSVG(mood,lvl){
     }catch(e){return false}
   }
   /* games opened before (by the old word-count rule) stay open */
-  const isOpen=k=>{k=ukey(k);if(!UNLP[k])return true;return !!(S.unl&&S.unl[k])||reached(UNLP[k])};
+  const isOpen=k=>{if(S.master)return true;k=ukey(k);if(!UNLP[k])return true;return !!(S.unl&&S.unl[k])||reached(UNLP[k])};
   const lockText=k=>{const c=UNLP[ukey(k)];if(!c)return '';
     if(c==='D')return 'Отключва се, когато пътят стигне до „Детектив"';
     if(c==='O')return 'Отключва се, когато пътят стигне до „Изгубеният турист"';
@@ -7186,6 +7186,25 @@ navigator.serviceWorker.ready.then(function(r){
       put();setTimeout(()=>{if(sec.isConnected&&p.querySelector('.azhero')&&sec.previousElementSibling!==p.querySelector('.azhero'))put()},0);
     }catch(e){console.error(e)}
   });
+  /* ---------- the master code: opens every stop of both paths and every exercise; it can be closed again ----------
+     progress is not touched: the next lesson stays where it was, the code only lifts the locks */
+  const MASTER='222222';
+  function masterSec(){
+    const sec=h('section',{class:'rsect mastersec'},h('h3',null,'🔑 Главен код'));
+    const redraw=()=>{try{renderTabs();renderPanel()}catch(e){}};
+    if(S.master){
+      sec.append(h('p',{class:'muted'},'🔓 Целият път и всички упражнения са отключени. Напредъкът ви не се променя.'),
+        h('button',{type:'button',class:'btn alt',onclick:()=>{S.master=0;save();try{toast('🔒 Пътят е заключен отново')}catch(e){}redraw()}},'🔒 Заключи отново'));
+    }else{
+      const inp=h('input',{type:'password',inputmode:'numeric',autocomplete:'off',maxlength:'6','aria-label':'Главен код',placeholder:'••••••',class:'mcode'});
+      const msg=h('p',{class:'mmsg',role:'status'});
+      const go=()=>{if(inp.value.trim()===MASTER){S.master=1;save();try{toast('🔓 Целият път е отключен')}catch(e){}redraw()}
+        else{msg.textContent='Грешен код. Опитайте отново.';inp.value='';try{inp.focus()}catch(e){}}};
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+      sec.append(h('p',{class:'muted'},'Отключва всички уроци от пътя и всички упражнения. Може да ги заключите отново по всяко време.'),
+        h('div',{class:'typerow'},inp,h('button',{type:'button',class:'btn',onclick:go},'Отключи')),msg);
+    }
+    return sec}
   /* ---------- Аз: all settings in one drawer (closed by default) ---------- */
   progLayer(function(p){
     try{
@@ -7198,7 +7217,7 @@ navigator.serviceWorker.ready.then(function(r){
       box.hidden=true;box.open=true;
       const close=h('button',{type:'button',class:'setx','aria-label':'Затвори настройките'},'✕');
       const panel=h('div',{class:'setdrawer',role:'dialog','aria-modal':'true','aria-label':'Настройки'},
-        h('div',{class:'setdh'},h('b',null,'⚙️ Настройки'),close),h('div',{class:'setdb'},...extra,body));
+        h('div',{class:'setdh'},h('b',null,'⚙️ Настройки'),close),h('div',{class:'setdb'},...extra,body,masterSec()));
       const scrim=h('div',{class:'setscrim'});
       document.body.append(scrim,panel);
       const open=quick=>{window.__setKeep=true;document.body.classList.add('setopen');if(quick)panel.classList.add('quick');
