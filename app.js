@@ -715,7 +715,7 @@ function renderSpec(sp,card,score,next){
   try{window.mistakeHint&&window.mistakeHint(sp,q)}catch(e){}
   const gone=()=>{q.append(h('p',{class:'empty'},'Тази задача вече не съществува.'),h('button',{class:'btn rose',onclick:()=>{score(true);next()}},'Напред →'))};
   try{
-    if(sp.k==='mean')rMean(q,score,next);
+    if(sp.k==='mean')rMean(q,score,next,sp);
     else if(sp.k==='dlg'){const g=DATA.G[sp.i];g?rDlg(g,q,score,next):gone()}
     else if(sp.k==='fill'){const f=DATA.F[sp.i];f?rFill(f,q,score,next,typed):gone()}
     else if(sp.k==='fam'){const f=DATA.W[sp.i];f&&f.i[sp.j]?rFam({f,it:f.i[sp.j]},q,score,next,typed):gone()}
@@ -1331,20 +1331,25 @@ function rDetSpec(c,i,q,score,next){
   detQ(c,i,q,ok=>{score(ok);rec(null,ok,'§K'+c.id+'|'+i);q.append(h('button',{class:'btn rose',onclick:next},'Напред →'));q.lastChild.focus()});
 }
 /* ---------- mixed-tab renderers for meanings board and dialogues ---------- */
-function rMean(q,score,next){
+function rMean(q,score,next,sp){
   q.append(terms([],'Значения','Свържете думите с определения, примерни изречения и преводи. Етикетът на всеки ред показва вида задача.'));
   const used=new Set(),items=[];
   const add=(k,w,text,sub)=>{if(used.has(w))return false;used.add(w);items.push({k,w,text,sub});return true};
-  let n=0;for(const d of shuffle(DATA.D.filter(d=>okLv(d[2])))){if(add('def',d[0],d[1],bgOf(d[0]))&&++n===2)break}
+  /* a stop on the road gives its own words (sp.ws): a definition or an example where there is one, otherwise the translation; one slip is allowed */
+  const ws=sp&&Array.isArray(sp.ws)?sp.ws.filter(w=>byEn[w]):null;
+  if(ws){let nd=0,ne=0;ws.forEach(w=>{const d=nd<2&&DATA.D.find(d=>d[0]===w);if(d&&add('def',w,d[1],bgOf(w))){nd++;return}
+      const f=ne<2&&DATA.F.find(f=>!f[4]&&f[3]===w);if(f&&add('ex',w,f[2].replace('___','_____'),f[5])){ne++;return}
+      add('tr',w,bgOf(w),null)})}
+  if(!ws){let n=0;for(const d of shuffle(DATA.D.filter(d=>okLv(d[2])))){if(add('def',d[0],d[1],bgOf(d[0]))&&++n===2)break}
   n=0;for(const f of shuffle(DATA.F.filter(f=>!f[4]&&okLv(f[1])))){if(add('ex',f[3],f[2].replace('___','_____'),f[5])&&++n===2)break}
-  n=0;const ub=[];for(const v of shuffle(V.filter(v=>okLv(v.l)&&!v.en.includes(' ')))){if(ub.some(w=>clash(w,v.en))||items.some(it=>clash(it.w,v.en)&&it.w!==v.en))continue;ub.push(v.en);if(add('tr',v.en,v.bg,null)&&++n===2)break}
+  n=0;const ub=[];for(const v of shuffle(V.filter(v=>okLv(v.l)&&!v.en.includes(' ')))){if(ub.some(w=>clash(w,v.en))||items.some(it=>clash(it.w,v.en)&&it.w!==v.en))continue;ub.push(v.en);if(add('tr',v.en,v.bg,null)&&++n===2)break}}
   const its=shuffle(items);const hold=h('div',{style:'width:100%;text-align:left'});q.append(hold);
   matchBoard(hold,{
     left:its.map((it,i)=>({id:'m'+i,word:it.w,sub:it.sub,node:s=>s.append(h('span',{class:'txt'},
       h('span',{class:'rowhead'},h('span',{class:'tag strong'},MEANT[it.k][0]),h('span',{class:'task'},MEANT[it.k][1])),
       h('span',{class:'rtext'},it.text)),h('span',{class:'ph'},'?'))})),
     blocks:its.map((it,i)=>({id:'m'+i,label:it.w})),
-    onDone:e=>{score(e===0);q.append(h('div',{class:'fb '+(e===0?'ok':'bad')},h('span',{class:'h'},e===0?'Всички съвпадения са верни!':`Готово. Грешни опити: ${e}.`)),h('button',{class:'btn rose',onclick:next},'Напред →'));q.lastChild.focus()}});
+    onDone:e=>{const ok=e===0||(ws&&e===1);score(ok);q.append(h('div',{class:'fb '+(ok?'ok':'bad')},h('span',{class:'h'},e===0?'Всички съвпадения са верни!':ok?'Добре! Само един грешен опит.':`Готово. Грешни опити: ${e}.`)),h('button',{class:'btn rose',onclick:next},'Напред →'));q.lastChild.focus()}});
 }
 function rDlg(g,q,score,next){
   q.append(h('div',{class:'meta'},h('span',{class:'tag'},g.l)),terms([],'Диалог: '+g.t,g.d+' Попълнете празните места ред по ред. Докоснете реплика, за да видите превода ѝ.'));
@@ -2027,10 +2032,11 @@ function rPb(sp,q,score,next){
   const pick=sp.w.map(i=>V[i]).filter(Boolean);if(pick.length<2)throw 0;
   q.append(h('div',{class:'task'},'Докоснете блокче с дума, после нейната картинка.'));
   const hold=h('div',{style:'width:100%;text-align:left'});q.append(hold);
-  matchBoard(hold,{pics:true,showSub:false,
+  /* on the road (sp.r) the words are new: the Bulgarian is shown and one slip is allowed */
+  matchBoard(hold,{pics:true,showSub:!!sp.r,
     left:pick.map((v,i)=>({id:'p'+i,word:v.en,sub:v.bg,node:s=>s.append(h('span',{class:'pic','aria-label':'картинка'},v.em))})),
     blocks:pick.map((v,i)=>({id:'p'+i,label:v.en,sub:v.bg})),
-    onDone:e=>{score(e===0);q.append(h('div',{class:'fb '+(e===0?'ok':'bad')},h('span',{class:'h'},e===0?'Всички картинки са свързани без грешка!':`Готово. Грешни опити: ${e}.`)));next1(q,next)}});
+    onDone:e=>{const ok=e===0||(!!sp.r&&e===1);score(ok);q.append(h('div',{class:'fb '+(ok?'ok':'bad')},h('span',{class:'h'},e===0?'Всички картинки са свързани без грешка!':ok?'Добре! Само един грешен опит.':`Готово. Грешни опити: ${e}.`)));next1(q,next)}});
 }
 LREND.pb=rPb;KINDS.pb='Свържи думите с картинките';KINDS.lp='Чуй и посочи';
 /* ---- tab 1, third task: one big picture, put the word blocks on the right objects ---- */
@@ -5033,7 +5039,7 @@ function baiSVG(mood,lvl){
        ['If she ___ in London, she would visit museums every day.','lived',['lives','would live'],'Ако живееше в Лондон, щеше да ходи в музеи всеки ден.'],["I ___ buy a new sofa. I'd buy a big TV!","wouldn't",["won't","don't"],'Не бих си купил нов диван. Бих си купил голям телевизор!']]]};
   /* grammar lessons outside ORDER2: they sit inside a Слушалня block or a recording chapter of „Пътят напред" */
   const EXG=new Set(['G:perf','G:pc','G:modal','G:count','G:if2']);
-  const inP2c=c=>ORDER2.includes(c)||EXG.has(c)||/^(N|Q|M|C|Z):|^R:u|^X:tr2$|^G:(inf|rel|pass)$|^K:(?!1)/.test(c);
+  const inP2c=c=>ORDER2.includes(c)||EXG.has(c)||/^(N|Q|M|C|Z):|^L:my-|^R:u|^X:tr2$|^G:(inf|rel|pass)$|^K:(?!1)/.test(c);
   /* stories and dialogues: lines [speaker|'' , en, bg]; questions [q, right, wrong, wrong] */
   const STORIES={
     s1:['История','Бай Ганьо стяга куфара',0,[
@@ -5252,7 +5258,7 @@ function baiSVG(mood,lvl){
   function partCodes(u){
     const o=ORDER2.slice(u*4,u*4+4);
     PX[u].forEach(([c,after])=>{const k=o.indexOf(after);o.splice(k<0?o.length:k+1,0,c)});
-    o.push('C:u'+(u+1),'R:u'+(u+1),'M:u'+(u+1));return o;
+    o.push('Z:p'+(u+1),'Z:v'+(u+1),'C:u'+(u+1),'R:u'+(u+1),'M:u'+(u+1));return o;
   }
   /* new stops among the recordings: right before the first lesson of a recording */
   const BEFORE={'E:clinic-1':['Q:doc','K:med'],'E:wallet-1':['Q:sos'],'E:interviews-1':['Q:job','K:work'],'E:travel-1':['G:inf'],'E:cities-1':['G:rel'],'E:gold-1':['G:pass']};
@@ -5269,8 +5275,8 @@ function baiSVG(mood,lvl){
   const LESG={inf:'🔁',rel:'🔗',pass:'🏗️'};
   const lesById=id=>(DATA.LES||[]).find(x=>x.id===id);
   const lesCards=l=>{const x=lessonHtml(l);return [[l.t,'<p class="bgt lesg"><span lang="en">'+esc(l.g)+'</span> · '+esc(l.gb)+'</p>'+x.core+x.rules],['Примери и чести грешки',x.ex+x.bg]].map(([t,c])=>[t,'<div class="lescard">'+c+'</div>'])};
-  const P2NEW=c=>/^(N|Q|M|C|Z):|^R:u|^X:tr2$|^G:(inf|rel|pass)$|^K:(?!1)/.test(c);
-  const NEWC=c=>/^(N|Q|K|M|C|Z):|^R:u|^X:tr2$|^G:(inf|rel|pass)$/.test(c);
+  const P2NEW=c=>/^(N|Q|M|C|Z):|^L:my-|^R:u|^X:tr2$|^G:(inf|rel|pass)$|^K:(?!1)/.test(c);
+  const NEWC=c=>/^(N|Q|K|M|C|Z):|^L:my-|^R:u|^X:tr2$|^G:(inf|rel|pass)$/.test(c);
   function kUnit(a){const K=KT[a];if(!K||a[0]==='1')return undefined;
     if(a==='perf')return exUnit('G:perf');if(a==='med'||a==='work')return befUnit(K[1]);
     const u=PX.findIndex(p=>p.some(x=>x[0]==='K:'+a));return u<0?undefined:u}
@@ -5369,7 +5375,7 @@ function baiSVG(mood,lvl){
     return out.filter(Boolean);
   }
   /* ---------- the new stops' state: added before your progress = optional; side stops can be skipped ---------- */
-  const MIGV='all2';
+  const MIGV='all3';
   function newMig(n,o){
     const P=pst(n);if(P.mig===MIGV)return;
     if(n===2&&!(window.__reCodes&&window.__lsParts))return;   // wait until the whole road is known
@@ -5399,7 +5405,10 @@ function baiSVG(mood,lvl){
     if(t==='W'){const u=+a.slice(1)-1;const L=W2[a];return {code,icon:UNITS[u][0],title:L[0],sub:'Нови думи за пътуването.',kind:'word',unit:u,items:L[1].filter(w=>byEn[w]||XW[w]).map(wordItem)}}
     if(t==='G'){const L=G2[a];return {code,icon:'📐',title:L[0],sub:'Кратко обяснение и упражнение.',kind:'gram',unit:ORDER2.includes(code)?Math.floor(ORDER2.indexOf(code)/4):exUnit(code),items:L[2].map((x,i)=>({k:'g',s:x[0],ans:x[1],wr:x[2],en:x[0].replace('___',x[1]),bg:x[3],key:'§G'+a+i}))}}
     if(t==='Y'){const L=STORIES[a];return {code,icon:L[0]==='Диалог'?'💬':'📖',title:L[1],sub:L[0]+' и въпроси към него',kind:'story',sid:a,unit:L[2],items:L[4].map((x,i)=>({k:'sq',q:x[0],en:x[1],wr:[x[2],x[3]],bg:'',key:'§Y'+a+i}))}}
-    if(t==='L'){const [g,ix]=a.split('-');const P=window.__lsParts?window.__lsParts().filter(x=>x.g===g):[];const part=P[+ix];const u=LSU.findIndex(x=>x.includes(a));
+    if(t==='L'){const [g,ix]=a.split('-');const P=window.__lsParts?window.__lsParts().filter(x=>x.g===g):[];const part=P[+ix];
+      /* the audio story of a Детектив case comes right before its file */
+      if(g==='my'){const c=DATA.K[+ix];if(!part||!c)return {code,kind:'listen',items:[]};return {code,icon:'🎧',title:'Чуй историята: '+part.t,sub:'Слушалня · Детектив · после досието · най-много 1 грешка',kind:'listen',unit:100,part:part.id,items:null}}
+      const u=LSU.findIndex(x=>x.includes(a));
       if(!part||u<0)return {code,kind:'listen',items:[]};return {code,icon:part.e,title:part.t,sub:'Слушалня · '+part.kind+' · най-много 1 грешка',kind:'listen',unit:8+u,part:part.id,items:null}}
     if(t==='E'){return window.__reLesson?window.__reLesson(code):{code,kind:'listen',items:[]}}
     if(t==='D'){const c=DATA.K.find(x=>x.id===a);if(!c)return {code,kind:'case',items:[]};return {code,icon:'🕵️',title:c.t,sub:'Досие · '+(c.d?c.d.length+' заключения и ':'')+c.q.length+' въпроса · най-много 1 грешка',kind:'case',cid:a,unit:100,items:null}}
@@ -5430,19 +5439,26 @@ function baiSVG(mood,lvl){
      the 18 topics of „Царски пищови", verb forms, transformations (negative / question / positive), modal verbs, opposites */
   const ZLES=[['pron','be','art'],['prep','pres','quest'],['cont','count'],['past','comp'],['perf','pc'],['fut','modal'],['cond','inf'],['rel','pass']];
   const ZICON={pron:'👤',be:'🟰',art:'🔤',prep:'📍',quest:'❓',pres:'🔁',cont:'⏳',count:'🔢',past:'⏪',comp:'📏',perf:'✅',pc:'🎞️',fut:'🔮',modal:'💪',cond:'🌦️',inf:'🎯',rel:'🔗',pass:'🏗️'};
-  const ZU=u=>[...ZLES[u].map(id=>'Z:g-'+id),'Z:c'+(u+1),'Z:t'+(u+1),'Z:m'+(u+1),'Z:o'+(u+1)];
+  const ZU=u=>[...ZLES[u].map(id=>'Z:g-'+id),'Z:c'+(u+1),'Z:t'+(u+1),'Z:s'+(u+1),'Z:m'+(u+1),'Z:o'+(u+1),'Z:d'+(u+1)];
   function zLesson(code,a){
     const zs=()=>window.__zSpecs?window.__zSpecs(code):[];
     if(a.startsWith('g-')){const id=a.slice(2),l=lesById(id),u=ZLES.findIndex(x=>x.includes(id));if(!l||u<0)return {code,kind:'spec',items:[]};
       return {code,icon:ZICON[id]||'📘',title:l.t,sub:'Граматика от „Царски пищови" · '+l.lv,kind:'spec',dk:'gram',unit:200+u,items:null,cards:lesCards(l),specs:zs}}
-    const m=/^([tcmo])(\d)$/.exec(a);if(!m)return {code,kind:'spec',items:[]};const u=+m[2]-1;
+    const m=/^([tcmospvd])(\d)$/.exec(a);if(!m)return {code,kind:'spec',items:[]};const u=+m[2]-1;
+    /* in the part: words no lesson teaches yet – with pictures, and with meanings */
+    if(m[1]==='p'||m[1]==='v'){const ZW=window.ZD&&ZD.W,pv=m[1]==='p';const ws=ZW?(pv?(ZW.p[u]||{b:[]}).b:(ZW.m[u]||[])).flat():[];
+      const li=w=>{const v=(byEn[w]||[]).find(x=>pv?x.em:1)||(byEn[w]||[])[0];return v?'<li>'+(pv?esc(v.em)+' ':'')+'<b lang="en">'+esc(w)+'</b> – '+esc(v.bg)+'</li>':''};
+      const cards=ws.length?[[pv?'Думи и картинки':'Значения','<p class="bgt">'+(pv?'Нови думи с картинки. Прочетете ги, после ги свържете с картинките и ги чуйте.':'Нови думи. Прочетете ги, после ги свържете с определения, примери и преводи.')+'</p><ul class="gl zwl">'+ws.map(li).join('')+'</ul>']]:null;
+      return {code,icon:pv?'🖼️':'🔤',title:pv?'Думи и картинки':'Значения',sub:ws.length+' нови думи от речника на курса · '+(pv?'картинки и слушане':'определения, примери и преводи'),kind:'spec',dk:'word',unit:u,items:null,cards,specs:zs}}
     const Z={c:['🧩','Глаголът в празното','Изберете правилната форма на глагола в изречението.','gram'],
       t:['🔄','Превърни изречението','Отрицание, въпрос и обратно – утвърдително изречение.','tr'],
       m:['💪','Модални глаголи','can, must, should, will – значение и форма на глагола след тях.','gram'],
+      s:['🧱','Строител на изречения','Подредете думите в изречение и изберете правилната форма.','tr'],
+      d:['💬','Диалози','Попълнете празните места в разговора ред по ред.','phr'],
       o:['↔️','Противоположности',u>=2?'Думи с обратно и с близко значение – самостоятелно и в изречение.':'Думи с обратно значение – самостоятелно и в изречение.','word']}[m[1]];
     return {code,icon:Z[0],title:Z[1],sub:Z[2],kind:'spec',dk:Z[3],unit:200+u,items:null,specs:zs}}
   const ORDER2X=()=>{const o=[];for(let u=0;u<8;u++){o.push(...partCodes(u));LSU[u].forEach(c=>{if(c.startsWith('G:')){o.push(c);if(c==='G:perf')o.push('K:perf')}else if(window.__lsParts)o.push('L:'+c,'B:L/'+c)});o.push(...ZU(u))}const byL=a=>a.map((c,i)=>[c,i]).sort((x,y)=>String(x[0].l).localeCompare(String(y[0].l))||x[1]-y[1]).map(x=>x[0].id);
-    const dB=[],oB=[];byL(DATA.K).forEach(id=>dB.push('D:'+id,'B:D/'+id));byL(DATA.TO).forEach(id=>oB.push('O:'+id,'B:O/'+id));
+    const dB=[],oB=[];byL(DATA.K).forEach(id=>{const k=DATA.K.findIndex(x=>x.id===id);if(window.__lsParts&&k>=0)dB.push('L:my-'+k);dB.push('D:'+id,'B:D/'+id)});byL(DATA.TO).forEach(id=>oB.push('O:'+id,'B:O/'+id));
     /* the recordings, Детектив and Изгубеният турист are ordered together from short and easy to long and hard (see ree.js) */
     if(window.__reCodes)o.push(...window.__reCodes({D:dB,O:oB}));else o.push(...dB,...oB);
     {const k=o.indexOf(IF2_BEFORE);if(k>=0)o.splice(k,0,'G:if2')}
