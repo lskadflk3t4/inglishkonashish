@@ -5265,6 +5265,12 @@ function baiSVG(mood,lvl){
   function befUnit(code){const k=Object.keys(BEFORE).find(x=>BEFORE[x].includes(code));if(!k)return null;try{const L=window.__reLesson&&window.__reLesson(k);return L&&L.unit!=null?L.unit:null}catch(e){return null}}
   const ORDER1X=()=>{const o=ORDER.slice();Object.keys(KT).filter(k=>k[0]==='1').forEach(k=>{const i=o.indexOf(KT[k][1]);o.splice(i<0?o.length:i+1,0,'K:'+k)});return o};
   /* Живи картини scenes that the lessons of the part do not use yet */
+  /* the 38 places that have real photos – the picture stops among the recordings go through all of them */
+  const PHOTO_PLACES=['kitchen','bedroom','bathroom','living','street','market','restaurant','park','farm','classroom','clothes','hospital','bank','office','station','airport','body','weather','faces','zoo','beach','camping','party','sports','cafe','hotel','oldtown','town','harbour','garden','library','post','pharmacy','agency','terminal','accident','seasons','day'];
+  /* words for the picture questions to favour: the ones you got wrong, then the ones due for review */
+  const dueWords=()=>{try{const tn=tnum(),m=Object.keys(S.miss||{}).filter(k=>k[0]!=='§'&&byEn[k]),d=Object.keys(S.sr||{}).filter(k=>k[0]!=='§'&&byEn[k]&&S.sr[k].due<=tn&&!m.includes(k));return [...m,...d].slice(0,60)}catch(e){return []}};
+  /* every picture check on the road: 5 correct answers; every mistake is counted and adds one more question (at most 5 more) */
+  const PIC_NEED=5;
   const PICS=[['bathroom','garden'],['agency','beach'],['office','body'],['bank','post'],['pharmacy','sports'],['camping','zoo'],['farm','garden'],['hospital','accident']];
   /* the road's grammar lessons and their lesson in Царски пищови */
   const LESMAP={'F:be':'be','G:was':'be','G:pres':'pres','G:freq':'pres','G:cont':'cont','G:contvs':'cont','G:past':'past','G:pastq':'quest','G:pc':'pc','G:perf':'perf',
@@ -5302,8 +5308,11 @@ function baiSVG(mood,lvl){
         pool:()=>{const o=[];LS(2).filter(L=>L.unit===u&&/^(W|N|G|Q):/.test(L.code)&&L.items).forEach(L=>o.push(...L.items.map(it=>it.key)));return o}}}
     if(t==='M'){const u=+a.slice(1)-1;
       return {code,icon:'⚡',title:'Match Madness на частта',sub:'Финалът: стена от думите на частта · странична спирка',kind:'mm',dk:'mm',side:1,unit:u,items:null,words:()=>unitWords(u)}}
+    if(t==='C'&&a.startsWith('r-')){if(!window.__rePics)try{ORDER2X()}catch(e){}const id=a.slice(2),k=window.__rePics?window.__rePics(id):-1;let unit=null;try{const E=window.__reLesson&&window.__reLesson('E:'+id+'-1');unit=E?E.unit:null}catch(e){}
+      if(k<0||unit==null)return {code,kind:'pic',items:[]};const sc=[0,1,2].map(j=>PHOTO_PLACES[(k*3+j)%PHOTO_PLACES.length]);
+      return {code,icon:'🏞️',title:'Живи картини',sub:'Думи в картини: '+sc.length+' места · '+PIC_NEED+' верни отговора',kind:'pic',dk:'pic',unit,items:null,scenes:sc,words:()=>[]}}
     if(t==='C'){const u=+a.slice(1)-1;
-      return {code,icon:'🏞️',title:'Живи картини',sub:'Нови картини: '+(PICS[u]||[]).length+' места · странична спирка',kind:'pic',dk:'pic',side:1,unit:u,items:null,scenes:PICS[u]||['kitchen'],words:()=>unitWords(u)}}
+      return {code,icon:'🏞️',title:'Живи картини',sub:'Нови картини: '+(PICS[u]||[]).length+' места · '+PIC_NEED+' верни отговора',kind:'pic',dk:'pic',unit:u,items:null,scenes:PICS[u]||['kitchen'],words:()=>unitWords(u)}}
     return null;
   }
   /* ---------- extra tasks at the end of a lesson (from Смесена тренировка); they do not change the result ---------- */
@@ -5375,7 +5384,7 @@ function baiSVG(mood,lvl){
     return out.filter(Boolean);
   }
   /* ---------- the new stops' state: added before your progress = optional; side stops can be skipped ---------- */
-  const MIGV='all3';
+  const MIGV='all4';
   function newMig(n,o){
     const P=pst(n);if(P.mig===MIGV)return;
     if(n===2&&!(window.__reCodes&&window.__lsParts))return;   // wait until the whole road is known
@@ -5460,7 +5469,10 @@ function baiSVG(mood,lvl){
   const ORDER2X=()=>{const o=[];for(let u=0;u<8;u++){o.push(...partCodes(u));LSU[u].forEach(c=>{if(c.startsWith('G:')){o.push(c);if(c==='G:perf')o.push('K:perf')}else if(window.__lsParts)o.push('L:'+c,'B:L/'+c)});o.push(...ZU(u))}const byL=a=>a.map((c,i)=>[c,i]).sort((x,y)=>String(x[0].l).localeCompare(String(y[0].l))||x[1]-y[1]).map(x=>x[0].id);
     const dB=[],oB=[];byL(DATA.K).forEach(id=>{const k=DATA.K.findIndex(x=>x.id===id);if(window.__lsParts&&k>=0)dB.push('L:my-'+k);dB.push('D:'+id,'B:D/'+id)});byL(DATA.TO).forEach(id=>oB.push('O:'+id,'B:O/'+id));
     /* the recordings, Детектив and Изгубеният турист are ordered together from short and easy to long and hard (see ree.js) */
-    if(window.__reCodes)o.push(...window.__reCodes({D:dB,O:oB}));else o.push(...dB,...oB);
+    if(window.__reCodes){const rc=window.__reCodes({D:dB,O:oB});let n=0;const P=[];
+      /* a Живи картини stop after every 3rd recording (after its word step), 3 photo places each, all 38 places in turn */
+      rc.forEach(c=>{o.push(c);const m=/^E:(\w+)-4$/.exec(c);if(m&&++n%3===0){o.push('C:r-'+m[1]);P.push(m[1])}});
+      window.__rePics=id=>P.indexOf(id)}else o.push(...dB,...oB);
     {const k=o.indexOf(IF2_BEFORE);if(k>=0)o.splice(k,0,'G:if2')}
     Object.keys(BEFORE).forEach(b=>{const k=o.indexOf(b);if(k>=0)o.splice(k,0,...BEFORE[b])});
     sbMigrate(o);return o};
@@ -5819,7 +5831,7 @@ function baiSVG(mood,lvl){
     /* ---- Живи картини stop: new pictures of the part's theme ---- */
     function picRun(){
       if(!window.__scnGate){finish();return}
-      window.__scnGate({title:L.icon+' '+L.title+' · '+L.scenes.length+' места',words:L.words?L.words():[],scenes:L.scenes,need:12},area,()=>{st.first=12;st.firstOk=12;st.picDone=1;st.stage='end';save();finish()});
+      window.__scnGate({title:L.icon+' '+L.title+' · '+L.scenes.length+' места',words:L.words?L.words():[],due:dueWords(),scenes:L.scenes,need:PIC_NEED},area,bad=>{st.first=PIC_NEED+(bad|0);st.firstOk=PIC_NEED;st.picDone=1;st.stage='end';save();finish()});
     }
     /* ---- a story or a dialogue: read and listen, then answer ---- */
     function readStory(){
@@ -5836,12 +5848,15 @@ function baiSVG(mood,lvl){
       if(pass&&!st.xtDone&&L.kind!=='spec'){st.xtDone=1;const x=xtFor(L);if(x.length){st.xq=x.map(z=>[Object.assign({nt:1},z),0]);st.xn=st.xq.length;st.xd=0;st.xc=null;st.stage='xt';save();return xtStage()}save()}
       if(pass){const sk=p.querySelector('.skipstop');if(sk)sk.remove()}
       if(pass&&L.kind==='mm'&&st.mmMiss===0){const P=pst(inP2?2:1);P.crown=P.crown||{};P.crown[L.code]=1}
-      /* Живи картини: in „Пътят напред" a passed lesson ends with 10 correct answers in pictures */
+      /* Живи картини: a passed word lesson of „Първи стъпки" ends with a short check in pictures of its words */
+      if(!inP2&&/^(T|F|H):/.test(L.code)&&pass&&!st.picOk&&window.__scnGate){try{
+        window.__scnGate({title:L.icon+' '+L.title,words:(L.items||[]).map(it=>it.en).filter(Boolean),due:dueWords(),scenes:'auto',need:PIC_NEED},area,()=>{st.picOk=1;save();finish()});return}catch(e){console.error(e)}}
+      /* Живи картини: in „Пътят напред" a passed lesson ends with 5 correct answers in pictures */
       if(inP2&&ORDER2.includes(L.code)&&pass&&!st.picOk&&L.kind!=='listen'&&L.kind!=='case'&&L.kind!=='trip'&&L.kind!=='sb'&&window.__scnGate){try{const ui=L.unit|0,pos=ORDER2.indexOf(L.code)%4;
         const SC=[['day','kitchen','bedroom','day'],['terminal','airport','station','hotel'],['park','library','classroom','living'],['town','oldtown','street','harbour'],
           ['clothes','market','clothes','cafe'],['weather','seasons','weather','park'],['restaurant','cafe','restaurant','kitchen'],['faces','party','faces','party']][ui]||['kitchen'];
         const sc=SC.slice(pos).concat(SC.slice(0,pos));
-        window.__scnGate({title:L.icon+' '+L.title,words:((W2['u'+(ui+1)]||[])[1])||[],scenes:sc,need:10},area,()=>{st.picOk=1;save();finish()});return}catch(e){console.error(e)}}
+        window.__scnGate({title:L.icon+' '+L.title,words:((W2['u'+(ui+1)]||[])[1])||[],due:dueWords(),scenes:sc,need:PIC_NEED},area,()=>{st.picOk=1;save();finish()});return}catch(e){console.error(e)}}
       const d=pst(inP2?2:1).done;if(pass)d[L.code]=Math.max(d[L.code]||0,stars);delete S.run.lesson;S.pathView=1;save();
       if(pass){try{window.__sessLessonPassed&&window.__sessLessonPassed(L.code)}catch(e){}}
       try{logSession('path',st.firstOk,st.first,0)}catch(e){}
@@ -6855,7 +6870,7 @@ const LS_GQ={
   }
   /* the picture gate at the end of every lesson in „Пътят напред" */
   window.__scnGate=function(info,host,onPass){
-    window.__scnGateCfg=info;window.__scnGateDone=()=>{window.__scnGateDone=null;document.body.classList.remove('scnfsb');onPass()};
+    window.__scnGateCfg=info;window.__scnGateDone=bad=>{window.__scnGateDone=null;document.body.classList.remove('scnfsb');onPass(bad)};
     const f=document.createElement('iframe');f.className='scnframe';f.title='Живи картини';
     f.addEventListener('load',()=>{try{const d=f.contentDocument;const fit=()=>{if(f.classList.contains('scnfs'))return;f.style.height=Math.max(640,d.documentElement.scrollHeight)+'px'};
       try{new ResizeObserver(fit).observe(d.body)}catch(e){setInterval(fit,600)}fit()}catch(e){}});
