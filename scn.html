@@ -2859,7 +2859,7 @@ var TYPES={feel:'Как се чувства?',state:'Какво е?',see:'Как
   time:'Колко е часът?',day:'Кой ден е?',match:'Свързване',context:'Изречения от речника',m2h:'Български → английски',h2m:'Английски → български',lis:'Слушай → дума',typ:'Напиши на английски'};
 var TYPE_EN={feel:'How do they feel?',state:'What is it like?',see:'What can you see?',find:'Find the object',listen:'Listen and tap',name:'What is this?',type:'Type it',where:'Where is it?',pos:'Left or right?',mid:'What is between them?',count:'How many?',
   color:'What colour is it?',doing:'What is the person doing?',who:'Who is doing it?',tf:'True or false?',emo:'How do they feel?',describe:'Describe the situation',gap:'Fill the gap',say:'What are they saying?',time:'What time is it?',day:'What day is it?'};
-function priority(h,targets){var c=S.cards[h],p=Math.random();if(targets&&targets[h])p+=10;if(S.miss[h])p+=4;if(!c||c.q)p+=2;else if(isDue(h))p+=3;else p-=Math.min(3,c.i/7);if(!W(h).deck)p-=1.5;return p}
+function priority(h,targets){var c=S.cards[h],p=Math.random();if(targets&&targets[h])p+=targets[h]===2?12:10;if(S.miss[h])p+=4;if(!c||c.q)p+=2;else if(isDue(h))p+=3;else p-=Math.min(3,c.i/7);if(!W(h).deck)p-=1.5;return p}
 function buildQuiz(inst,targets,n,allow){n=n||10;var sc=inst.scene;var A=allow||function(){return true};
   var objs=inst.els.filter(function(e){return e.t==='sp'&&(e.uniq||e.dup)&&!e.nohs&&WORDS[e.word]&&!(SP[e.key].zone&&inst.v)&&A(e.word)});
   var ppl=inst.els.filter(function(e){return e.t==='person'&&(e.uniq||inst.ftp)&&WORDS[e.actW]&&A(e.actW)&&!(inst.ftp&&inst.els.some(function(x){return x!==e&&x.t==='person'&&x.ing===e.ing}))});
@@ -3236,20 +3236,29 @@ function boot(){var D=null;try{if(window.parent&&window.parent!==window){D=windo
   window.__scn={ftMake:ftMake,ftPick:ftPick,quiz:quiz,isFt:isFt,ftWords:ftWords,setCur:function(c){CUR=c},SCENES:SCENES,generate:generate,buildQuiz:buildQuiz,openScene:openScene,WORDS:WORDS,PICT:PICT,CARDS:CARDS,SP:SP,statements:statements,go:go,runToday:runToday,S:S,examplesFor:examplesFor,ACTS:ACTS,VERB:VERB,renderScene:renderScene,ROLES:ROLES,findIn:findIn,gapText:gapText,RELW:RELW,NUMK:NUMK,WXW:WXW,DOWS:DOWS,actExtra:actExtra,positions:positions,middles:middles,renderPerson:renderPerson,look:look,rng:rng,actIng:actIng};
   try{if(window.parent.__scnReady)window.parent.__scnReady()}catch(e){}}
 
-/* ---------- gate after a lesson in „Пътят напред": 10 correct answers in pictures ---------- */
+/* ---------- a picture check on the road (after a lesson, or a Живи картини stop) ----------
+   cfg: need (correct answers), words (the lesson's words), due (words to review: wrong or due), scenes (ids, or 'auto' = the places with most of the words)
+   every mistake is counted and adds one more question; the parent gets the number of mistakes */
 function gateMode(cfg){document.body.classList.add('gate');
-  var keys=[];(cfg.words||[]).forEach(function(en){var w=WLIST.filter(function(x){return x.deck&&x.h.toLowerCase()===String(en).toLowerCase()})[0];if(w&&keys.indexOf(w.k)<0)keys.push(w.k)});
-  var need=cfg.need||10,got=0,round=0;
-  $('#app').innerHTML='<div class="gatehead"><div><b>🏞️ Живи картини</b><span>'+esc(cfg.title||'')+'</span></div><div class="gatep"><b id="gp">0</b> / '+need+' верни</div><span class="bar gbar"><i id="gb" style="width:0"></i></span><p class="muted">Отговорете вярно на '+need+' въпроса в картините, за да продължите по пътеката. Грешките не се броят – просто опитвате пак.</p></div><section class="view" id="v-scenes"></section>';
-  function bar(){$('#gp').textContent=Math.min(got,need);$('#gb').style.width=Math.min(100,got/need*100)+'%'}
-  function pic(){FTRETRY=pic;var ids=(cfg.scenes||[]).filter(function(id){return sceneById(id)});var sc=sceneById(ids.length?ids[round%ids.length]:'kitchen');round++;
+  var keysOf=function(list){var o=[];(list||[]).forEach(function(en){var w=WLIST.filter(function(x){return x.deck&&x.h.toLowerCase()===String(en).toLowerCase()})[0];if(w&&o.indexOf(w.k)<0)o.push(w.k)});return o};
+  var keys=keysOf(cfg.words),dk=keysOf(cfg.due);
+  var scIds=cfg.scenes;
+  if(scIds==='auto'){var all=keys.concat(dk);scIds=SCENES.filter(function(s){return SCENEWORDS[s.id]}).map(function(s){return [s.id,all.filter(function(k){return SCENEWORDS[s.id].indexOf(k)>=0}).length+Math.random()*.5]})
+    .sort(function(a,b){return b[1]-a[1]}).filter(function(x){return x[1]>=1}).slice(0,3).map(function(x){return x[0]});if(!scIds.length)scIds=['kitchen','street','faces']}
+  var need=cfg.need||10,got=0,bad=0,round=0;
+  $('#app').innerHTML='<div class="gatehead"><div><b>🏞️ Живи картини</b><span>'+esc(cfg.title||'')+'</span></div><div class="gatep"><b id="gp">0</b> / <span id="gn">'+need+'</span> верни · грешки: <b id="gx">0</b></div><span class="bar gbar"><i id="gb" style="width:0"></i></span><p class="muted">Отговорете вярно на '+need+' въпроса в картините, за да продължите по пътеката. Всяка грешка се брои и добавя още един въпрос (най-много '+need+').</p></div><section class="view" id="v-scenes"></section>';
+  /* a mistake adds a question, but never more than `need` extra, so a weak learner still gets through */
+  var goal=function(){return need+Math.min(bad,need)};
+  function bar(){var n=goal();$('#gp').textContent=Math.min(got,n);$('#gn').textContent=n;$('#gx').textContent=bad;$('#gb').style.width=Math.min(100,got/n*100)+'%'}
+  function pic(){FTRETRY=pic;var ids=(scIds||[]).filter(function(id){return sceneById(id)});var sc=sceneById(ids.length?ids[round%ids.length]:'kitchen');round++;
     var fk=keys.filter(function(k){return (SCENEWORDS[sc.id]||[]).indexOf(k)>=0});var tg={};fk.forEach(function(k){tg[k]=1});
+    dk.forEach(function(k){if((SCENEWORDS[sc.id]||[]).indexOf(k)>=0)tg[k]=2});
     CUR={view:'scene',mode:'quiz',targets:tg,inst:generate(sc,Math.floor(Math.random()*1e9),fk)};
     $('#v-scenes').innerHTML='<div class="sbody"><div id="picHost"></div><div id="panel" class="panel"></div></div>';
     var q=buildQuiz(CUR.inst,tg,12).filter(function(x){return x.type!=='see'});
-    quiz(q,function(){pic()},{nextLabel:'Още една картина →',onRec:function(h,ok){if(ok){got++;bar()}},stop:function(){return got>=need},stopped:done})}
-  function done(){parentFS(false);$('#v-scenes').innerHTML='<div class="panel done"><h3>Браво! 🎉</h3><p>'+need+' верни отговора в картините. Урокът е завършен.</p><div class="row"><button class="pri big" id="gok">Продължи →</button></div></div>';
-    $('#gok').onclick=function(){try{window.parent.__scnGateDone&&window.parent.__scnGateDone()}catch(e){}}}
+    quiz(q,function(){pic()},{nextLabel:'Още една картина →',onRec:function(h,ok){if(ok)got++;else bad++;bar()},stop:function(){return got>=goal()},stopped:done})}
+  function done(){parentFS(false);$('#v-scenes').innerHTML='<div class="panel done"><h3>Браво! 🎉</h3><p>'+got+' верни отговора в картините'+(bad?' · грешки: '+bad+' (думите са в преговора)':' – без нито една грешка')+'. Урокът е завършен.</p><div class="row"><button class="pri big" id="gok">Продължи →</button></div></div>';
+    $('#gok').onclick=function(){try{window.parent.__scnGateDone&&window.parent.__scnGateDone(bad)}catch(e){}}}
   bar();pic()}
 
 if(typeof CARDS==="undefined")window.CARDS=[];
