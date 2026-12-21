@@ -1391,12 +1391,6 @@ SCENES.push(
  slots:[{x:330,y:600,rel:'grass',pool:['ball','volleyball','tennisball','basketball'],z:5},{x:880,y:745,rel:'grass',pool:['trophy','medal','bottle','backpack','racket2']},{x:150,y:120,rel:'sky',pool:['sun2','cloud2','bird']},{x:520,y:745,rel:'grass',pool:['skates','skis','bottle','towel2'],p:.6}],
  spots:[{x:300,y:600,acts:['football'],roles:['player|n','boy|n','girl|n']},{x:520,y:520,acts:['tennis'],roles:['player|n','woman|n','man|n'],z:530},{x:790,y:520,f:1,acts:['tennis'],roles:['player|n','woman|n','man|n'],z:530},
   {x:1000,y:660,f:1,acts:['basketball','throw','catch'],roles:['player|n','teenager|n']},{x:200,y:745,acts:['exercise','run','jump','race'],roles:['woman|n','man|n','teenager|n']},{x:680,y:745,acts:['win','lose','run','clap','shout'],roles:['player|n','boy|n','girl|n']}]},
-{id:'concert',place:'concert|n',en:'Concert',bgn:'Концерт',grp:'Свободно време',icon:'🎸',at:'at the concert',
- bg:function(){return NR(0,0,1200,760,'#241f33')+NR(0,600,1200,160,'#3a3448')},
- items:[{id:'lt',s:'lights',x:600,y:60,z:1},{id:'stg',s:'stage',x:600,y:600,z:2},{id:'sp1',s:'speaker',x:110,y:600,z:3},{id:'sp2',s:'speaker',x:1090,y:600,z:3},{id:'po',s:'p_concert',x:1110,y:260,z:1}],
- slots:[{x:600,y:300,rel:'',pool:['notes'],z:5},{x:470,y:505,on:'stg',rel:'on',pool:['mic','drum','guitar2'],z:10},{x:330,y:180,rel:'',pool:['fireworks','balloon'],p:.5}],
- spots:[{x:600,y:510,acts:['sing'],roles:['singer|n'],z:520},{x:370,y:510,acts:['play_guitar','violin'],roles:['musician|n','man|n','woman|n'],z:520},{x:830,y:505,f:1,acts:['drum','piano','violin'],roles:['musician|n','man|n','woman|n','teenager|n'],z:520},
-  {x:250,y:745,acts:['dance','clap','listen_s','shout'],roles:['teenager|n','girl|n','boy|n','friend|n']},{x:600,y:752,acts:['film','photo_s','dance'],roles:['woman|n','man|n','teenager|n']},{x:960,y:745,f:1,acts:['clap','dance','laugh','listen_s'],roles:['friend|n','man|n','woman|n']}]},
 {id:'cafe',place:'cafe|n',en:'Café',bgn:'Кафене',grp:'Храна и пазаруване',icon:'☕',at:'in the café',vb:[0,150,1200,610],
  bg:function(){return wallBg('#e9dcc8','#b98a5e',560,1)+NR(0,150,1200,20,'#2f7a4a')},
  items:[{id:'mn',s:'s_menu',x:300,y:340,z:1},{id:'ctr',s:'desk_rec',x:300,y:690,w:'',nohs:1},{id:'tb',s:'diningtable',x:860,y:700,c:'rand'},{id:'ch1',s:'chair',x:715,y:715},{id:'ch2',s:'chair',x:1005,y:715,f:1},{id:'win',s:'window',x:860,y:380,z:1}],
@@ -1471,12 +1465,6 @@ SCENES.push(
   {x:120,y:745,rel:'floor',pool:['suitcase','backpack','bag2'],multi:[1,2]},{x:1120,y:745,rel:'floor',pool:['suitcase','backpack','box']}],
  spots:[{x:900,y:620,f:1,acts:['work','check_ticket'],roles:['worker|n'],z:650},{x:700,y:745,acts:['check_in','travel','queue'],roles:['tourist|n','backpacker|n','man|n','woman|n']},{x:300,y:745,acts:['pull_case','travel','text','run'],roles:['pilot|n','tourist|n','man|n','woman|n']},
   {x:1040,y:745,f:1,acts:['queue','wait_s','read_s','sleep_s'],roles:['tourist|n','backpacker|n','child|n']}]},
-{id:'wedding',place:'wedding|n',en:'Wedding',bgn:'Сватба',grp:'Свободно време',icon:'💒',at:'at the wedding',vb:[0,190,1200,570],
- bg:function(){return skyBg('#a7d98a',520)},
- items:[{id:'ch',s:'ringbox',x:200,y:545,z:1,sc:1.5},{id:'tb',s:'diningtable',x:900,y:700},{id:'ck',s:'weddingcake',x:900,y:612,z:705},{id:'bl',s:'balloons',x:1130,y:640}],
- slots:[{x:820,y:612,on:'tb',rel:'on',pool:['wine2','glass','juice2','candle']},{x:990,y:612,on:'tb',rel:'on',pool:['rose','tulip','gift','glass']},{x:600,y:290,rel:'sky',pool:['sun2','cloud2','bird','balloon']},{x:1050,y:745,rel:'grass',pool:['gift','rose','box'],p:.7}],
- spots:[{x:430,y:745,acts:['ring','kiss','hold_flowers','smile'],roles:['wife|n'],look:{top:'#fdfdfb',bottom:'#fdfdfb',hs:'bun'}},{x:520,y:745,f:1,acts:['ring','kiss','smile'],roles:['husband|n'],look:{top:'#2f2b28',bottom:'#2f2b28',tie:'#e0523f'}},
-  {x:690,y:745,f:1,acts:['photo_s','film'],roles:['photographer|n']},{x:280,y:745,acts:['clap','cry','smile','dance'],roles:['grandmother|n','aunt|n','uncle|n','guest|n','mother|n']},{x:1000,y:745,f:1,acts:['dance','violin','drink_juice','laugh'],roles:['guest|n','cousin|n','musician|n','friend|n']}]},
 {id:'accident',place:'accident|n',en:'Accident',bgn:'Инцидент на пътя',grp:'Град',icon:'🚑',at:'in the street',vb:[0,200,1200,560],
  bg:function(){return roadBg()},
  items:[{id:'b1',s:'b_police',x:200,y:540,z:1},{id:'b2',s:'hospital',x:640,y:540,z:1},{id:'b3',s:'b_fire',x:1060,y:540,z:1},{id:'wc',s:'wreckcar',x:520,y:660},{id:'cn',s:'cone',x:360,y:690}],
@@ -1534,7 +1522,7 @@ moreItem('harbour',{id:'zs',s:'a_sea',x:600,y:610,z:-5,sc:1.5});moreItem('park',
 moreItem('camping',{id:'zr',s:'a_river',x:600,y:760,z:-5});moreItem('camping',{id:'zv',s:'a_valley',x:420,y:470,z:-6});moreItem('farm',{id:'zf',s:'field',x:640,y:470,z:0});
 
 ACTS.piano.over=function(){return G('translate(52 -6)',SP.piano2?SP.piano2.d():'')};ACTS.drum.over=function(){return EM('🥁',58,-2,48)};ACTS.chess.over=function(){return G('translate(60 -40)',SP.chessboard.d())};ACTS.cards.over=function(){return ''};
-(function(){var c=SCN('concert');c.items.forEach(function(i){if(i.id==='lt'){i.w='';i.nohs=1}});})();SP.p_concert.w='band|n';
+SP.p_concert&&(SP.p_concert.w='band|n');
 
 /* ===== situation cards: a person in a picture says (">…") or does something that uses the word =====
    [word, scene, "role:act,role:act", ">speech bubble" or "description", "Bulgarian", {p:[props], by:speaker index}] */
@@ -2579,7 +2567,8 @@ function gapText(sent,k){var f=findIn(sent,k);if(!f)return sent;return sent.slic
 var EXTRA={};
 function addExtra(k,bg){if(!EXTRA[k])EXTRA[k]=bg}
 var WORDS={},WLIST=[];
-function buildWords(V,T){WORDS={};WLIST=[];V.forEach(function(v){var k=v[0]+'|'+v[2];if(WORDS[k])return;var w=WORDS[k]={k:k,h:v[0],bg:v[1],pos:v[2],lv:v[3],em:v[4]||'',t:v[5],deck:1};WLIST.push(w)});
+/* only the 1,200 core words (DATA.CORE) are course words here; the others are helper words, like the extra picture words */
+function buildWords(V,T,CORE){var C=null;if(CORE&&CORE.length){C={};CORE.forEach(function(e){C[e]=1})}WORDS={};WLIST=[];V.forEach(function(v){var k=v[0]+'|'+v[2];if(WORDS[k])return;var w=WORDS[k]={k:k,h:v[0],bg:v[1],pos:v[2],lv:v[3],em:v[4]||'',t:v[5],deck:!C||C[v[0]]?1:0};WLIST.push(w)});
   Object.keys(EXTRA).forEach(function(k){if(!WORDS[k]){var w=WORDS[k]={k:k,h:k.split('|')[0],bg:EXTRA[k],pos:'x',lv:'',em:'',t:-1,deck:0};WLIST.push(w)}});
   CATN={};T.forEach(function(t,i){CATN[i]=t[1]});CATN[-1]='Помощни думи (не са в речника)'}
 var CATN={};
@@ -2632,14 +2621,16 @@ for(var zi=0;zi<WX.length;zi++){var zz=SP['z_sky_'+zi];if(zz)zz.w=['snowy','fogg
    review, the picture round after a lesson) works on them as before. If a picture cannot be loaded (offline and never saved),
    the app falls back to the drawn place for the rest of the visit. */
 var FT=window.SCN_PHOTOS||null,FTOFF=false,FTBASE='pic/',FTRETRY=null;
-/* places with only a few pictures keep their drawn version in the rotation as well, so none of their words is lost
+/* places with only a few pictures (three or fewer, and Моят ден, Сезоните, Къмпинг, Спортна площадка) keep their drawn version
+   in the rotation as well, so their words are not lost
    (the clock and the days of the week in „Моят ден", the people in „Сезоните", the castle in „Старият град" …) */
-var FTMIX={seasons:1,day:1,library:1,pharmacy:1,garden:1,oldtown:1,camping:1,sports:1};
+var FTMIX={accident:1,agency:1,beach:1,body:1,cafe:1,camping:1,day:1,faces:1,garden:1,harbour:1,hotel:1,library:1,oldtown:1,party:1,pharmacy:1,post:1,seasons:1,sports:1,terminal:1,town:1,zoo:1};
 if(FT){Object.keys(FT.extra||{}).forEach(function(k){addExtra(k,FT.extra[k])});SCENES.forEach(function(sc){var L=FT.places[sc.id];if(L&&L.length){sc.ft=L;if(FTMIX[sc.id])sc.ftMix=1}})}
 /* the word for the place itself – „This is a kitchen." (true or false) – and places that are never mixed up with it */
 var FTPL={kitchen:['kitchen|n',0],bedroom:['bedroom|n',0],bathroom:['bathroom|n',0],living:['living room|n',0],classroom:['school|n',1],clothes:['shop|n',1],hospital:['hospital|n',1],bank:['bank|n',1],office:['office|n',1],restaurant:['restaurant|n',1],
  street:['street|n',2],park:['park|n',2],farm:['farm|n',2],market:['market|n',2],station:['station|n',3],airport:['airport|n',3],
- library:['library|n',1],pharmacy:['pharmacy|n',1],garden:['garden|n',0]};
+ library:['library|n',1],pharmacy:['pharmacy|n',1],garden:['garden|n',0],
+ cafe:['cafe|n',1],hotel:['hotel|n',1],post:['post office|n',1],agency:['travel agency|n',1],beach:['beach|n',2],zoo:['zoo|n',2],harbour:['harbour|n',2],town:['town|n',2],terminal:['airport|n',3],oldtown:['old town|n',2]};
 function ftPlace(id){var x=FTPL[id];return x&&WORDS[x[0]]?x[0]:null}
 function ftPlaceSay(w){var d=disp(w);return 'This is '+(/^[aeiou]/i.test(d)?'an ':'a ')+d+'.'}
 function isFt(sc){return !!(sc&&sc.ft&&!FTOFF)}
@@ -2650,11 +2641,11 @@ function ftFail(){if(FTOFF)return;FTOFF=true;try{console.warn('Живи карт
 /* who may say which sentence of the place */
 function ftSays(sc){var by={};cardsOf(sc.id).forEach(function(c){if(c.say)by[c.say]=c});return ((FT&&FT.say[sc.id])||[]).map(function(r){return by[r[0]]?{cd:by[r[0]],cl:r[1],g:r[2]||'',need:r[3]||''}:null}).filter(Boolean)}
 function ftSpeakers(rule,ph){if(rule.need&&(rule.need.indexOf('v:')===0?ph.v!==rule.need.slice(2):!ph.p.some(function(p){return p[0]===rule.need})&&!ph.t.some(function(t){return t[0]===rule.need})))return [];
-  return ph.p.map(function(p,j){return [p,j]}).filter(function(x){var p=x[0];return p[6]&&rule.cl.indexOf(p[6])>=0&&(!rule.g||rule.g===p[7])&&!/sleeping/.test(p[1])}).map(function(x){return x[1]})}
+  return ph.p.map(function(p,j){return [p,j]}).filter(function(x){var p=x[0];return p[6]&&(rule.cl.charAt(0)==='='?p[0]===rule.cl.slice(1):rule.cl.indexOf(p[6])>=0)&&(!rule.g||rule.g===p[7])&&!/sleeping/.test(p[1])}).map(function(x){return x[1]})}
 /* all the words a place can show in its pictures */
 function ftWords(sc){var o={};function add(w){if(w&&WORDS[w])o[w]=1}var says=ftSays(sc);
-  sc.ft.forEach(function(ph){ph.t.forEach(function(t){var x=t[5]||{};if(x.x)return;add(t[0]);add(x.c);if(x.r){add(RELW[x.r]);add(x.o)}if(x.n>1)add(NUMK[x.n])});
-    ph.p.forEach(function(p){add(p[0]);var a=(p[1]||'').split(';');add(a[0]);(a[2]||'').split(',').forEach(add)});
+  sc.ft.forEach(function(ph){ph.t.forEach(function(t){var x=t[5]||{};if(x.x)return;add(t[0]);add(x.c);add(x.a);if(x.r){add(RELW[x.r]);add(x.o)}if(x.n>1)add(NUMK[x.n])});
+    ph.p.forEach(function(p){add(p[0]);add(p[8]);var a=(p[1]||'').split(';');add(a[0]);(a[2]||'').split(',').forEach(add)});
     says.forEach(function(r){if(ftSpeakers(r,ph).length)add(r.cd.k)});if(ph.v)add((sc.vw||WXW)[ph.v])});
   ['left|adv','right|adv','between|prep'].forEach(add);add(ftPlace(sc.id));return Object.keys(o)}
 /* the picture to show: not one of the last ones shown in this place, and the one that shows most of the words being practised */
@@ -2668,12 +2659,12 @@ function ftPick(sc,seed,focus){var n=sc.ft.length+(sc.ftMix?1:0),rec=(S.ftr=S.ft
   i=best[(seed>>>0)%best.length];rec=rec.concat([i]);if(rec.length>=n)rec=n>1?rec.slice(-(n-1)):[];S.ftr[sc.id]=rec;save();return i}
 function ftMake(sc,i,seed,focus){var ph=sc.ft[i],els=[],rnd=rng((seed>>>0)+i*7919+1),fo={};(focus||[]).forEach(function(w){fo[w]=1});
   ph.t.forEach(function(t){var x=t[5]||{},b=[t[1],t[2],t[3]-t[1],t[4]-t[2]],cw=x.c&&!(x.n>1)&&WORDS[x.c]?x.c:null;
-    els.push({t:'sp',key:ftKey(t[0]),x:b[0]+b[2]/2,y:b[1]+b[3],sc:1,n:x.n||1,f:0,z:b[1]+b[3],hex:cw?COLORS[cw]:null,cw:cw,word:t[0],box:b,nohs:x.x?1:undefined,fixed:1,_x:x})});
+    els.push({t:'sp',key:ftKey(t[0]),x:b[0]+b[2]/2,y:b[1]+b[3],sc:1,n:x.n||1,f:0,z:b[1]+b[3],hex:cw?COLORS[cw]:null,cw:cw,st:x.a&&WORDS[x.a]?x.a:null,word:t[0],box:b,nohs:x.x?1:undefined,fixed:1,_x:x})});
   /* where a thing is: only when the thing it is on / in / next to is one of a kind in the picture */
   els.forEach(function(e){var x=e._x;delete e._x;if(!x.r||!REL[x.r])return;
     if(x.o){var ref=els.filter(function(r){return r!==e&&r.word===x.o});if(ref.length!==1)return;e.rel=REL[x.r](disp(x.o));e.relOn=x.o;e.relKind=x.r}else{e.rel=REL[x.r]();e.relKind=x.r}});
   ph.p.forEach(function(p,j){var a=(p[1]||'').split(';'),f=p[7]==='f',b=[p[2],p[3],p[4]-p[2],p[5]-p[3]];
-    els.push({t:'person',x:b[0]+b[2]/2,y:b[1]+b[3],f:0,z:b[1]+b[3]+2,role:p[0],act:'',actW:WORDS[a[0]]?a[0]:'',ing:a[1]?a[1].replace('{pp}',f?'her':'his'):'',ex:(a[2]||'').split(',').filter(Boolean),lk:{female:f,sc:1},word:p[0],box:b,pj:j})});
+    els.push({t:'person',x:b[0]+b[2]/2,y:b[1]+b[3],f:0,z:b[1]+b[3]+2,role:p[0],act:'',actW:WORDS[a[0]]?a[0]:'',ing:a[1]?a[1].replace('{pp}',f?'her':'his'):'',ex:(a[2]||'').split(',').filter(Boolean),fe:p[8]&&WORDS[p[8]]?p[8]:null,lk:{female:f,sc:1},word:p[0],box:b,pj:j})});
   var c={};els.forEach(function(e){if(e.word&&!e.nohs)c[e.word]=(c[e.word]||0)+1});
   els.forEach(function(e){e.uniq=!!(e.word&&c[e.word]===1&&!e.nohs)});
   /* of several equal things the biggest is asked about; „find" then accepts any of them */
@@ -2711,6 +2702,16 @@ var FTNEAR={'working':FTW,'helping':FTW,'helping a colleague':FTW,'waiting':['re
  'watching TV':['eating','sleeping'],'listening to music':['dancing','sleeping'],'reading a book':['watching TV'],'carrying a plate':['eating'],'carrying a coffee':['eating'],'picking apples':['eating'],'checking the bags':['driving a car']};
 function ftIngs(e,inst){var f=e.lk&&e.lk.female?'her':'his',key=e.ing.replace(/ (his|her) /,' {pp} '),near=FTNEAR[key]||[],v0=key.split(' ')[0];
   return shuffle(FTINGS.filter(function(x){return x!==key&&near.indexOf(x)<0&&x.split(' ')[0]!==v0})).map(function(x){return x.replace('{pp}',f)})}
+/* states of things (fresh / old bread, a full / empty box) and feelings of people in the real pictures */
+var FTOPP={'fresh|adj':'old|adj','new|adj':'old|adj','clean|adj':'dirty|adj','dirty|adj':'clean|adj','full|adj':'empty|adj','empty|adj':'full|adj','big|adj':'small|adj','small|adj':'big|adj',
+ 'hard|adj':'soft|adj','soft|adj':'hard|adj','heavy|adj':'light|adj','light|adj':'heavy|adj','wet|adj':'dry|adj','dry|adj':'wet|adj','dead|adj':'healthy|adj','healthy|adj':'dead|adj','spicy|adj':'sweet|adj','sweet|adj':'spicy|adj','open|adj':'closed|adj','closed|adj':'open|adj'};
+function ftOpp(e,inst){if(e.st==='old|adj'){var tw=inst.els.filter(function(x){return x!==e&&x.word===e.word&&x.st&&x.st!==e.st})[0];return tw?tw.st:(WORDS['fresh|adj']&&/bread|apple|banana|fruit|egg|food/.test(e.word)?'fresh|adj':'new|adj')}return FTOPP[e.st]}
+var FTFEEL=['happy|adj','sad|adj','angry|adj','tired|adj','scared|adj','surprised|adj','bored|adj','worried|adj','ill|adj','hungry|adj','hurt|v','cold|n'];
+var FTFNEAR=[['scared|adj','worried|adj','surprised|adj'],['sad|adj','ill|adj','hurt|v','tired|adj','worried|adj'],['tired|adj','bored|adj'],['cold|n','ill|adj']];
+function ftFeelOpts(e,inst){var near=function(a){return FTFNEAR.some(function(g){return g.indexOf(a)>=0&&g.indexOf(e.fe)>=0})};
+  var seen=inst.els.filter(function(x){return x.t==='person'&&x.fe&&x.fe!==e.fe}).map(function(x){return x.fe});
+  var L=uniqWords(shuffle(seen).concat(shuffle(FTFEEL))).filter(function(w){return w!==e.fe&&WORDS[w]&&!near(w)});return shuffle(L.slice(0,3).concat([e.fe]))}
+function heShe(e){return e.lk&&e.lk.female?'She':'He'}
 /* a speech bubble that does not fit above a tall person goes beside the head */
 function ftBubPos(e,w,h,vb){var hx=e.box[0]+e.box[2]/2,hy=e.box[1];
   if(hy-h-34>=vb[1]+8)return null;
@@ -2832,6 +2833,8 @@ function timeKeys(tm){var k=[NUMK[tm[0]],'time|n'];if(tm[1]===30)k.push('half|n'
 function personSentence(e){return cap(theOf(e))+' is '+e.ing+'.'}
 function statements(inst){var T=[],els=inst.els.filter(function(e){return e.uniq&&!e.nohs&&WORDS[nameOf(e)]}),objs=els.filter(function(e){return e.t==='sp'});
   var allWords=objs.map(function(e){return e.word});
+  if(inst.ftp){objs.forEach(function(e){if(!e.st||e.n>1)return;var op=ftOpp(e,inst);if(!WORDS[op])return;var s0=cap(theOf(e))+' '+beOf(e.word)+' ';T.push({s:s0+disp(e.st)+'.',ok:1,e:e,h:e.st});T.push({s:s0+disp(op)+'.',ok:0,e:e,h:e.st,fix:s0+disp(e.st)+'.'})});
+    inst.els.filter(function(e){return e.t==='person'&&e.uniq&&e.fe}).forEach(function(e){var o=ftFeelOpts(e,inst).filter(function(w){return w!==e.fe})[0],s0=cap(theOf(e))+' is ';T.push({s:s0+disp(e.fe)+'.',ok:1,e:e,h:e.fe});if(o)T.push({s:s0+disp(o)+'.',ok:0,e:e,h:e.fe,fix:s0+disp(e.fe)+'.'})})}
   objs.forEach(function(e){var S0=SP[e.key];if(S0.zone||S0.face)return;
     if(e.rel&&e.relKind!=='b'&&e.n<2){T.push({s:relSentence(e),ok:1,e:e,h:e.word,h2:RELW[e.relKind]});var oth=inst.els.filter(function(x){return x.rel&&x.rel!==e.rel&&x.relKind!=='b'&&x.relKind!=='sky'})[0];
       if(oth&&e.relKind!=='sky'){var f=cap(theOf(e))+' '+beOf(e.word)+' '+oth.rel+'.';T.push({s:f,ok:0,e:e,h:e.word,fix:relSentence(e)})}}
@@ -2851,22 +2854,23 @@ function statements(inst){var T=[],els=inst.els.filter(function(e){return e.uniq
   return T}
 
 /* ===== exercise plan for one picture ===== */
-var TYPES={see:'Какво виждаш?',find:'Намери',listen:'Слушай и посочи',name:'Какво е това?',type:'Напиши думата',where:'Къде е?',pos:'Ляво или дясно?',mid:'Какво е по средата?',count:'Колко са?',
+var TYPES={feel:'Как се чувства?',state:'Какво е?',see:'Какво виждаш?',find:'Намери',listen:'Слушай и посочи',name:'Какво е това?',type:'Напиши думата',where:'Къде е?',pos:'Ляво или дясно?',mid:'Какво е по средата?',count:'Колко са?',
   color:'Какъв цвят е?',doing:'Какво прави?',who:'Кой го прави?',tf:'Вярно или не?',wx:'Погледнете картината',emo:'Как се чувства?',describe:'Опиши ситуацията',gap:'Попълни празното',say:'Какво казва?',
   time:'Колко е часът?',day:'Кой ден е?',match:'Свързване',context:'Изречения от речника',m2h:'Български → английски',h2m:'Английски → български',lis:'Слушай → дума',typ:'Напиши на английски'};
-var TYPE_EN={see:'What can you see?',find:'Find the object',listen:'Listen and tap',name:'What is this?',type:'Type it',where:'Where is it?',pos:'Left or right?',mid:'What is between them?',count:'How many?',
+var TYPE_EN={feel:'How do they feel?',state:'What is it like?',see:'What can you see?',find:'Find the object',listen:'Listen and tap',name:'What is this?',type:'Type it',where:'Where is it?',pos:'Left or right?',mid:'What is between them?',count:'How many?',
   color:'What colour is it?',doing:'What is the person doing?',who:'Who is doing it?',tf:'True or false?',emo:'How do they feel?',describe:'Describe the situation',gap:'Fill the gap',say:'What are they saying?',time:'What time is it?',day:'What day is it?'};
 function priority(h,targets){var c=S.cards[h],p=Math.random();if(targets&&targets[h])p+=10;if(S.miss[h])p+=4;if(!c||c.q)p+=2;else if(isDue(h))p+=3;else p-=Math.min(3,c.i/7);if(!W(h).deck)p-=1.5;return p}
 function buildQuiz(inst,targets,n,allow){n=n||10;var sc=inst.scene;var A=allow||function(){return true};
   var objs=inst.els.filter(function(e){return e.t==='sp'&&(e.uniq||e.dup)&&!e.nohs&&WORDS[e.word]&&!(SP[e.key].zone&&inst.v)&&A(e.word)});
   var ppl=inst.els.filter(function(e){return e.t==='person'&&(e.uniq||inst.ftp)&&WORDS[e.actW]&&A(e.actW)&&!(inst.ftp&&inst.els.some(function(x){return x!==e&&x.t==='person'&&x.ing===e.ing}))});
   var cardsQ=inst.cards.map(function(c,i){return i}).filter(function(i){return A(inst.cards[i].k)&&findIn(cardText(inst.cards[i]),inst.cards[i].k)});
-  var used={},q=[];function key(e){return e.word+(e.actW||'')}
+  var used={},q=[];function key(e){return e.word+(e.actW||'')+(e.pj!=null?'#'+e.pj:'')+(e.st?'~'+e.box:'')}
   function best(list,f){var c=list.filter(function(e){return !used[key(e)]&&(!f||f(e))}).map(function(e){return [priority(e.t==='person'?e.actW:e.word,targets),e]}).sort(function(a,b){return b[0]-a[0]});return c.length?c[0][1]:null}
   function take(type,list,f){var e=best(list,f);if(!e)return false;used[key(e)]=1;q.push({type:type,e:e});return true}
   var cu={};function takeCard(type){var c=cardsQ.filter(function(i){return !cu[type+i]}).sort(function(a,b){return priority(inst.cards[b].k,targets)-priority(inst.cards[a].k,targets)})[0];if(c==null)return false;cu[type+c]=1;q.push({type:type,ci:c});return true}
   var plan;
-  if(sc.id==='body')plan=['find','listen','name','tf','find','type','listen','name','tf','find','type'];
+  if(inst.ftp)plan=['see','find','feel','gap','name','where','state','doing','color','who','say','describe','count','time','day','tf','pos','feel','state','gap','listen','mid','type','find','doing','name','count'];
+  else if(sc.id==='body')plan=['find','listen','name','tf','find','type','listen','name','tf','find','type'];
   else if(sc.id==='faces')plan=['emo','find','listen','emo','tf','type','find','emo','listen','tf','name'];
   else plan=['see','find','gap','name','where','doing','color','who','say','describe','count','time','day','tf','pos','gap','listen','mid','type','find','doing','name','count'];
   if(inst.v)plan=['wx'].concat(plan);
@@ -2885,6 +2889,8 @@ function buildQuiz(inst,targets,n,allow){n=n||10;var sc=inst.scene;var A=allow||
     if(t==='time'){take(t,inst.els.filter(function(e){return e.tm&&WORDS[NUMK[e.tm[0]]]&&A(NUMK[e.tm[0]])}));continue}
     if(t==='day'){take(t,inst.els.filter(function(e){return e.dow!=null&&A(DOWS[e.dow]+'|n')}));continue}
     if(t==='emo'){take(t,objs,function(e){return e.uniq&&SP[e.key].face});continue}
+    if(t==='feel'){take(t,inst.els.filter(function(e){return e.t==='person'&&e.fe&&A(e.fe)}),null);continue}
+    if(t==='state'){take(t,inst.els.filter(function(e){return e.t==='sp'&&e.st&&WORDS[ftOpp(e,inst)]&&A(e.st)}),null);continue}
     if(t==='listen'){take(t,objs);continue}
     take(t,objs)}
   if(q.length<n){used={};var k=0;while(q.length<n&&k<30){k++;take(['find','name','listen','type'][q.length%4],objs)}}
@@ -3029,12 +3035,18 @@ function quiz(q,done,opt){opt=opt||{};var c=CUR,panel=$('#panel'),pic,i=0,log=[]
     if(t==='tf'){var T=statements(c.inst).filter(function(x){return AL(x.h)&&WORDS[x.h]}),st=T.filter(function(x){return Math.random()<.5?x.ok:!x.ok});st=pick(st.length?st:T,Math.random);
       return {render:function(){panel.innerHTML=head(t,en(st.s)+' '+sayBtn(st.s),'Погледнете картината. Вярно ли е?')+opts(['true','false'],function(o){return en(cap(o))+' <small class="muted">'+(o==='true'?'вярно':'невярно')+'</small>'})+'<div id="fb" class="fb"></div>';bindSpk(panel);if(st.mark&&st.e)pic.mark(st.e);if(st.e2)pic.add(st.e2,'refr');if(S.set.speak)say(st.s);
         bindOpts(st.ok?'true':'false',function(ok){rec(st.h,ok,1,t);if(st.h2)also(st.h2,ok,t);if(st.e&&!st.mark)pic.mark(st.e,'good');fb(ok,st.ok?'Да: '+en(st.s):'Невярно. '+en(st.fix||''))})}}}
-    if(t==='wx'){var cw=c.inst.v,SC=c.inst.scene,VL=SC.variants||WX,VW=SC.vw||WXW,VS=SC.vs||WXS,VA=SC.vs||WXA,VQ=SC.vq||"What's the weather like today?",os9=shuffle(shuffle(VL.filter(function(x){return x!==cw})).slice(0,3).concat([cw]));
+    if(t==='wx'){var cw=c.inst.v,SC=c.inst.scene,VL=SC.variants||WX,VW=SC.vw||WXW,VS=SC.vs||WXS,VA=SC.vs||WXA,VQ=SC.vq||"What's the weather like today?",os9=shuffle(shuffle(VL.filter(function(x){return x!==cw&&!(c.inst.ftp&&(x==='grey'||x==='cloudy'))})).slice(0,3).concat([cw]));
       return {render:function(){panel.innerHTML=head(t,en(VQ)+' '+sayBtn(VQ),SC.vq?'Погледнете картината.':'Какво е времето?')+opts(os9,function(o){return en(VA[o])+(S.set.bg?'<span class="bgt">'+esc((SC.vbg&&SC.vbg[o])||mean(VW[o]))+'</span>':'')})+'<div id="fb" class="fb"></div>';bindSpk(panel);if(S.set.speak)say(VQ);
         bindOpts(cw,function(ok){rec(VW[cw],ok,1,t);also(SC.vq?SC.place:'weather|n',ok,t);var s=VS[cw];say(s);fb(ok,en(s)+' — '+esc(mean(VW[cw])))})}}}
     if(t==='emo'){var g=FACEGRP[e.word],ds3=shuffle(Object.keys(FACES).filter(function(w){return w!==e.word&&WORDS[w]&&(!g||FACEGRP[w]!==g)})).slice(0,3),os10=shuffle(ds3.concat([e.word]));
       return {render:function(){panel.innerHTML=head(t,en('How does this person feel?'),'Как се чувства този човек?')+opts(os10)+'<div id="fb" class="fb"></div>';pic.mark(e);if(S.set.speak)say('How does this person feel?');
         bindOpts(e.word,function(ok){rec(e.word,ok,1,t);also('feeling|n',ok,t);var s='This person is '+disp(e.word)+'.';say(s);fb(ok,en(s)+' — '+esc(mean(e.word)))})}}}
+    if(t==='feel'){var fo=ftFeelOpts(e,c.inst),qf='How does '+theOf(e)+' feel?';
+      return {render:function(){panel.innerHTML=head(t,en(qf)+' '+sayBtn(qf),'Как се чувства?')+opts(fo)+'<div id="fb" class="fb"></div>';bindSpk(panel);pic.mark(e);if(S.set.speak)say(qf);
+        bindOpts(e.fe,function(ok){rec(e.fe,ok,1,t);var s=heShe(e)+' is '+disp(e.fe)+'.';say(s);fb(ok,en(s)+' — '+esc(mean(e.fe)))})}}}
+    if(t==='state'){var op=ftOpp(e,c.inst),so=shuffle([e.st,op]),qst=cap(beOf(e.word,e.n))+' '+(e.n>1?'the '+plural(e.word):theOf(e))+' '+disp(so[0])+' or '+disp(so[1])+'?';
+      return {render:function(){panel.innerHTML=head(t,en(qst)+' '+sayBtn(qst),'Каква е тази вещ?')+opts(so)+'<div id="fb" class="fb"></div>';bindSpk(panel);pic.mark(e);if(S.set.speak)say(qst);
+        bindOpts(e.st,function(ok){rec(e.st,ok,1,t);var s=cap(e.n>1?'the '+plural(e.word):theOf(e))+' '+beOf(e.word,e.n)+' '+disp(e.st)+'.';say(s);fb(ok,en(s)+' — '+esc(mean(e.st)))})}}}
     if(t==='color'){var cs=shuffle(shuffle(COLORKEYS.filter(function(x){return x!==e.cw&&WORDS[x]})).slice(0,3).concat([e.cw])),qs5='What colour '+beOf(e.word)+' '+theOf(e)+'?';
       return {render:function(){panel.innerHTML=head(t,en(qs5)+' '+sayBtn(qs5),'Какъв цвят е?')+opts(cs,function(o){return '<i class="sw" style="background:'+COLORS[o]+'"></i>'+wordChip(o)})+'<div id="fb" class="fb"></div>';bindSpk(panel);pic.mark(e);if(S.set.speak)say(qs5);
         bindOpts(e.cw,function(ok){rec(e.cw,ok,1,t);also('colour|n',ok,t);var s=cap(theOf(e))+' '+beOf(e.word)+' '+disp(e.cw)+'.';say(s);fb(ok,en(s)+' — '+esc(mean(e.cw)))})}}}
@@ -3214,7 +3226,7 @@ addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||e.target.t
 function boot(){var D=null;try{if(window.parent&&window.parent!==window){D=window.parent.__INM_DATA||null;var th=window.parent.document.documentElement.getAttribute('data-theme');if(th)document.documentElement.setAttribute('data-theme',th);document.body.classList.add('embed')}}catch(e){}if(!D||!D.V)D=window.DECK;
   if(!D||!D.V){document.getElementById('app').innerHTML='<p style="padding:20px">Речникът не е зареден. Отворете раздела от приложението „Инглишко на шиш“.</p>';return}
   CARDS.forEach(function(c){(CARDSBY[c.sc]=CARDSBY[c.sc]||[]).push(c)});
-  buildWords(D.V,D.T);buildSents(D);buildPict();var GC=null;try{GC=window.parent.__scnGateCfg||null;window.parent.__scnGateCfg=null}catch(e){}if(GC){gateMode(GC);return}
+  buildWords(D.V,D.T,D.CORE);buildSents(D);buildPict();var GC=null;try{GC=window.parent.__scnGateCfg||null;window.parent.__scnGateCfg=null}catch(e){}if(GC){gateMode(GC);return}
   var inApp=false;try{inApp=document.body.classList.contains('embed')&&!!window.parent.__INM_DATA}catch(e){}if(inApp)document.body.classList.add('inapp');
   initShell();upd();go(S.tab&&S.tab!=='scenes'&&!(inApp&&S.tab==='review')?S.tab:'scenes');
   if(inApp){var AU=null;try{AU=window.parent.__scnAuto||null;window.parent.__scnAuto=null}catch(e){}

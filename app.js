@@ -283,7 +283,9 @@ window.addEventListener('pagehide',flush);
 const okLv=()=>true;   // one single level
 const V=DATA.V.map(v=>({en:v[0],bg:v[1],pos:v[2],l:v[3],em:v[4],t:v[5]}));
 /* the number of different words (a word with two meanings, like „watch", is one word) */
-const NWORDS=new Set(V.map(v=>v.en)).size;
+/* the course's goal: the 1,200 core words (DATA.CORE). V keeps every word for the road; VC is the core */
+const CORE=new Set(DATA.CORE||V.map(v=>v.en)),VC=V.filter(v=>CORE.has(v.en));
+const NWORDS=new Set(VC.map(v=>v.en)).size;
 const byEn={};V.forEach(v=>{(byEn[v.en]=byEn[v.en]||[]).push(v)});
 /* two words "clash" when one could be a right answer for the other: they share a Bulgarian meaning
    (болен → ill / sick, карта → map / card) or are listed as synonyms. Clashing words are never offered
@@ -339,7 +341,7 @@ function migrate(){
   if((S.srv||0)<2){let i=0;for(const w of Object.keys(S.w||{})){if((S.w[w]||0)>=1&&!S.sr[w]&&byEn[w]){S.sr[w]={b:1,due:tn+1+(i++%21),ok:0}}}S.srv=2}
   S.goal=goalTier(S.goal);applyFreeze();
   if(!S.badges||typeof S.badges!=='object')S.badges={};
-  DATA.T.forEach((t,i)=>{if(!S.badges[i]){const ws=V.filter(v=>v.t===i);if(ws.length&&ws.every(learnedW))S.badges[i]=today()}});
+  DATA.T.forEach((t,i)=>{if(!S.badges[i]){const ws=VC.filter(v=>v.t===i);if(ws.length&&ws.every(learnedW))S.badges[i]=today()}});
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 function rec(word,ok,key){
@@ -596,8 +598,8 @@ function gPics(p){
   };
   const play=()=>{
     area.replaceChildren();rb.replaceChildren();
-    let cand=V.filter(v=>v.em&&okLv(v.l)&&(sel.value==='all'||v.t==+sel.value));
-    if(cand.length<4)cand=V.filter(v=>v.em&&okLv(v.l));
+    let cand=VC.filter(v=>v.em&&okLv(v.l)&&(sel.value==='all'||v.t==+sel.value));
+    if(cand.length<4)cand=VC.filter(v=>v.em&&okLv(v.l));
     // unique emoji & unique word
     const seenE=new Set(),seenW=new Set(),pick=[];
     for(const v of shuffle(cand)){if(seenE.has(v.em)||seenW.has(v.en))continue;seenE.add(v.em);seenW.add(v.en);pick.push(v);if(pick.length===6)break}
@@ -1026,7 +1028,7 @@ function gCat(p){
     '<b>Как се играе:</b> всеки рунд има своя тема – прочетете етикета и бележката. Докоснете блокче, после групата, в която отива (на компютър можете и да го плъзнете). Някои рундове са по теми от речника, други – по граматика.'));
   const area=h('div');p.append(area);
   const themeSet=()=>{
-    const ok=DATA.T.map((t,i)=>({i,n:t[1],w:V.filter(v=>v.t===i&&okLv(v.l)&&v.pos==='n')})).filter(x=>x.w.length>=4);
+    const ok=DATA.T.map((t,i)=>({i,n:t[1],w:VC.filter(v=>v.t===i&&okLv(v.l)&&v.pos==='n')})).filter(x=>x.w.length>=4);
     const pick=sample(ok,3);
     return {t:'Теми от речника',n:'Към коя тема принадлежи думата?',k:[],c:pick.map(x=>[x.n,'',sample(x.w,4).map(v=>v.en)])};
   };
@@ -1520,7 +1522,7 @@ function gVocabList(p){
   const list=h('div',{class:'vlist'});const cnt=h('span',{class:'lbl'});
   p.append(h('div',{class:'opts'},q,th),h('div',{class:'opts'},cnt,legend),list);
   const draw=()=>{const s=q.value.trim().toLowerCase();
-    const r=V.filter(v=>okLv(v.l)&&(th.value==='all'||v.t==+th.value)&&(!s||v.en.toLowerCase().includes(s)||v.bg.toLowerCase().includes(s)));
+    const r=VC.filter(v=>okLv(v.l)&&(th.value==='all'||v.t==+th.value)&&(!s||v.en.toLowerCase().includes(s)||v.bg.toLowerCase().includes(s)));
     cnt.textContent=`${r.length} думи`;
     list.replaceChildren(...r.map(v=>{const m=S.w[v.en]||0;return h('div',{class:'vrow'},h('span',{class:'e'},picOf(v)),h('div',{style:'min-width:0'},h('div',{class:'w'},v.en),h('div',{class:'b'},v.bg)),h('span',{class:'m'},v.l),h('span',{class:'dot'+(m>=2?' k2':m>0?' k1':'')}))}));
     
@@ -2101,8 +2103,8 @@ function gPicsMix(p){
   const play=()=>{
     rb.replaceChildren();
     if(redoGate(area,'pics',play)){refresh();return}
-    let cand=V.filter(v=>v.em&&okLv(v.l)&&!v.en.includes(' ')&&(sel.value==='all'||v.t==+sel.value));
-    if(cand.length<12)cand=V.filter(v=>v.em&&okLv(v.l)&&!v.en.includes(' '));
+    let cand=VC.filter(v=>v.em&&okLv(v.l)&&!v.en.includes(' ')&&(sel.value==='all'||v.t==+sel.value));
+    if(cand.length<12)cand=VC.filter(v=>v.em&&okLv(v.l)&&!v.en.includes(' '));
     const seenE=new Set(),seenW=new Set(),pick=[];
     for(const v of shuffle(cand)){if(seenE.has(v.em)||seenW.has(v.en))continue;seenE.add(v.em);seenW.add(v.en);pick.push(v);if(pick.length===14)break}
     const B=x=>({k:'pb',w:x.map(v=>VIX.get(v))});
@@ -2315,16 +2317,16 @@ function freezeBox(){
 /* learned words per topic (and per level) */
 const learnedW=v=>(S.w[v.en]||0)>=2;
 function topicStats(lv){
-  return DATA.T.map((t,i)=>{const ws=V.filter(v=>v.t===i&&(lv==null||v.l===lv));const n=ws.length,k=ws.filter(learnedW).length;return {i,name:t[1],n,k,f:n?k/n:0}});
+  return DATA.T.map((t,i)=>{const ws=VC.filter(v=>v.t===i&&(lv==null||v.l===lv));const n=ws.length,k=ws.filter(learnedW).length;return {i,name:t[1],n,k,f:n?k/n:0}});
 }
-function levelPct(lv){const ws=V.filter(v=>v.l===lv);return ws.length?ws.filter(learnedW).length/ws.length:0}
+function levelPct(lv){const ws=VC.filter(v=>v.l===lv);return ws.length?ws.filter(learnedW).length/ws.length:0}
 let toastT=null;
 function toast(msg){let t=$('#toast');if(!t){t=h('div',{id:'toast',class:'toast',role:'status','aria-live':'polite'});document.body.append(t)}
   t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
 function checkBadges(word){
   if(!S.badges||typeof S.badges!=='object')S.badges={};
   const ts=new Set((byEn[word]||[]).map(v=>v.t));
-  ts.forEach(i=>{if(S.badges[i])return;const ws=V.filter(v=>v.t===i);
+  ts.forEach(i=>{if(S.badges[i])return;const ws=VC.filter(v=>v.t===i);
     if(ws.length&&ws.every(learnedW)){S.badges[i]=today();setTimeout(()=>{toast(`🏅 Нова значка: ${DATA.T[i][1]}`);sfx('fanfare')},300);try{renderTabs()}catch(e){}}});
 }
 function openTopic(i,lv){VOC_T=i;VOC_FC=true;VOC_L=null;S.tab='vocab';save();renderLevels();renderTabs();renderPanel();
@@ -2451,7 +2453,7 @@ function gCards(p,sw){
     fRow.replaceChildren(th.value==='first'?f100Row(false):'');
     if(th.value==='unk'&&!Object.keys(twUnk()).length){th.value='all';setOpt('fcT','all')}
     if(th.value==='unk'){deck=shuffle(unkCards()).slice(0,30);i=0;known=0;unk=[];draw();return}
-    const pool=th.value==='unit'&&VU?VU.w.map(w=>byEn[w]&&byEn[w][0]).filter(Boolean):th.value==='first'?first100():V.filter(v=>(onlyL?v.l===onlyL:okLv(v.l))&&(th.value==='all'||v.t==+th.value));
+    const pool=th.value==='unit'&&VU?VU.w.map(w=>byEn[w]&&byEn[w][0]).filter(Boolean):th.value==='first'?first100():VC.filter(v=>(onlyL?v.l===onlyL:okLv(v.l))&&(th.value==='all'||v.t==+th.value));
     const seen=new Set();const uniq=shuffle(pool).filter(v=>!seen.has(v.en)&&seen.add(v.en));
     const sc=v=>S.w[v.en]||0;
     deck=[...uniq.filter(v=>sc(v)<2),...uniq.filter(v=>sc(v)>=2)].slice(0,N);
@@ -2527,9 +2529,9 @@ function rMapStep(sp,q,score,next){
   const drawMap=()=>{box.replaceChildren();gMap(box,{step:true,pick:startDeck,redraw:drawMap})};
   function startDeck(i,lv){
     const nm=DATA.T[i]?DATA.T[i][1]:'';
-    box.replaceChildren(h('div',{class:'opts'},h('button',{class:'btn alt',type:'button',onclick:drawMap},'← Към картата'),h('strong',null,`${TEM[i]||''} ${nm}`),h('span',{class:'tag'},V.filter(v=>v.t===i).length+' думи')));
+    box.replaceChildren(h('div',{class:'opts'},h('button',{class:'btn alt',type:'button',onclick:drawMap},'← Към картата'),h('strong',null,`${TEM[i]||''} ${nm}`),h('span',{class:'tag'},VC.filter(v=>v.t===i).length+' думи')));
     const deckBox=h('div');box.append(deckBox);
-    flashDeck(deckBox,V.filter(v=>v.t===i),(known,n)=>{
+    flashDeck(deckBox,VC.filter(v=>v.t===i),(known,n)=>{
       score(true);
       deckBox.replaceChildren(h('div',{class:'done-card'},h('div',{class:'big'},(n?Math.round(100*known/n):100)+'%'),
         h('div',null,`${nm}: знаете ${known} от ${n} думи.`),
@@ -2946,7 +2948,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   function newWords(n){
     const f=first100Next(n);if(f.length>=n)return f;            // First 100 first, every day, until learned
     const seenE=new Set(f.filter(v=>v.em).map(v=>v.em)),out=[...f];const fset=new Set(f.map(v=>v.en));
-    const cand=V.filter(v=>S.w[v.en]===undefined&&!S.sr[v.en]&&!v.en.includes(' ')&&byEn[v.en][0]===v&&!fset.has(v.en));
+    const cand=VC.filter(v=>S.w[v.en]===undefined&&!S.sr[v.en]&&!v.en.includes(' ')&&byEn[v.en][0]===v&&!fset.has(v.en));
     const lv1=cand.filter(v=>v.l===LV[0]),pool=(lv1.length>=n?lv1:cand);
     const withEm=pool.filter(v=>v.em),src=(withEm.length>=n?withEm:pool).slice(0,40);
     for(const v of shuffle(src)){if(out.length>=n)break;if(v.em&&seenE.has(v.em))continue;if(v.em)seenE.add(v.em);out.push(v)}
@@ -4220,7 +4222,7 @@ function baiSVG(mood,lvl){
         h('button',{class:'btn rose huge',type:'button',onclick:play},'▶ Старт')))};
     function tiers(){
       const ok=v=>v.bg.length<=18&&v.en.length<=16&&v.en.split(' ').length<=2;
-      const l1=V.filter(v=>v.l==='1'&&ok(v)),l2=V.filter(v=>v.l==='2'&&ok(v));
+      const l1=VC.filter(v=>v.l==='1'&&ok(v)),l2=VC.filter(v=>v.l==='2'&&ok(v));
       const known=l1.filter(v=>(S.w[v.en]||0)>=1);
       const short=a=>a.slice().sort((x,y)=>x.en.length-y.en.length);
       return [known.length>=30?known:short(l1).slice(0,200),l1,short(l2).slice(0,Math.ceil(l2.length/2)),l2];
@@ -4332,7 +4334,7 @@ function baiSVG(mood,lvl){
         return h('div',{class:'stk'+(got?' got':'')},h('span',{class:'ste','aria-hidden':'true'},got?x[1]:'?'),h('b',null,got?x[2]:'???'),h('small',null,x[3]))})));
       return;
     }
-    const T=DATA.T;const cnt=ti=>{const ws=V.filter(v=>v.t===ti);return [ws.filter(v=>(S.w[v.en]||0)>=2).length,ws.length]};
+    const T=DATA.T;const cnt=ti=>{const ws=VC.filter(v=>v.t===ti);return [ws.filter(v=>(S.w[v.en]||0)>=2).length,ws.length]};
     let ti=opt('albT',0);if(!T[ti])ti=0;
     const sel=h('select',{'aria-label':'Тема'},T.map((t,i)=>{const [a,b]=cnt(i);const o=h('option',{value:i},`${t[1]} · ${a}/${b}`);if(i===ti)o.selected=true;return o}));
     sel.addEventListener('change',()=>{setOpt('albT',+sel.value);renderPanel()});
@@ -4340,7 +4342,7 @@ function baiSVG(mood,lvl){
     p.append(h('div',{class:'opts'},h('span',{class:'lbl'},'Тема'),sel),
       h('div',{class:'albsum'},h('b',null,`${T[ti][1]}: ${a} от ${b} събрани`),h('div',{class:'prog'},h('i',{style:`width:${100*a/b}%`})),
         h('span',null,'⚪ обикновена (A1) · 🔵 рядка (A2) · ✨ златна – научена отлично')));
-    p.append(h('div',{class:'wcgrid'},V.filter(v=>v.t===ti).map(v=>{const s=S.w[v.en]||0,got=s>=2,gold=s>=4;
+    p.append(h('div',{class:'wcgrid'},VC.filter(v=>v.t===ti).map(v=>{const s=S.w[v.en]||0,got=s>=2,gold=s>=4;
       return h('div',{class:'wc'+(got?' got':'')+(gold?' gold':'')+(v.l==='2'?' rare':'')},
         h('span',{class:'wcp'},got?picOf(v,true):'?'),h('b',{lang:'en'},got?v.en:'· · ·'),h('small',null,got?v.bg:(v.l==='2'?'рядка':'обикновена')))})));
   };
@@ -5804,7 +5806,7 @@ function baiSVG(mood,lvl){
       /* Живи картини: in „Пътят напред" a passed lesson ends with 10 correct answers in pictures */
       if(inP2&&ORDER2.includes(L.code)&&pass&&!st.picOk&&L.kind!=='listen'&&L.kind!=='case'&&L.kind!=='trip'&&L.kind!=='sb'&&window.__scnGate){try{const ui=L.unit|0,pos=ORDER2.indexOf(L.code)%4;
         const SC=[['day','kitchen','bedroom','day'],['terminal','airport','station','hotel'],['park','library','classroom','living'],['town','oldtown','street','harbour'],
-          ['clothes','market','clothes','cafe'],['weather','seasons','weather','park'],['restaurant','cafe','restaurant','kitchen'],['faces','party','wedding','concert']][ui]||['kitchen'];
+          ['clothes','market','clothes','cafe'],['weather','seasons','weather','park'],['restaurant','cafe','restaurant','kitchen'],['faces','party','faces','party']][ui]||['kitchen'];
         const sc=SC.slice(pos).concat(SC.slice(0,pos));
         window.__scnGate({title:L.icon+' '+L.title,words:((W2['u'+(ui+1)]||[])[1])||[],scenes:sc,need:10},area,()=>{st.picOk=1;save();finish()});return}catch(e){console.error(e)}}
       const d=pst(inP2?2:1).done;if(pass)d[L.code]=Math.max(d[L.code]||0,stars);delete S.run.lesson;S.pathView=1;save();
