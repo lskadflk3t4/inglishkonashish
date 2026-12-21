@@ -2528,3 +2528,8 @@ li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:
 .btn.leslink{margin-top:12px;width:100%;white-space:normal}
 .mmintro .mmlogo{margin:4px auto 10px}
 .mmboss .mmboard{min-height:300px}
+
+/* Главен код in the settings drawer */
+.mastersec .typerow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mastersec .mcode{flex:1;min-width:120px;font-size:18px;letter-spacing:.3em;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,#ddd);background:var(--card,#fff);color:inherit}
+.mastersec .mmsg{min-height:1.2em;margin:6px 0 0;color:var(--bad,#c0392b);font-size:14px}
