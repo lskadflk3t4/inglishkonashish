@@ -2597,7 +2597,7 @@ function examplesFor(k){var re=wordRe(disp(k));return SENTS.filter(function(s){r
 var SCENEWORDS={},PICT={};
 function buildPict(){SCENEWORDS={};PICT={};
   SCENES.forEach(function(sc){var s={};function add(w){if(w&&WORDS[w]){s[w]=1;PICT[w]=PICT[w]||[];if(PICT[w].indexOf(sc.id)<0)PICT[w].push(sc.id)}}
-    if(isFt(sc)){ftWords(sc).forEach(add);SCENEWORDS[sc.id]=Object.keys(s);return}
+    if(isFt(sc)){ftWords(sc).forEach(add);if(!sc.ftMix){SCENEWORDS[sc.id]=Object.keys(s);return}}
     if(!sc.static)add(sc.place);sc.items.forEach(function(i){if(i.nohs)return;if(i.vmap)WX.forEach(function(v){add(WXW[v])});else if(SP[i.s]){add(i.w!=null?i.w:SP[i.s].w);if(i.s==='wallclock'||i.s==='clock'){add('time|n');add("o'clock|x")}if(i.s==='calendar')DOWS.forEach(function(d){add(d+'|n')})}});
     sc.slots.forEach(function(sl){sl.pool.forEach(function(k){if(SP[k]){add(SP[k].w);if(sl.rel&&RELW[sl.rel])add(RELW[sl.rel]);if(sl.multi&&COUNTABLE.indexOf(k)>=0){add('two|num');add('three|num');add('four|num')}if(k==='pricetag')[1,2,3,4,5,6,7,8,9,10,11,12,20,30].forEach(function(n){add(NUMK[n])})}})});
     sc.spots.forEach(function(p){p.acts.forEach(function(a){add(actWord(a));actExtra(a).forEach(add)});p.roles.forEach(add);if(p.acts.indexOf('walk_dog')>=0)add('dog|n')});
@@ -2632,10 +2632,14 @@ for(var zi=0;zi<WX.length;zi++){var zz=SP['z_sky_'+zi];if(zz)zz.w=['snowy','fogg
    review, the picture round after a lesson) works on them as before. If a picture cannot be loaded (offline and never saved),
    the app falls back to the drawn place for the rest of the visit. */
 var FT=window.SCN_PHOTOS||null,FTOFF=false,FTBASE='pic/',FTRETRY=null;
-if(FT){Object.keys(FT.extra||{}).forEach(function(k){addExtra(k,FT.extra[k])});SCENES.forEach(function(sc){var L=FT.places[sc.id];if(L&&L.length)sc.ft=L})}
+/* places with only a few pictures keep their drawn version in the rotation as well, so none of their words is lost
+   (the clock and the days of the week in „Моят ден", the people in „Сезоните", the castle in „Старият град" …) */
+var FTMIX={seasons:1,day:1,library:1,pharmacy:1,garden:1,oldtown:1,camping:1,sports:1};
+if(FT){Object.keys(FT.extra||{}).forEach(function(k){addExtra(k,FT.extra[k])});SCENES.forEach(function(sc){var L=FT.places[sc.id];if(L&&L.length){sc.ft=L;if(FTMIX[sc.id])sc.ftMix=1}})}
 /* the word for the place itself – „This is a kitchen." (true or false) – and places that are never mixed up with it */
 var FTPL={kitchen:['kitchen|n',0],bedroom:['bedroom|n',0],bathroom:['bathroom|n',0],living:['living room|n',0],classroom:['school|n',1],clothes:['shop|n',1],hospital:['hospital|n',1],bank:['bank|n',1],office:['office|n',1],restaurant:['restaurant|n',1],
- street:['street|n',2],park:['park|n',2],farm:['farm|n',2],market:['market|n',2],station:['station|n',3],airport:['airport|n',3]};
+ street:['street|n',2],park:['park|n',2],farm:['farm|n',2],market:['market|n',2],station:['station|n',3],airport:['airport|n',3],
+ library:['library|n',1],pharmacy:['pharmacy|n',1],garden:['garden|n',0]};
 function ftPlace(id){var x=FTPL[id];return x&&WORDS[x[0]]?x[0]:null}
 function ftPlaceSay(w){var d=disp(w);return 'This is '+(/^[aeiou]/i.test(d)?'an ':'a ')+d+'.'}
 function isFt(sc){return !!(sc&&sc.ft&&!FTOFF)}
@@ -2645,21 +2649,23 @@ function ftFail(){if(FTOFF)return;FTOFF=true;try{console.warn('Живи карт
   buildPict();THUMBS={};var r=FTRETRY;FTRETRY=null;if(r)setTimeout(r,0)}
 /* who may say which sentence of the place */
 function ftSays(sc){var by={};cardsOf(sc.id).forEach(function(c){if(c.say)by[c.say]=c});return ((FT&&FT.say[sc.id])||[]).map(function(r){return by[r[0]]?{cd:by[r[0]],cl:r[1],g:r[2]||'',need:r[3]||''}:null}).filter(Boolean)}
-function ftSpeakers(rule,ph){if(rule.need&&!ph.p.some(function(p){return p[0]===rule.need}))return [];
+function ftSpeakers(rule,ph){if(rule.need&&(rule.need.indexOf('v:')===0?ph.v!==rule.need.slice(2):!ph.p.some(function(p){return p[0]===rule.need})&&!ph.t.some(function(t){return t[0]===rule.need})))return [];
   return ph.p.map(function(p,j){return [p,j]}).filter(function(x){var p=x[0];return p[6]&&rule.cl.indexOf(p[6])>=0&&(!rule.g||rule.g===p[7])&&!/sleeping/.test(p[1])}).map(function(x){return x[1]})}
 /* all the words a place can show in its pictures */
 function ftWords(sc){var o={};function add(w){if(w&&WORDS[w])o[w]=1}var says=ftSays(sc);
   sc.ft.forEach(function(ph){ph.t.forEach(function(t){var x=t[5]||{};if(x.x)return;add(t[0]);add(x.c);if(x.r){add(RELW[x.r]);add(x.o)}if(x.n>1)add(NUMK[x.n])});
     ph.p.forEach(function(p){add(p[0]);var a=(p[1]||'').split(';');add(a[0]);(a[2]||'').split(',').forEach(add)});
-    says.forEach(function(r){if(ftSpeakers(r,ph).length)add(r.cd.k)})});
+    says.forEach(function(r){if(ftSpeakers(r,ph).length)add(r.cd.k)});if(ph.v)add((sc.vw||WXW)[ph.v])});
   ['left|adv','right|adv','between|prep'].forEach(add);add(ftPlace(sc.id));return Object.keys(o)}
 /* the picture to show: not one of the last ones shown in this place, and the one that shows most of the words being practised */
-function ftPick(sc,seed,focus){var n=sc.ft.length,rec=(S.ftr=S.ftr||{})[sc.id]||[],free=[],best=[],bn=-1,i;
-  for(i=0;i<n;i++)if(rec.indexOf(i)<0)free.push(i);if(!free.length){rec=rec.slice(-1);for(i=0;i<n;i++)if(rec.indexOf(i)<0)free.push(i)}
+function ftPick(sc,seed,focus){var n=sc.ft.length+(sc.ftMix?1:0),rec=(S.ftr=S.ftr||{})[sc.id]||[],free=[],best=[],bn=-1,i;
+  for(i=0;i<n;i++)if(rec.indexOf(i)<0)free.push(i);if(!free.length){rec=n>1?rec.slice(-1):[];for(i=0;i<n;i++)if(rec.indexOf(i)<0)free.push(i)}
   var fo={};(focus||[]).forEach(function(w){fo[w]=1});
-  free.forEach(function(j){var ph=sc.ft[j],c=0,seen={};ph.t.forEach(function(t){if(fo[t[0]]&&!seen[t[0]]){seen[t[0]]=1;c++}});ph.p.forEach(function(p){var a=(p[1]||'').split(';');[p[0],a[0]].forEach(function(w){if(fo[w]&&!seen[w]){seen[w]=1;c++}})});
+  if(sc.ftMix&&!sc.ftSet){sc.ftSet={};ftWords(sc).forEach(function(w){sc.ftSet[w]=1})}
+  free.forEach(function(j){if(j>=sc.ft.length){var cd=(SCENEWORDS[sc.id]||[]).filter(function(w){return fo[w]&&!sc.ftSet[w]}).length;if(cd>bn){bn=cd;best=[j]}else if(cd===bn)best.push(j);return}
+    var ph=sc.ft[j],c=0,seen={};ph.t.forEach(function(t){if(fo[t[0]]&&!seen[t[0]]){seen[t[0]]=1;c++}});ph.p.forEach(function(p){var a=(p[1]||'').split(';');[p[0],a[0]].forEach(function(w){if(fo[w]&&!seen[w]){seen[w]=1;c++}})});
     if(c>bn){bn=c;best=[j]}else if(c===bn)best.push(j)});
-  i=best[(seed>>>0)%best.length];rec=rec.concat([i]);if(rec.length>=n)rec=rec.slice(-(n-1));S.ftr[sc.id]=rec;save();return i}
+  i=best[(seed>>>0)%best.length];rec=rec.concat([i]);if(rec.length>=n)rec=n>1?rec.slice(-(n-1)):[];S.ftr[sc.id]=rec;save();return i}
 function ftMake(sc,i,seed,focus){var ph=sc.ft[i],els=[],rnd=rng((seed>>>0)+i*7919+1),fo={};(focus||[]).forEach(function(w){fo[w]=1});
   ph.t.forEach(function(t){var x=t[5]||{},b=[t[1],t[2],t[3]-t[1],t[4]-t[2]],cw=x.c&&!(x.n>1)&&WORDS[x.c]?x.c:null;
     els.push({t:'sp',key:ftKey(t[0]),x:b[0]+b[2]/2,y:b[1]+b[3],sc:1,n:x.n||1,f:0,z:b[1]+b[3],hex:cw?COLORS[cw]:null,cw:cw,word:t[0],box:b,nohs:x.x?1:undefined,fixed:1,_x:x})});
@@ -2672,7 +2678,9 @@ function ftMake(sc,i,seed,focus){var ph=sc.ft[i],els=[],rnd=rng((seed>>>0)+i*791
   els.forEach(function(e){e.uniq=!!(e.word&&c[e.word]===1&&!e.nohs)});
   /* of several equal things the biggest is asked about; „find" then accepts any of them */
   Object.keys(c).forEach(function(w){if(c[w]<2)return;var L=els.filter(function(e){return e.t==='sp'&&e.word===w&&!e.nohs}).sort(function(a,b){return b.box[2]*b.box[3]-a.box[2]*a.box[3]});if(L[0])L[0].dup=1});
-  var inst={scene:sc,seed:seed,els:els,cards:[],ftp:ph,ft:i};
+  var inst={scene:sc,seed:seed,els:els,cards:[],ftp:ph,ft:i};if(ph.v&&sc.variants&&sc.variants.indexOf(ph.v)>=0)inst.v=ph.v;
+  /* the same person drawn several times (one boy through his day): asked about as „this boy" */
+  els.forEach(function(e){if(e.t==='person'&&!e.uniq)e.nthe=1});
   /* speech bubbles: up to two of the place's sentences, said by people who fit them */
   var says=ftSays(sc).map(function(r){return {r:r,sp:ftSpeakers(r,ph)}}).filter(function(x){return x.sp.length}),ppl=els.filter(function(e){return e.t==='person'}),used={};
   var pool=shuffle(says.filter(function(x){return fo[x.r.cd.k]}),rnd).concat(shuffle(says,rnd));
@@ -2680,7 +2688,7 @@ function ftMake(sc,i,seed,focus){var ph=sc.ft[i],els=[],rnd=rng((seed>>>0)+i*791
     if(!fo[x.r.cd.k]&&inst.cards.length&&rnd()<.5)return;used[j]=1;var e=ppl.filter(function(q){return q.pj===j})[0];e.card=inst.cards.length;e.by=true;inst.cards.push(x.r.cd)});
   return inst}
 var generateDrawn=generate;
-generate=function(scene,seed,focus){if(!isFt(scene))return generateDrawn(scene,seed,focus);return ftMake(scene,ftPick(scene,seed,focus),seed,focus)};
+generate=function(scene,seed,focus){if(!isFt(scene))return generateDrawn(scene,seed,focus);var i=ftPick(scene,seed,focus);return i>=scene.ft.length?generateDrawn(scene,seed,focus):ftMake(scene,i,seed,focus)};
 var renderSceneDrawn=renderScene;renderScene=function(inst){return inst.ftp?ftImg(inst.ftp):renderSceneDrawn(inst)};
 /* what can be seen in a real picture besides its marked things: never offered as „not in the picture" */
 var FTGEN=['food|n','fruit|n','vegetable|n','drink|n','meal|n','animal|n','pet|n','clothes|n','furniture|n','thing|n','object|n','person|n','people|n','man|n','woman|n','child|n','children|n','wall|n','floor|n','light|n','room|n','building|n','glass|n','paper|n','box|n','bag|n','picture|n','plant|n','flower|n','tree|n','grass|n','sky|n','cloud|n','sun|n','door|n','window|n','chair|n','table|n','shelf|n','hand|n','head|n','face|n','hair|n','eye|n','nose|n','mouth|n','ear|n','arm|n','leg|n','foot|n','shoe|n','bottle|n','cup|n','phone|n','money|n','key|n','sign|n','screen|n','machine|n','road|n','street|n','car|n','bird|n','water|n'];
@@ -2801,7 +2809,7 @@ function parentFS(on){try{if(window.frameElement){window.frameElement.classList.
 
 /* ===== picture facts used by the exercises ===== */
 function okEl(e){return e.t==='person'||(e.t==='sp'&&!SP[e.key].zone&&!SP[e.key].face&&e.box[2]<520&&e.box[3]<330)}
-function theOf(e){return 'the '+disp(nameOf(e))}
+function theOf(e){return (e.nthe?'this ':'the ')+disp(nameOf(e))}
 function relSentence(e){if(!e.rel)return '';if(e.n>1)return 'There are '+NUMW[e.n]+' '+plural(e.word)+' '+e.rel+'.';return cap(theOf(e))+' '+beOf(e.word)+' '+e.rel+'.'}
 function positions(inst){var L=inst.els.filter(function(e){return e.uniq&&!e.nohs&&WORDS[nameOf(e)]&&okEl(e)&&!(e.n>1)}),out=[];
   function vov(a,b){var t=Math.max(a.box[1],b.box[1]),bt=Math.min(a.box[1]+a.box[3],b.box[1]+b.box[3]);return (bt-t)/Math.min(a.box[3],b.box[3])}
@@ -2851,7 +2859,7 @@ var TYPE_EN={see:'What can you see?',find:'Find the object',listen:'Listen and t
 function priority(h,targets){var c=S.cards[h],p=Math.random();if(targets&&targets[h])p+=10;if(S.miss[h])p+=4;if(!c||c.q)p+=2;else if(isDue(h))p+=3;else p-=Math.min(3,c.i/7);if(!W(h).deck)p-=1.5;return p}
 function buildQuiz(inst,targets,n,allow){n=n||10;var sc=inst.scene;var A=allow||function(){return true};
   var objs=inst.els.filter(function(e){return e.t==='sp'&&(e.uniq||e.dup)&&!e.nohs&&WORDS[e.word]&&!(SP[e.key].zone&&inst.v)&&A(e.word)});
-  var ppl=inst.els.filter(function(e){return e.t==='person'&&e.uniq&&WORDS[e.actW]&&A(e.actW)&&!(inst.ftp&&inst.els.some(function(x){return x!==e&&x.t==='person'&&x.ing===e.ing}))});
+  var ppl=inst.els.filter(function(e){return e.t==='person'&&(e.uniq||inst.ftp)&&WORDS[e.actW]&&A(e.actW)&&!(inst.ftp&&inst.els.some(function(x){return x!==e&&x.t==='person'&&x.ing===e.ing}))});
   var cardsQ=inst.cards.map(function(c,i){return i}).filter(function(i){return A(inst.cards[i].k)&&findIn(cardText(inst.cards[i]),inst.cards[i].k)});
   var used={},q=[];function key(e){return e.word+(e.actW||'')}
   function best(list,f){var c=list.filter(function(e){return !used[key(e)]&&(!f||f(e))}).map(function(e){return [priority(e.t==='person'?e.actW:e.word,targets),e]}).sort(function(a,b){return b[0]-a[0]});return c.length?c[0][1]:null}
