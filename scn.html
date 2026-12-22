@@ -878,9 +878,9 @@ var MASS={'bread|n':1,'milk|n':1,'water|n':1,'cheese|n':1,'butter|n':1,'meat|n':
  'juice|n':1,'beer|n':1,'wine|n':1,'chocolate|n':1,'ice cream|n':1,'honey|n':1,'jam|n':1,'grass|n':1,'rain|n':1,'snow|n':1,'fog|n':1,'wind|n':1,'money|n':1,'cash|n':1,'shampoo|n':1,'soap|n':1,
  'toothpaste|x':1,'medicine|n':1,'furniture|n':1,'luggage|n':1,'hand luggage|n':1,'information|n':1,'news|n':1,'fruit|n':1,'food|n':1,'paper|n':1,'fire|n':1,'ice|n':1,'sand|x':1,'sunscreen|n':1,
  'petrol|n':1,'fuel|n':1,'beef|n':1,'pork|n':1,'pepper|n':0,'electricity|n':1,'heating|n':1,'rubbish|n':1,'dust|n':1,'wood|n':1,'metal|n':1,'gold|n':1,'plastic|n':1,'air|n':1,'blood|n':1,'skin|n':1,'hair|n':1,
- 'toilet paper|x':1,'homework|n':1,'traffic|n':1,'music|n':1,'clothes|n':1,'jeans|n':1,'trousers|n':1,'shorts|x':1,'glasses|n':1,'sunglasses|n':1,'scissors|x':1,'trainers|x':1,'slippers|x':1,'chopsticks|x':1,
+ 'toilet paper|x':1,'homework|n':1,'traffic|n':1,'music|n':1,'clothes|n':1,'jeans|n':1,'trousers|n':1,'shorts|x':1,'glasses|n':1,'sunglasses|n':1,'scissors|x':1,'trainers|x':1,'sneakers|n':1,'slippers|x':1,'chopsticks|x':1,
  'cards|n':1,'people|n':1,'children|n':1,'stairs|n':1,'headphones|x':1};
-var PLURALONLY={'clothes|n':1,'jeans|n':1,'trousers|n':1,'shorts|x':1,'glasses|n':1,'sunglasses|n':1,'scissors|x':1,'trainers|x':1,'slippers|x':1,'chopsticks|x':1,'cards|n':1,'people|n':1,'children|n':1,'stairs|n':1,'headphones|x':1,'traffic lights|x':1};
+var PLURALONLY={'clothes|n':1,'jeans|n':1,'trousers|n':1,'shorts|x':1,'glasses|n':1,'sunglasses|n':1,'scissors|x':1,'trainers|x':1,'sneakers|n':1,'slippers|x':1,'chopsticks|x':1,'cards|n':1,'people|n':1,'children|n':1,'stairs|n':1,'headphones|x':1,'traffic lights|x':1};
 var IRRPL={'knife':'knives','child':'children','person':'people','man':'men','woman':'women','mouse':'mice','sheep':'sheep','fish':'fish','foot':'feet','tooth':'teeth','leaf':'leaves','wolf':'wolves','shelf':'shelves','loaf':'loaves','potato':'potatoes','tomato':'tomatoes','box':'boxes','bus':'buses','glass':'glasses','watch':'watches','sandwich':'sandwiches','peach':'peaches','dish':'dishes','brush':'brushes','dress':'dresses','class':'classes','match':'matches','bench':'benches','goose':'geese','scarf':'scarves','policeman':'policemen'};
 function disp(k){var w=WORDS&&WORDS[k];if(w)return w.h;return String(k||'').split('|')[0]}
 function plural(k){var h=disp(k);if(PLURALONLY[k])return h;var last=h.split(' ').pop(),pre=h.slice(0,h.length-last.length);
@@ -2633,6 +2633,8 @@ var FTPL={kitchen:['kitchen|n',0],bedroom:['bedroom|n',0],bathroom:['bathroom|n'
  cafe:['cafe|n',1],hotel:['hotel|n',1],post:['post office|n',1],agency:['travel agency|n',1],beach:['beach|n',2],zoo:['zoo|n',2],harbour:['harbour|n',2],town:['town|n',2],terminal:['airport|n',3],oldtown:['old town|n',2]};
 function ftPlace(id){var x=FTPL[id];return x&&WORDS[x[0]]?x[0]:null}
 function ftPlaceSay(w){var d=disp(w);return 'This is '+(/^[aeiou]/i.test(d)?'an ':'a ')+d+'.'}
+/* a weather that would be true as well (a storm with rain and wind) */
+function ftVx(inst,x){return !!(inst.ftp&&(inst.ftp.vx||[]).indexOf(x)>=0)}
 function isFt(sc){return !!(sc&&sc.ft&&!FTOFF)}
 function ftKey(w){var k='ph:'+w;if(!SP[k])SP[k]={k:k,w:w,bw:60,bh:60,c:null,ph:1,d:function(){return ''}};return k}
 function ftImg(ph,thumb){return '<rect x="0" y="0" width="1200" height="800" fill="#efe6d6"/><image class="ftimg" href="'+FTBASE+(thumb?'t/':'')+ph.f+'.webp" x="0" y="0" width="1200" height="800" preserveAspectRatio="xMidYMid slice"/>'}
@@ -2845,9 +2847,9 @@ function statements(inst){var T=[],els=inst.els.filter(function(e){return e.uniq
   els.filter(function(e){return e.t==='person'&&WORDS[e.actW]}).forEach(function(e){var s5=personSentence(e);T.push({s:s5,ok:1,e:e,h:e.actW});var oe=pick(inst.els.filter(function(x){return x.t==='person'&&x.ing&&x.ing!==e.ing}),Math.random);
     var oa=inst.ftp?pick(ftIngs(e,inst).slice(0,4),Math.random):oe?oe.ing:pick(Object.keys(VERB).map(function(a){return actIng(a,e.lk)}).filter(function(a){return a&&a!==e.ing}),Math.random);T.push({s:cap(theOf(e))+' is '+oa+'.',ok:0,e:e,h:e.actW,fix:s5})});
   positions(inst).slice(0,40).forEach(function(p){if(p.r==='above'||p.r==='below')return;var opp=p.r==='left'?'right':'left';T.push({s:posSentence(p),ok:1,e:p.a,e2:p.b,h:POSW[p.r]});T.push({s:posSentence({a:p.a,b:p.b,r:opp}),ok:0,e:p.a,e2:p.b,h:POSW[p.r],fix:posSentence(p)})});
-  if(inst.ftp){var pw=ftPlace(inst.scene.id);if(pw){var g0=FTPL[inst.scene.id][1],far=Object.keys(FTPL).filter(function(id){return FTPL[id][1]!==g0&&ftPlace(id)});
+  if(inst.ftp&&!inst.ftp.nm){var pw=ftPlace(inst.scene.id);if(pw){var g0=FTPL[inst.scene.id][1],far=Object.keys(FTPL).filter(function(id){return FTPL[id][1]!==g0&&ftPlace(id)});
     T.push({s:ftPlaceSay(pw),ok:1,h:pw});var fw=ftPlace(pick(far,Math.random));if(fw)T.push({s:ftPlaceSay(fw),ok:0,h:pw,fix:ftPlaceSay(pw)})}}
-  if(inst.v){var sc0=inst.scene,VW0=sc0.vw||WXW,VS0=sc0.vs||WXS,VL=sc0.variants||WX;T.push({s:VS0[inst.v],ok:1,h:VW0[inst.v]});var ov=pick(VL.filter(function(x){return x!==inst.v}),Math.random);T.push({s:VS0[ov],ok:0,h:VW0[inst.v],fix:VS0[inst.v]})}
+  if(inst.v){var sc0=inst.scene,VW0=sc0.vw||WXW,VS0=sc0.vs||WXS,VL=sc0.variants||WX;T.push({s:VS0[inst.v],ok:1,h:VW0[inst.v]});var ov=pick(VL.filter(function(x){return x!==inst.v&&!ftVx(inst,x)}),Math.random);T.push({s:VS0[ov],ok:0,h:VW0[inst.v],fix:VS0[inst.v]})}
   objs.filter(function(e){return SP[e.key].face}).forEach(function(e){var s6='This person is '+disp(e.word)+'.';T.push({s:s6,ok:1,e:e,h:e.word,mark:1});var o=pick(Object.keys(FACES).filter(function(w){return w!==e.word&&(!FACEGRP[w]||FACEGRP[w]!==FACEGRP[e.word])}),Math.random);T.push({s:'This person is '+disp(o)+'.',ok:0,e:e,h:e.word,mark:1,fix:s6})});
   objs.filter(function(e){return SP[e.key].zone&&!inst.v}).forEach(function(e){var s7='This is '+(MASS[e.word]?'':'the ')+disp(e.word)+'.';T.push({s:s7,ok:1,e:e,h:e.word,mark:1});var o=pick(allWords.filter(function(w){return w!==e.word}),Math.random);if(o)T.push({s:'This is the '+disp(o)+'.',ok:0,e:e,h:e.word,mark:1,fix:s7})});
   inst.cards.forEach(function(cd,ci){if(cd.s&&cd.no){var who=inst.els.filter(function(x){return x.card===ci})[0];T.push({s:cd.s,ok:1,e:who,h:cd.k});T.push({s:cd.no,ok:0,e:who,h:cd.k,fix:cd.s})}});
@@ -2934,8 +2936,8 @@ function openScene(id,mode,targets,seed){var sc=sceneById(id);FTRETRY=function()
   if(seed==null)seed=st.seed||Math.floor(Math.random()*1e9);st.seed=seed;save();
   var inst=generate(sc,seed,targets?Object.keys(targets):dueList().concat(missList()));
   CUR={view:'scene',inst:inst,mode:mode,targets:targets||null};TODAY=null;go('scenes');renderSceneView()}
-function renderSceneView(){var v=$('#v-scenes'),c=CUR,sc=c.inst.scene;
-  v.innerHTML='<div class="shead"><button class="ghost" id="back">← Картини</button><h2>'+esc(sc.icon||'')+' '+esc(sc.bgn||sc.en)+' <small class="en">'+esc(sc.en)+'</small></h2>'+
+function renderSceneView(){var v=$('#v-scenes'),c=CUR,sc=c.inst.scene,nm=(c.inst.ftp&&c.inst.ftp.nm)||[sc.icon||'',sc.bgn||sc.en,sc.en];
+  v.innerHTML='<div class="shead"><button class="ghost" id="back">← Картини</button><h2>'+esc(nm[0])+' '+esc(nm[1])+' <small class="en">'+esc(nm[2])+'</small></h2>'+
    '<div class="seg" role="group"><button data-m="explore">Разгледай</button><button data-m="quiz">Упражнение</button><button data-m="match">Свързване</button></div>'+
    '<button class="ghost" id="newpic" title="Нова картина">🔄 Нова картина</button></div><div class="sbody"><div id="picHost"></div><div id="panel" class="panel"></div></div>';
   $$('.seg button',v).forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.m===c.mode));b.addEventListener('click',function(){c.mode=b.dataset.m;renderSceneView()})});
@@ -3035,7 +3037,7 @@ function quiz(q,done,opt){opt=opt||{};var c=CUR,panel=$('#panel'),pic,i=0,log=[]
     if(t==='tf'){var T=statements(c.inst).filter(function(x){return AL(x.h)&&WORDS[x.h]}),st=T.filter(function(x){return Math.random()<.5?x.ok:!x.ok});st=pick(st.length?st:T,Math.random);
       return {render:function(){panel.innerHTML=head(t,en(st.s)+' '+sayBtn(st.s),'Погледнете картината. Вярно ли е?')+opts(['true','false'],function(o){return en(cap(o))+' <small class="muted">'+(o==='true'?'вярно':'невярно')+'</small>'})+'<div id="fb" class="fb"></div>';bindSpk(panel);if(st.mark&&st.e)pic.mark(st.e);if(st.e2)pic.add(st.e2,'refr');if(S.set.speak)say(st.s);
         bindOpts(st.ok?'true':'false',function(ok){rec(st.h,ok,1,t);if(st.h2)also(st.h2,ok,t);if(st.e&&!st.mark)pic.mark(st.e,'good');fb(ok,st.ok?'Да: '+en(st.s):'Невярно. '+en(st.fix||''))})}}}
-    if(t==='wx'){var cw=c.inst.v,SC=c.inst.scene,VL=SC.variants||WX,VW=SC.vw||WXW,VS=SC.vs||WXS,VA=SC.vs||WXA,VQ=SC.vq||"What's the weather like today?",os9=shuffle(shuffle(VL.filter(function(x){return x!==cw&&!(c.inst.ftp&&(x==='grey'||x==='cloudy'))})).slice(0,3).concat([cw]));
+    if(t==='wx'){var cw=c.inst.v,SC=c.inst.scene,VL=SC.variants||WX,VW=SC.vw||WXW,VS=SC.vs||WXS,VA=SC.vs||WXA,VQ=SC.vq||"What's the weather like today?",os9=shuffle(shuffle(VL.filter(function(x){return x!==cw&&!(c.inst.ftp&&(x==='grey'||x==='cloudy'))&&!ftVx(c.inst,x)})).slice(0,3).concat([cw]));
       return {render:function(){panel.innerHTML=head(t,en(VQ)+' '+sayBtn(VQ),SC.vq?'Погледнете картината.':'Какво е времето?')+opts(os9,function(o){return en(VA[o])+(S.set.bg?'<span class="bgt">'+esc((SC.vbg&&SC.vbg[o])||mean(VW[o]))+'</span>':'')})+'<div id="fb" class="fb"></div>';bindSpk(panel);if(S.set.speak)say(VQ);
         bindOpts(cw,function(ok){rec(VW[cw],ok,1,t);also(SC.vq?SC.place:'weather|n',ok,t);var s=VS[cw];say(s);fb(ok,en(s)+' — '+esc(mean(VW[cw])))})}}}
     if(t==='emo'){var g=FACEGRP[e.word],ds3=shuffle(Object.keys(FACES).filter(function(w){return w!==e.word&&WORDS[w]&&(!g||FACEGRP[w]!==g)})).slice(0,3),os10=shuffle(ds3.concat([e.word]));
