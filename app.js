@@ -246,8 +246,21 @@ const pictoSVG=(function(){
 })();
 
 const PICTO={"adult|n":"🧑","body|n":"🧍","hair|n":"💇","ill|adj":"🤒","food|n":"🍽️","taste|n":"😋","take off|phr":"🛫","count|v":"🔢","piece|n":"🧩","group|n":"👥","minute|n":"⏱️","rainy|adj":"🌧️","cloudy|adj":"☁️","grass|n":"🌱","hill|n":"⛰️","river|n":"🏞️","air|n":"🌬️","town|n":"🏘️","centre|n":"🎯","country|n":"🗺️","foreign|adj":"🌐","border|n":"🛂","luggage|n":"🧳","worker|n":"👷","officer|n":"👮","writer|n":"✍️","business|n":"📊","skill|n":"🛠️","test|n":"📝","art|n":"🎨","teach|v":"🧑‍🏫","understand|v":"💡","education|n":"🎓","cost|v":"🏷️","look|v":"👀","say|v":"💬","hate|v":"😠","close|v":"🔒","begin|v":"🏁","check|v":"✔️","compare|v":"⚖️","depend|v":"🔗","improve|v":"📈","produce|v":"🏭","shout|v":"📢","worry|v":"😟","care|v":"🤗","remove|v":"🗑️","heavy|adj":"🏋️","wonderful|adj":"🤩","fantastic|adj":"🎉","funny|adj":"😂","wrong|adj":"❌","true|adj":"✅","impossible|adj":"🚫","traditional|adj":"🏺","perfect|adj":"💯","weak|adj":"🥀","scared|adj":"😨","bored|adj":"🥱","clever|adj":"🦉","smile|n":"😊","love|n":"❤️","novel|n":"📕","very|adv":"‼️","well|adv":"👍","badly|adv":"👎","problem|n":"⚠️","form|n":"📋","fact|n":"📌","culture|n":"🎭","government|n":"🏛️","level|n":"📶","chance|n":"🎲","help|n":"🆘","service|n":"🛎️","action|n":"🎬","success|n":"🏆","voice|n":"🗣️","silence|n":"🤫","material|n":"🧵","mind|n":"🧠","thought|n":"💭","research|n":"🔬","project|n":"📁","paint|n":"🖌️","point|n":"📍","painter|n":"🧑‍🎨","photographer|n":"📸","platform|n":"🚉","wild|adj":"🐺","tourist office|n":"ℹ️","statue|n":"🗽","exchange rate|n":"💱","peaceful|adj":"🕊️","children|n":"👧👦","son|n":"👪➡️👦","daughter|n":"👪➡️👧","brother|n":"👦👦","sister|n":"👧👧","husband|n":"💍🤵","wife|n":"💍👰","friend|n":"🙂🤝🙂","boyfriend|n":"❤️👨","girlfriend|n":"❤️👩","neighbour|n":"🏠👋🏠","guest|n":"🙋🚪","age|n":"🎂🔢","married|adj":"💍👫","single|adj":"1️⃣🧍","teenager|n":"🛹🧑","member|n":"👥➕🧍","relationship|n":"👫💬","generation|n":"👴👨👦","skin|n":"🖐️🧴","health|n":"💪❤️","healthy|adj":"🥗💪","hurt|v":"🤕💥","nurse|n":"👩‍⚕️💉","dentist|n":"🦷👩‍⚕️","fever|n":"🤒🌡️","headache|n":"🧠💢","wake|v":"⏰😳","rest|n":"🛋️😌","die|v":"⚰️","dead|adj":"💀","alive|adj":"💓","born|adj":"👶🎂","fruit|n":"🍇🍎","sugar|n":"🍬🥄","lunch|n":"🕛🍽️","dinner|n":"🌙🍽️","meal|n":"🍲🍽️","dish|n":"🍛🍽️","menu|n":"📋🍽️","cafe|n":"☕🪑","hungry|adj":"🍽️😩","thirsty|adj":"💧😩","flat|n":"🏢🔑","room|n":"🛋️🚪","kitchen|n":"🍳🔪","bedroom|n":"🛏️🚪","roof|n":"🏠⬆️","stairs|n":"🪜","table|n":"🍽️🪑","desk|n":"🖥️🪑","fridge|n":"🧊🚪","cooker|n":"🍳🔥","furniture|n":"🛋️🪑🛏️","rent|n":"🏠💶","dirty|adj":"🧦🤢","live|v":"🏠🧍","stay|v":"🏨🛏️","clothes|n":"👕👖","wear|v":"👕🧍","put on|phr":"🧥⬇️🧍","fashion|n":"👗✨","animal|n":"🐾","pet|n":"🐕🏠","zoo|n":"🦒🎟️","shape|n":"🔺🟦⚪","pair|n":"🧦🧦","total|adj":"🧮","amount|n":"⚖️📦","part|n":"🍕✂️","hour|n":"🕐","moment|n":"⚡⏱️","day|n":"🌅🌇","week|n":"7️⃣📅","month|n":"📆","year|n":"🗓️","afternoon|n":"🕒☀️","weekend|n":"🛋️📅","season|n":"🌸☀️🍂❄️","when|adv":"🕐❓","century|n":"💯🗓️","again|adv":"↩️🔁","warm|adj":"🌡️🙂","cool|adj":"😎","lake|n":"💧🏞️","environment|n":"🌍🌿","street|n":"🏠🛣️🏠","corner|n":"📐","market|n":"🍅🧺","park|n":"🌳🪑","office|n":"🏢💼","drive|v":"🚗🧑","fly|v":"✈️⬆️","trip|n":"🧳🗺️","journey|n":"🛤️🧳","visit|v":"🏠🚶","arrive|v":"🚶➡️🏠","leave|v":"🏠➡️🚶","return|v":"🔁🏠","miss|v":"🚌💨😩","reservation|n":"📅✅","abroad|adv":"🌍✈️","language|n":"🗣️🌍","capital|n":"🏛️⭐","guide|n":"🧭🧑","job|n":"💼🧑","company|n":"🏢👥","boss|n":"👔⭐","manager|n":"👔📋","driver|n":"🚕🧑","waiter|n":"🍽️🤵","lawyer|n":"⚖️👔","salary|n":"💶📅","career|n":"📈💼","meeting|n":"👥🗓️","interview|n":"🤝💼","customer|n":"🛒🧑","colleague|n":"🧑‍💼🧑‍💼","experience|n":"🧠⭐","earn|v":"💼➡️💶","employ|v":"🤝👷","class|n":"🧑‍🏫👥","lesson|n":"📖🧑‍🏫","course|n":"📚🗓️","homework|n":"📝🏠","answer|n":"💬✅","example|n":"🔍📝","sentence|n":"🔤🔤🔤","subject|n":"📚🔬","learn|v":"🧠📚","study|v":"📖✏️","know|v":"🧠✅","remember|v":"🧠💭","forget|v":"🧠❓","practise|v":"🔁🏋️","explain|v":"🗣️💡","pass|v":"📝✅","fail|v":"📝❌","knowledge|n":"📚💡","sell|v":"🛍️➡️💶","save|v":"💰⬇️🏦","cheap|adj":"🏷️⬇️","change|n":"🪙↩️","size|n":"📏👕","sale|n":"🏷️📉","order|v":"📝🍽️","choose|v":"🤔👉","afford|v":"💶✅","poor|adj":"🪙😟","have|v":"🤲📦","do|v":"💪✅","make|v":"🔨✨","go|v":"🚶➡️","come|v":"⬅️🚶","get|v":"📦⬅️","give|v":"🎁➡️","bring|v":"📦🚶","put|v":"📦⬇️","keep|v":"🔒📦","carry|v":"🧍📦","hear|v":"👂🔊","tell|v":"🗣️👂","talk|v":"🗣️💬","ask|v":"🙋❓","believe|v":"🙏✨","feel|v":"🤲❤️","want|v":"🤲✨","need|v":"❗🤲","prefer|v":"⭐👉","try|v":"💪🎯","use|v":"🔧👆","lose|v":"🔍❓","lie|v":"🛌 🤥","fall|v":"🤸⬇️","show|v":"👉👀","move|v":"📦➡️🏠","become|v":"🐛➡️🦋","happen|v":"💥❗","seem|v":"🤔👀","let|v":"🟢👉","allow|v":"✅🚪","agree|v":"👍🤝","decide|v":"🤔✅","plan|v":"🗺️📝","prepare|v":"🧑‍🍳🥕","break|v":"🍽️💥","pull|v":"⬅️🤲","push|v":"🤲➡️","catch|v":"🧤⚾","kill|v":"🗡️💀","describe|v":"🗣️🖼️","discuss|v":"🗣️🗣️","mean|v":"📖❓","include|v":"➕📦","belong|v":"🏷️🧑","develop|v":"🌱➡️🌳","increase|v":"⬆️📈","reduce|v":"⬇️📉","create|v":"✨🔨","enjoy|v":"😊🎶","fill|v":"🥛⬆️","follow|v":"👣➡️","lead|v":"🚩🚶","join|v":"➕👥","borrow|v":"📚⬅️","lend|v":"📚➡️","pick|v":"🍎🤏","reach|v":"🏁✋","reply|v":"↩️💬","report|v":"📄🗣️","rise|v":"🌅⬆️","share|v":"🍕🤝","shut|v":"🚪🔒","spell|v":"🔤🗣️","suggest|v":"💡👉","offer|v":"🤲🎁","support|v":"🤝💪","expect|v":"⏳👀","imagine|v":"💭🌈","notice|v":"👀❗","recognise|v":"👀💡","complain|v":"😤💬","arrange|v":"📋✅","manage|v":"🎛️✅","sound|v":"🔊","old|adj":"👴⌛","young|adj":"🌱🧒","fast|adj":"🏃💨","quick|adj":"⏱️⚡","difficult|adj":"😓🧗","hard|adj":"🧱😓","soft|adj":"☁️🧸","beautiful|adj":"🌹✨","pretty|adj":"💐✨","ugly|adj":"👹","nice|adj":"🙂👍","interesting|adj":"🤔✨","famous|adj":"🌟📸","popular|adj":"👥❤️","special|adj":"✨","different|adj":"🍎🍐","same|adj":"🍎🍎","similar|adj":"🍎🍏","false|adj":"❌🤥","correct|adj":"🎯✅","possible|adj":"👍❓","necessary|adj":"🔑❗","open|adj":"🔓✅","closed|adj":"⛔🚪","busy|adj":"📞📋","noisy|adj":"🔊📢","safe|adj":"🛡️🙂","ready|adj":"✅🏁","real|adj":"💎✅","main|adj":"🥇","simple|adj":"🔘","clear|adj":"🔍✨","modern|adj":"📱✨","local|adj":"📍🏘️","international|adj":"🌍🤝","national|adj":"🏛️🚩","usual|adj":"📅🔁","wet|adj":"💧👕","dry|adj":"☀️👕","fresh|adj":"🥬✨","own|adj":"🔑🏠","fine|adj":"🌤️🙂","excellent|adj":"🏆⭐","awful|adj":"😖","proud|adj":"🏅😊","lonely|adj":"🧍🌧️","friendly|adj":"😊🤝","polite|adj":"🎩🙂","rude|adj":"🤬","intelligent|adj":"🧠💡","stupid|adj":"🤦","brave|adj":"🛡️😤","careful|adj":"⚠️👀","patient|adj":"⏳😌","feeling|n":"💭❤️","fear|n":"👻😨","hope|n":"🌈🤞","mood|n":"🙂😐☹️","hobby|n":"🎨🎸","team|n":"👥⚽","concert|n":"🎤🎶","story|n":"📖✨","magazine|n":"📰✨","club|n":"🎶🕺","mobile|adj":"📱🚶","website|n":"🌐🖥️","online|adj":"📶🌐","conversation|n":"💬💬","who|pron":"🧑❓","what|pron":"📦❓","which|pron":"🍎🍐❓","where|adv":"📍❓","why|adv":"❓🤔","how|adv":"⚙️❓","whose|pron":"👜❓","somewhere|adv":"📍❔","everywhere|adv":"📍📍📍","nowhere|adv":"🚫📍","and|conj":"🍎➕🍐","or|conj":"🍎❓🍐","because|conj":"❓➡️💡","neither|det":"🚫🍎🚫🍐","only|adv":"☝️1️⃣","really|adv":"❗✅","alone|adv":"🧍🏝️","perhaps|adv":"🤷❓","probably|adv":"👍🤷","of course|adv":"🙂✅","quickly|adv":"🏃⚡","carefully|adv":"⚠️🤲","easily|adv":"👌✨","especially|adv":"⭐👉","exactly|adv":"📐✅","actually|adv":"💡❗","thing|n":"📦🔧","way|n":"🛤️➡️","reason|n":"❓💡","result|n":"📊✅","beginning|n":"🏁▶️","kind|n":"🔠","type|n":"🔠🔡","truth|n":"✅💬","life|n":"🌱❤️","death|n":"🪦","society|n":"👥🏙️","power|n":"💪⚡","choice|n":"👉🍎🍐","decision|n":"⚖️✅","opinion|n":"💬🤔","advice|n":"💡👂","situation|n":"📍❓","system|n":"⚙️⚙️","process|n":"➡️⚙️➡️","activity|n":"🏃🎨","event|n":"📅🎉","interest|n":"👀✨","difference|n":"🍎↔️🍐","rule|n":"📏📋","noise|n":"🔊💥","plastic|n":"🧴","object|n":"🔷","height|n":"📏⬆️","speed|n":"💨⏱️","area|n":"🗺️📍","memory|n":"📸💭","attention|n":"🎯👀","habit|n":"🔁📅","trouble|n":"😖⚠️","quality|n":"⭐⭐⭐","role|n":"🎭🧑","effect|n":"➡️💥","cause|n":"❓➡️💥","article|n":"📰📝","gate|n":"🚧","fence|n":"🪵🪵","neighbourhood|n":"🏘️🏘️","shelf|n":"🗄️📚","blanket|n":"🛏️🧶","pillow|n":"🛏️☁️","tidy|adj":"🧹✨","iron|n":"👔♨️","hang|v":"🧥🪝","dust|n":"🌫️🧹","jam|n":"🍓🍯","beef|n":"🐄🥩","pork|n":"🐖🥩","recipe|n":"📜🍲","bake|v":"🍞🔥","boil|v":"♨️🍲","mix|v":"🥣🥄","pour|v":"🥛⬇️","slice|n":"🍞🔪","kilo|n":"⚖️ 1 kg","litre|n":"🥛 1 l","metre|n":"📏 1 m","tip|n":"💶🙂","queue|n":"🧍🧍🧍","crowd|n":"👥👥","delay|n":"⏰⚠️","coast|n":"🏖️🌊","cough|n":"😷💨","appointment|n":"📅🩺","journalist|n":"📰✍️","secretary|n":"🧑‍💼📞","cleaner|n":"🧹🧑","musician|n":"🎸🧑","actor|n":"🎬🧑","uniform|n":"👔🎖️","walk|n":"🚶🌳","warn|v":"⚠️📢","prove|v":"🔍✅","competition|n":"🏁🏆","score|n":"🔢⚽","sight|n":"👀🏰","guided tour|n":"🚩👥","tour guide|n":"🚩🧑","excursion|n":"🚌🏞️","guest house|n":"🏡🛏️","receptionist|n":"🛎️🧑","single room|n":"1️⃣🛏️","double room|n":"2️⃣🛏️","check in|phr":"🏨✅","check out|phr":"🧳🚪","balcony|n":"🏢🌇","brochure|n":"📄🗺️","exit|n":"🚪➡️","old town|n":"🏰🏘️","backpacker|n":"🎒🚶","check-in desk|n":"✈️🧾","terminal|n":"🛫🏢","visa|n":"🛂📄","travel agency|n":"🏢✈️","package holiday|n":"📦🏖️","return ticket|n":"🎫🔁","single ticket|n":"🎫➡️","rush hour|n":"🚗🚗🕗","crowded|adj":"🚇👥","breathtaking|adj":"😮🏔️","valley|n":"⛰️🏞️⛰️","cave|n":"🕳️⛰️","lost property|n":"🧳❓","public|adj":"👥🏛️","private|adj":"🔒🏠","for|prep":"🎁➡️🧑","not|adv":"🚫","also|adv":"➕","case|n":"💼❓","in|prep":"@P:in","on|prep":"@P:on","under|prep":"@P:under","above|prep":"@P:above","over|prep":"@P:over","below|prep":"@P:below","behind|prep":"@P:behind","in front of|prep":"@P:front","next to|prep":"@P:next","between|prep":"@P:between","near|prep":"@P:near","far|adv":"@P:far","opposite|prep":"@P:opposite","around|prep":"@P:around","through|prep":"@P:through","into|prep":"@P:into","out of|prep":"@P:outof","across|prep":"@P:across","along|prep":"@P:along","among|prep":"@P:among","towards|prep":"@P:towards","to|prep":"@P:to","from|prep":"@P:from","up|adv":"@P:up","down|adv":"@P:down","inside|adv":"@P:in","outside|adv":"@P:outside","against|prep":"@P:against","with|prep":"@P:with","without|prep":"@P:without","at|prep":"@P:at","away|adv":"@P:away","by|prep":"@P:next","yesterday|adv":"@T:yesterday","today|adv":"@T:today","tomorrow|adv":"@T:tomorrow","now|adv":"@T:now","past|n":"@T:past","future|n":"@T:future","before|prep":"@T:before","after|prep":"@T:after","during|prep":"@T:during","until|prep":"@T:until","since|prep":"@T:since","ago|adv":"@T:ago","soon|adv":"@T:soon","already|adv":"@T:already","yet|adv":"@T:yet","still|adv":"@T:still","then|adv":"@T:then","early|adv":"@T:early","late|adj":"@T:late","recently|adv":"@T:recently","finally|adv":"@T:finally","suddenly|adv":"@T:suddenly","immediately|adv":"@T:immediately","while|conj":"@T:while","just|adv":"@T:recently","always|adv":"@F:7","usually|adv":"@F:5","often|adv":"@F:4","sometimes|adv":"@F:2","never|adv":"@F:0","once|adv":"@F:1","I|pron":"@R:I","you|pron":"@R:you","he|pron":"@R:he","she|pron":"@R:she","it|pron":"@R:it","we|pron":"@R:we","they|pron":"@R:they","me|pron":"@R:me","him|pron":"@R:him","her|pron":"@R:her","us|pron":"@R:us","them|pron":"@R:them","my|det":"@R:my","your|det":"@R:your","his|det":"@R:his","its|det":"@R:its","our|det":"@R:our","their|det":"@R:their","mine|pron":"@R:mine","yours|pron":"@R:yours","myself|pron":"@R:myself","yourself|pron":"@R:yourself","this|det":"@R:this","that|det":"@R:that","these|det":"@R:these","those|det":"@R:those","here|adv":"@R:here","there|adv":"@R:there","all|det":"@Q:all","most|det":"@Q:most","many|det":"@Q:many","much|det":"@Q:much","some|det":"@Q:some","few|det":"@Q:few","less|det":"@Q:less","more|det":"@Q:more","enough|det":"@Q:enough","every|det":"@Q:every","each|det":"@Q:each","both|det":"@Q:both","other|det":"@Q:other","another|det":"@Q:another","any|det":"@Q:any","half|n":"@Q:half","lot|n":"@Q:lot","whole|adj":"@Q:whole","almost|adv":"@Q:almost","nearly|adv":"@Q:nearly","nothing|pron":"@Q:nothing","everything|pron":"@Q:everything","something|pron":"@Q:something","anything|pron":"@Q:anything","nobody|pron":"@Q:nobody","everyone|pron":"@Q:everyone","everybody|pron":"@Q:everybody","someone|pron":"@Q:someone","somebody|pron":"@Q:somebody","anyone|pron":"@Q:anyone","four|num":"@N:4","five|num":"@N:5","six|num":"@N:6","seven|num":"@N:7","eight|num":"@N:8","nine|num":"@N:9","eleven|num":"@N:11","twelve|num":"@N:12","twenty|num":"@N:20","thirty|num":"@N:30","thousand|num":"@N:1000","million|num":"@N:1M","Monday|n":"@D:1","Tuesday|n":"@D:2","Wednesday|n":"@D:3","Thursday|n":"@D:4","Friday|n":"@D:5","Saturday|n":"@D:6","Sunday|n":"@D:7","January|n":"@M:1","grey|adj":"@C:#9AA0A6","pink|adj":"@C:#F4A6C1","big|adj":"@S:big","small|adj":"@S:small","large|adj":"@S:large","long|adj":"@S:long","short|adj":"@S:short","tall|adj":"@S:tall","high|adj":"@S:high","low|adj":"@S:low","wide|adj":"@S:wide","narrow|adj":"@S:narrow","deep|adj":"@S:deep","thick|adj":"@S:thick","thin|adj":"@S:thin","fat|adj":"@S:fat","huge|adj":"@S:huge","tiny|adj":"@S:tiny","full|adj":"@S:full","empty|adj":"@S:empty","top|n":"@B:top","bottom|n":"@B:bottom","middle|n":"@B:middle","side|n":"@B:side","front|n":"@B:front","floor|n":"@B:floor"};
+/* the small pictures of the core words: DATA.WPIC (pic/w/). wp(v) = [file, clear at small size, words seen in it too].
+   When a picture cannot be loaded (offline, not saved yet) the emoji, the pictogram or the Bulgarian word stands in its place */
+const wp=v=>v&&DATA.WPIC?DATA.WPIC[v.en+'|'+v.pos]:null;
+function wImg(v,cls){
+  const e=document.createElement('img');e.className='wph'+(cls?' '+cls:'');e.alt='';e.decoding='async';e.draggable=false;e.width=400;e.height=478;
+  e.addEventListener('error',()=>{const t=picEm(v)||Object.assign(document.createElement('span'),{className:'wpt',textContent:v.bg});e.replaceWith(t)});
+  e.src='pic/w/'+wp(v)[0]+'.webp';return e;
+}
+/* big places (cards, lessons) show the picture first; the thin list rows keep the emoji */
 function picOf(v,big){
   if(!v)return null;
+  const w=wp(v);if(w&&big)return wImg(v);
+  return picEm(v)||(w?wImg(v,'sm'):null);
+}
+function picEm(v){
   if(v.em)return document.createTextNode(v.em);
   const p=PICTO[v.en+'|'+v.pos];if(!p)return null;
   const sp=document.createElement('span');
@@ -282,6 +295,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',flush);
 const okLv=()=>true;   // one single level
 const V=DATA.V.map(v=>({en:v[0],bg:v[1],pos:v[2],l:v[3],em:v[4],t:v[5]}));
+/* v.ph: has a picture that is clear at small size · v.g: can be shown in the picture games (picture or emoji) */
+V.forEach(v=>{const w=wp(v);v.ph=!!(w&&w[1]);v.g=v.ph||!!v.em});
 /* the number of different words (a word with two meanings, like „watch", is one word) */
 /* the course's goal: the 1,200 core words (DATA.CORE). V keeps every word for the road; VC is the core */
 const CORE=new Set(DATA.CORE||V.map(v=>v.en)),VC=V.filter(v=>CORE.has(v.en));
@@ -297,6 +312,24 @@ function clash(a,b){
   if(a===b)return true;if(SYN.has(a)&&SYN.get(a).has(b))return true;
   const A=sensesOf(a),B=sensesOf(b);for(const x of A)if(B.has(x))return true;return false;
 }
+/* two words whose pictures must not stand in one task: the same picture or emoji, one is also seen in the picture of the other, or clashing words */
+const picKey=v=>v.ph?'#'+wp(v)[0]:v.em;
+const wSees=(a,b)=>a.ph&&wp(a)[2].split('|').includes(b.en);
+const picClash=(a,b)=>a.en===b.en||picKey(a)===picKey(b)||(!!a.em&&a.em===b.em)||wSees(a,b)||wSees(b,a)||clash(a.en,b.en);
+/* up to n words from cand whose pictures go together (and with those in „with") */
+function picPick(cand,n,withs){
+  const out=[];for(const v of shuffle(cand)){if(out.length>=n)break;if([...(withs||[]),...out].some(x=>picClash(x,v)))continue;out.push(v)}
+  return out;
+}
+/* a board of n: all pictures or all emoji when there are enough of them, else mixed */
+function picBoard(cand,n,ph){
+  const a=picPick(cand.filter(v=>v.ph===ph),n);if(a.length>=n)return a;
+  const b=picPick(cand.filter(v=>v.ph!==ph),n);if(b.length>=n)return b;
+  return picPick(cand,n);
+}
+const gamePic=v=>v.ph?wImg(v):document.createTextNode(v.em||'');
+/* a board of given words: a picture that shows another word of the board too gives way to the emoji */
+function boardPic(v,all){return v.ph&&v.em&&all.some(x=>x!==v&&(wSees(v,x)||(x.ph&&wp(x)[0]===wp(v)[0])))?document.createTextNode(v.em):gamePic(v)}
 /* stricter: words with exactly the same translation, or listed synonyms – accepted as right answers when typed */
 const altsOf=w=>{const b=(byEn[w]||[]).map(v=>v.bg);return [...new Set(V.filter(v=>v.en!==w&&(b.includes(v.bg)||(SYN.has(w)&&SYN.get(w).has(v.en)))).map(v=>v.en))]};
 const bgOf=w=>(byEn[w]&&byEn[w][0].bg)||DATA.GL[w]||'';
@@ -579,7 +612,7 @@ function boardDone(host,tab,correct,errors,missed,again){
 function gPics(p){
   p.append(...head('Думи и картинки','Свържете всяка английска дума с картинката ѝ.',
     '<b>Как се играе:</b> докоснете блокче с дума, после картинката, която му съответства. Под всяка вярна картинка се появява преводът на български.'));
-  const themes=DATA.T.map((t,i)=>[i,t[1]]).filter(([i])=>V.some(v=>v.t===i&&v.em&&okLv(v.l)));
+  const themes=DATA.T.map((t,i)=>[i,t[1]]).filter(([i])=>V.some(v=>v.t===i&&v.g&&okLv(v.l)));
   const th=opt('picT','all');
   const sel=h('select',{id:'picT','aria-label':'Тема'},h('option',{value:'all'},'Всички теми'),themes.map(([i,n])=>h('option',{value:i},n)));
   sel.value=String(th);if(sel.selectedIndex<0)sel.value='all';
@@ -592,17 +625,15 @@ function gPics(p){
     const pick=R.words.map(i=>V[i]).filter(Boolean);
     matchBoard(area,{pics:true,showSub:opt('picBg',false),pre:R.done,errs0:R.errs,
       onMatch:id=>{R.done.push(id)},onErr:(w,e)=>{R.errs=e;if(w)R.missed.push(w)},
-      left:pick.map((v,i)=>({id:'p'+i,word:v.en,sub:v.bg,node:s=>s.append(h('span',{class:'pic','aria-label':'картинка'},v.em))})),
+      left:pick.map((v,i)=>({id:'p'+i,word:v.en,sub:v.bg,node:s=>s.append(h('span',{class:'pic','aria-label':'картинка'},boardPic(v,pick)))})),
       blocks:pick.map((v,i)=>({id:'p'+i,label:v.en,sub:v.bg})),
       onDone:e=>{rb.replaceChildren();boardDone(area,'pics',pick.length,e,R.missed,play)}});
   };
   const play=()=>{
     area.replaceChildren();rb.replaceChildren();
-    let cand=VC.filter(v=>v.em&&okLv(v.l)&&(sel.value==='all'||v.t==+sel.value));
-    if(cand.length<4)cand=VC.filter(v=>v.em&&okLv(v.l));
-    // unique emoji & unique word
-    const seenE=new Set(),seenW=new Set(),pick=[];
-    for(const v of shuffle(cand)){if(seenE.has(v.em)||seenW.has(v.en))continue;seenE.add(v.em);seenW.add(v.en);pick.push(v);if(pick.length===6)break}
+    let cand=VC.filter(v=>v.g&&okLv(v.l)&&(sel.value==='all'||v.t==+sel.value));
+    if(cand.length<4)cand=VC.filter(v=>v.g&&okLv(v.l));
+    const pick=picBoard(cand,6,Math.random()<.6);
     const R={kind:'board',words:pick.map(v=>VIX.get(v)),done:[],errs:0,missed:[]};
     S.run.pics=R;save();renderTabs();board(R);
   };
@@ -754,7 +785,7 @@ function specOf(k){
   return null;
 }
 function rWord(v,q,score,next){
-  q.append(h('div',{class:'meta'},h('span',{class:'tag'},v.l)),h('div',{class:'sent'},'Как е на английски ',h('b',null,`„${v.bg}"`),'?'),v.em?h('div',{style:'font-size:44px'},v.em):null);
+  q.append(h('div',{class:'meta'},h('span',{class:'tag'},v.l)),h('div',{class:'sent'},'Как е на английски ',h('b',null,`„${v.bg}"`),'?'),wp(v)?h('div',{class:'wq'},wImg(v)):v.em?h('div',{style:'font-size:44px'},v.em):null);
   const others=sample(V.filter(x=>x.pos===v.pos&&x.en!==v.en&&!clash(x.en,v.en)),3).map(x=>x.en);
   answerUI(q,{options:[v.en,...others],answer:v.en,typed:false,gapEl:h('span'),onAnswer:ok=>{
     score(ok);rec(v.en,ok);
@@ -1826,18 +1857,19 @@ const next1=(q,next)=>{q.append(h('button',{class:'btn rose',onclick:next},'На
 
 /* 2. hear the word, tap the picture */
 function rLp(sp,q,score,next){
-  const v=byEn[sp.w]&&byEn[sp.w].find(x=>x.em);if(!v)throw 0;
+  const v=byEn[sp.w]&&byEn[sp.w].find(x=>x.g);if(!v)throw 0;
   q.classList.add('lq');q.append(h('div',{class:'task'},'Чуйте думата и докоснете нейната картинка.'));
   const pl=lPlayer(q,()=>v.en);
-  let pool=V.filter(x=>x.em&&x.em!==v.em&&x.en!==v.en&&x.t!==v.t&&okLv(x.l));if(pool.length<5)pool=V.filter(x=>x.em&&x.em!==v.em&&x.en!==v.en);
-  const seen=new Set([v.em]),opts=[v];for(const x of shuffle(pool)){if(seen.has(x.em))continue;seen.add(x.em);opts.push(x);if(opts.length===6)break}
-  const grid=h('div',{class:'lgrid'});let done=false;
-  shuffle(opts).forEach(x=>{const b=h('button',{class:'tile lpic',type:'button','aria-label':'картинка'},x.em);b._v=x;
+  /* all six are pictures or all six are emoji, so the kind of drawing does not give the answer away */
+  const opts=[v];
+  for(const f of [x=>x.ph===v.ph&&x.t!==v.t,x=>x.ph===v.ph])if(opts.length<6)opts.push(...picPick(V.filter(x=>x.g&&f(x)&&okLv(x.l)),6-opts.length,opts.slice()));
+  const grid=h('div',{class:'lgrid'+(v.ph?' ph':'')});let done=false;
+  shuffle(opts).forEach(x=>{const b=h('button',{class:'tile lpic',type:'button','aria-label':'картинка'},gamePic(x));b._v=x;
     b.addEventListener('click',()=>{if(done)return;done=true;const ok=x===v;
       grid.querySelectorAll('.tile').forEach(t=>{t.disabled=true;if(t._v===v)t.classList.add('ok')});if(!ok)b.classList.add('bad');
       score(ok);rec(v.en,ok,'§Lp|'+v.en);pl.unlock();
-      q.append(h('div',{class:'fb '+(ok?'ok':'bad')},h('span',{class:'h'},ok?'Вярно!':'Не съвсем.'),h('span',null,v.em+' ',h('b',null,v.en),' = '+v.bg),
-        ok?null:h('span',{class:'tr'},`Вие избрахте ${x.em} (${x.bg}).`)));next1(q,next)});
+      q.append(h('div',{class:'fb '+(ok?'ok':'bad')},h('span',{class:'h'},ok?'Вярно!':'Не съвсем.'),h('span',null,v.ph?'':v.em+' ',h('b',null,v.en),' = '+v.bg),
+        ok?null:h('span',{class:'tr'},`Вие избрахте ${x.ph?'„'+x.bg+'“':x.em+' ('+x.bg+')'}.`)));next1(q,next)});
     grid.append(b)});
   q.append(grid);
 }
@@ -1988,7 +2020,7 @@ const LSKIP=['lp','lm','ln','ld','lf'];   // listening tasks that can be skipped
 Object.assign(KINDS,{lp:'Чуй и посочи',lm:'Слушане · Чуй разликата',ln:'Слушане · Числа, часове, цени',ld:'Слушане · Диктовка',lf:'Слушане · Чуй определението'});
 function lSpec(k){
   const x=k.slice(2).split('|');
-  if(x[0]==='p')return byEn[x[1]]&&byEn[x[1]].some(v=>v.em)?{k:'lp',w:x[1]}:null;
+  if(x[0]==='p')return byEn[x[1]]&&byEn[x[1]].some(v=>v.g)?{k:'lp',w:x[1]}:null;
   if(x[0]==='m')return MP[+x[1]]?{k:'lm',i:+x[1],j:+x[2]?1:0}:null;
   if(x[0]==='n')return x.length>=3&&LNN[x[1]]?{k:'ln',t:x[1],a:x[2],c:x[3]||''}:null;
   if(x[0]==='d')return DATA.F[+x[1]]?{k:'ld',i:+x[1]}:null;
@@ -1996,7 +2028,7 @@ function lSpec(k){
   return null;
 }
 function lDescribe(sp){
-  if(sp.k==='lp'){const v=byEn[sp.w].find(x=>x.em)||byEn[sp.w][0];return {a:sp.w,b:'Слушане · '+v.bg}}
+  if(sp.k==='lp'){const v=byEn[sp.w].find(x=>x.g)||byEn[sp.w][0];return {a:sp.w,b:'Слушане · '+v.bg}}
   if(sp.k==='lm'){const m=MP[sp.i];return {a:m[0]+' / '+m[1],b:`Слушане · чухте „${m[sp.j]}"`}}
   if(sp.k==='ln')return {a:lnShow(sp),b:'Слушане · '+(LNN[sp.t]||'')};
   if(sp.k==='ld'){const f=DATA.F[sp.i];return {a:f[2].replace('___',f[3]),b:'Диктовка'}}
@@ -2034,7 +2066,7 @@ function rPb(sp,q,score,next){
   const hold=h('div',{style:'width:100%;text-align:left'});q.append(hold);
   /* on the road (sp.r) the words are new: the Bulgarian is shown and one slip is allowed */
   matchBoard(hold,{pics:true,showSub:!!sp.r,
-    left:pick.map((v,i)=>({id:'p'+i,word:v.en,sub:v.bg,node:s=>s.append(h('span',{class:'pic','aria-label':'картинка'},v.em))})),
+    left:pick.map((v,i)=>({id:'p'+i,word:v.en,sub:v.bg,node:s=>s.append(h('span',{class:'pic','aria-label':'картинка'},boardPic(v,pick)))})),
     blocks:pick.map((v,i)=>({id:'p'+i,label:v.en,sub:v.bg})),
     onDone:e=>{const ok=e===0||(!!sp.r&&e===1);score(ok);q.append(h('div',{class:'fb '+(ok?'ok':'bad')},h('span',{class:'h'},e===0?'Всички картинки са свързани без грешка!':ok?'Добре! Само един грешен опит.':`Готово. Грешни опити: ${e}.`)));next1(q,next)}});
 }
@@ -2097,7 +2129,7 @@ function gPicsMix(p){
   p.append(...head('Думи и картинки','Свържете английските думи с картинките им, разпознайте ги на слух и упражнете думите на една тема от картата на темите.',
     '<b>Как се играе:</b> задачите идват сами, в реда от бележката отдолу. „Свържи" и „Чуй и посочи" идват по 2 пъти, после следва картата. <b>Свържи</b>: докоснете блокче с дума, после картинката. <b>Чуй и посочи</b>: чувате дума и докосвате нейната картинка – можете да я чуете колкото пъти искате. <b>Карта на темите</b>: изберете спирка (тема) и минете през картите ѝ – плъзнете надясно за „знам", наляво за „не знам", нагоре, за да чуете думата.'));
   const ch=chainNote(PCHAIN,'Върви автоматично. „Свържи" и „Чуй и посочи" идват по 2 пъти, после следва картата на темите.');p.append(ch.box);
-  const themes=DATA.T.map((t,i)=>[i,t[1]]).filter(([i])=>V.some(v=>v.t===i&&v.em&&okLv(v.l)));
+  const themes=DATA.T.map((t,i)=>[i,t[1]]).filter(([i])=>V.some(v=>v.t===i&&v.g&&okLv(v.l)));
   const sel=h('select',{id:'picT','aria-label':'Тема'},h('option',{value:'all'},'Всички теми'),themes.map(([i,n])=>h('option',{value:i},n)));
   sel.value=String(opt('picT','all'));if(sel.selectedIndex<0)sel.value='all';
   sel.addEventListener('change',()=>{setOpt('picT',sel.value);delete S.run.pics;save();renderTabs();renderPanel()});
@@ -2109,13 +2141,13 @@ function gPicsMix(p){
   const play=()=>{
     rb.replaceChildren();
     if(redoGate(area,'pics',play)){refresh();return}
-    let cand=VC.filter(v=>v.em&&okLv(v.l)&&!v.en.includes(' ')&&(sel.value==='all'||v.t==+sel.value));
-    if(cand.length<12)cand=VC.filter(v=>v.em&&okLv(v.l)&&!v.en.includes(' '));
-    const seenE=new Set(),seenW=new Set(),pick=[];
-    for(const v of shuffle(cand)){if(seenE.has(v.em)||seenW.has(v.en))continue;seenE.add(v.em);seenW.add(v.en);pick.push(v);if(pick.length===14)break}
+    let cand=VC.filter(v=>v.g&&okLv(v.l)&&!v.en.includes(' ')&&(sel.value==='all'||v.t==+sel.value));
+    if(cand.length<12)cand=VC.filter(v=>v.g&&okLv(v.l)&&!v.en.includes(' '));
+    /* one board of pictures, one of emoji (when the theme has enough of both), then two words to hear */
     const B=x=>({k:'pb',w:x.map(v=>VIX.get(v))});
-    const ls=(pick.length>=14?pick.slice(12,14):sample(pick,2)).map(v=>({k:'lp',w:v.en}));
-    const items=[B(pick.slice(0,6)),B(pick.slice(6,12)),...ls,{k:'map'}];
+    const b1=picBoard(cand,6,true),b2=picBoard(cand.filter(v=>!b1.includes(v)),6,false),used=[...b1,...b2];
+    const rest=cand.filter(v=>!used.some(x=>x.en===v.en)),ls=sample(rest.length>=2?rest:used,2).map(v=>({k:'lp',w:v.en}));
+    const items=[B(b1),...(b2.length>=3?[B(b2)]:[]),...ls,{k:'map'}];
     lastItems=items;startQuiz(area,'pics',items,play);if(S.run.pics){S.run.pics.ch=3;save()}refresh();
   };
   if(S.run.pics&&S.run.pics.kind==='quiz'){rb.replaceChildren(resumeBar('pics',play));resumeQuiz(area,'pics',play)}
@@ -2953,11 +2985,11 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   /* ---------- 1.2 Днес: one button builds a ~5-minute round ---------- */
   function newWords(n){
     const f=first100Next(n);if(f.length>=n)return f;            // First 100 first, every day, until learned
-    const seenE=new Set(f.filter(v=>v.em).map(v=>v.em)),out=[...f];const fset=new Set(f.map(v=>v.en));
+    const seenE=new Set(f.filter(v=>v.g).map(picKey)),out=[...f];const fset=new Set(f.map(v=>v.en));
     const cand=VC.filter(v=>S.w[v.en]===undefined&&!S.sr[v.en]&&!v.en.includes(' ')&&byEn[v.en][0]===v&&!fset.has(v.en));
     const lv1=cand.filter(v=>v.l===LV[0]),pool=(lv1.length>=n?lv1:cand);
-    const withEm=pool.filter(v=>v.em),src=(withEm.length>=n?withEm:pool).slice(0,40);
-    for(const v of shuffle(src)){if(out.length>=n)break;if(v.em&&seenE.has(v.em))continue;if(v.em)seenE.add(v.em);out.push(v)}
+    const withEm=pool.filter(v=>v.g),src=(withEm.length>=n?withEm:pool).slice(0,40);
+    for(const v of shuffle(src)){if(out.length>=n)break;if(v.g&&seenE.has(picKey(v)))continue;if(v.g)seenE.add(picKey(v));out.push(v)}
     return out;
   }
   /* Днес: a 30-task round. Reviews and new words first, the rest from every task type, spread out */
@@ -2973,7 +3005,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     let nv=0;try{nv=(TTS.v&&TTS.v.length)||speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).length}catch(e){}
     const canHear=!!(TTS&&TTS.ok&&nv);
     const nw=newWords(CB()?2:BIG?3:newPerDay());
-    const core=rev.length+nw.length+(canHear?nw.filter(v=>v.em).length:0);   // a hear-and-point intro exists only for words with a picture
+    const core=rev.length+nw.length+(canHear?nw.filter(v=>v.g).length:0);   // a hear-and-point intro exists only for words with a picture
     return {rev,nw,canHear,mixN:Math.max(0,TN()-core),due:due.length,miss:extra.length};
   }
   const kindOf=sp=>sp.k==='pair'?'syn':sp.k;
@@ -2982,8 +3014,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
     const add=sp=>{if(!sp)return;if(!canHear&&LISTEN.includes(sp.k))return;const key=JSON.stringify(sp);if(sp.k!=='mean'&&sp.k!=='cat'&&seen.has(key))return;seen.add(key);pool.push(sp)};
     for(let r=0;r<4&&pool.length<n+10;r++){
       try{chainItems().forEach(add)}catch(e){}
-      try{const pics=shuffle(V.filter(v=>v.em&&!v.en.includes(' '))),ue=new Set(),pk=[];
-        for(const v of pics){if(ue.has(v.em))continue;ue.add(v.em);pk.push(v);if(pk.length===6)break}
+      try{const pk=picBoard(V.filter(v=>v.g&&!v.en.includes(' ')),6,r%2===0);
         if(pk.length===6)add({k:'pb',w:pk.map(v=>VIX.get(v))})}catch(e){}
       try{const sc=sample(scenesOk(),1)[0];if(sc)add({k:'scene',s:sc[0]})}catch(e){}
     }
@@ -2996,7 +3027,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   window.__todayItems=()=>todayItems();
   function todayItems(){
     const P=todayPlan();
-    const intro=P.canHear?P.nw.filter(v=>v.em).map(v=>({k:'lp',w:v.en})):[];
+    const intro=P.canHear?P.nw.filter(v=>v.g).map(v=>({k:'lp',w:v.en})):[];
     const recall=P.nw.map(v=>({k:'word',w:v.en}));
     const rev=shuffle(P.rev),core=[];
     const L=Math.max(intro.length,rev.length,recall.length+1);
@@ -5365,12 +5396,12 @@ function baiSVG(mood,lvl){
     const f=sample(D,1)[0];if(f)out.push({k:'lf',i:f[1]});else if(d[1])out.push({k:'ld',en:d[1][0],bg:d[1][1]});
     return out;
   }
-  const vix=w=>V.findIndex(v=>v.en===w&&v.em);
-  function picXt(words,n){const ix=words.map(vix).filter(i=>i>=0);return ix.length>=3?[{k:'pb',w:sample(ix,Math.min(n,ix.length))}]:[]}
+  const vix=w=>V.findIndex(v=>v.en===w&&v.g);
+  function picXt(words,n){const ix=words.map(vix).filter(i=>i>=0);if(ix.length<3)return [];const pk=picPick(ix.map(i=>V[i]),n);return [{k:'pb',w:pk.length>=3?pk.map(v=>V.indexOf(v)):sample(ix,Math.min(n,ix.length))}]}
   function xtFor(L){
     const c=L.code,out=[];
     try{
-      if(L.nw){out.push(...picXt(L.items.map(it=>it.en),6));sample(L.items.filter(it=>it.v&&it.v.em),2).forEach(it=>out.push({k:'lp',w:it.en}))}
+      if(L.nw){out.push(...picXt(L.items.map(it=>it.en),6));sample(L.items.filter(it=>it.v&&it.v.g),2).forEach(it=>out.push({k:'lp',w:it.en}))}
       if(L.kind==='word'&&L.items)out.push(...wordXt(L).slice(0,L.nw?1:3));
       if(c==='T:nums')shuffle([2,3,4,5,6,7,8,9]).slice(0,2).forEach(n=>out.push({k:'ln',t:'num',a:String(n)}));
       if(L.kind==='fn'||L.kind==='gram')out.push(...gramXt(c));
@@ -7009,9 +7040,11 @@ navigator.serviceWorker.ready.then(function(r){
     var R=window.__REE;if(!R||!R.eps||!r.active)return;
     var urls=Object.keys(R.eps).map(function(k){return R.eps[k].a}).filter(Boolean);
     if(urls.length)r.active.postMessage({type:'cacheAudio',urls:urls});
-    /* the pictures of „Живи картини" (about 17 MB), the same way */
+    /* the pictures of „Живи картини" (about 18 MB), the same way */
     fetch('scn-photos.js').then(function(x){return x.text()}).then(function(t){var u=[],m,re=/"f":"([a-z]+-\d+)"/g,first={};
       while((m=re.exec(t))){u.push('pic/'+m[1]+'.webp');var pl=m[1].replace(/-\d+$/,'');if(!first[pl]){first[pl]=1;u.push('pic/t/'+m[1]+'.webp')}}
+      /* the small pictures of the words (about 6 MB) */
+      try{Object.keys(DATA.WPIC||{}).forEach(function(k){var f='pic/w/'+DATA.WPIC[k][0]+'.webp';if(u.indexOf(f)<0)u.push(f)})}catch(e){}
       if(u.length&&r.active)r.active.postMessage({type:'cacheAudio',urls:u})}).catch(function(){});
   }catch(e){}};
   setTimeout(go,8000);

@@ -1306,7 +1306,7 @@ G:[
       if(o.length<N)o=[...o,...pick(ord,N-o.length,used)];return shuffle(o).slice(0,N)}
     if(k==='d')return (DLGU[u]||[]).map(id=>DATA.G.findIndex(g=>g.id===id)).filter(i=>i>=0).map(i=>({k:'dlg',i}));
     if(k==='v')return ((ZD.W&&ZD.W.m[u])||[]).map(ws=>({k:'mean',ws}));
-    if(k==='p'){const P=ZD.W&&ZD.W.p[u];if(!P)return [];const vi=w=>V.findIndex(v=>v.en===w&&v.em);
+    if(k==='p'){const P=ZD.W&&ZD.W.p[u];if(!P)return [];const vi=w=>V.findIndex(v=>v.en===w&&v.g);
       const B=P.b.map(ws=>({k:'pb',w:ws.map(vi).filter(i=>i>=0),r:1})).filter(x=>x.w.length>=3);
       const L=sample(P.b.flat().filter(w=>vi(w)>=0),3).map(w=>({k:'lp',w}));return [...B,...L]}
     return [];
