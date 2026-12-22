@@ -2533,3 +2533,28 @@ li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:
 .mastersec .typerow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mastersec .mcode{flex:1;min-width:120px;font-size:18px;letter-spacing:.3em;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,#ddd);background:var(--card,#fff);color:inherit}
 .mastersec .mmsg{min-height:1.2em;margin:6px 0 0;color:var(--bad,#c0392b);font-size:14px}
+
+/* ---------- the small pictures of the words (pic/w/, 400 x 478) ---------- */
+.wph{display:block;width:auto;height:auto;max-width:100%;aspect-ratio:400/478;object-fit:cover;border-radius:12px;background:#f6f0e2;user-select:none;-webkit-user-drag:none}
+.wph.sm{height:34px;width:28px;border-radius:5px}
+.wpt{font-size:15px;line-height:1.2;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+.slot .pic:has(.wph){width:100%;max-width:150px}
+.slot .pic .wph{width:100%}
+.slots.pics:has(.wph){grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.slots.pics:has(.wph) .slot{padding:6px}
+.tile.lpic:has(.wph){padding:4px}
+.lgrid.ph .tile.lpic{aspect-ratio:auto;padding:4px}
+.lgrid.ph .tile.lpic .wph{width:100%}
+.wq .wph{height:clamp(120px,24vh,190px)}
+.fcard .fe:has(.wph){min-height:0}
+.fcard .fe:has(.wph){flex:0 0 auto}
+.fcard .fe .wph{height:clamp(110px,19vh,150px)}
+.mpic .wph{height:clamp(140px,27vh,230px)}
+.wc .wcp .wph{height:86px;border-radius:9px}
+.mrow .me .wph{margin:0 auto}
+@media (max-width:620px){
+  .slots.pics:has(.wph){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .slots.pics:has(.wph) .slot{padding:4px;gap:3px;min-width:0}
+  .slots.pics:has(.wph) .slot .ans{font-size:14px;overflow-wrap:anywhere}
+  .slots.pics:has(.wph) .slot .bg{font-size:11.5px;overflow-wrap:anywhere}
+}
