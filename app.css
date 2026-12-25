@@ -2635,3 +2635,11 @@ li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:
 .cjtab td:last-child{color:var(--muted);font-weight:400}
 .cjtab tr.done td:first-child::before{content:"✓ ";color:var(--ok)}
 .cjn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-size:13px;font-weight:700}
+.cjsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cjsteps li{display:grid;gap:1px;text-align:center;border:2px dashed var(--line);border-radius:12px;padding:8px 4px;color:var(--muted);align-content:center}
+.cjsteps li b{font-size:13.5px;line-height:1.2}
+.cjsteps li small{font-size:11px;line-height:1.25}
+.cjsteps li.now{border-style:solid;border-color:var(--rose);background:var(--rose-soft);color:var(--ink)}
+.cjsteps li.past{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.cjstepsec{scroll-margin-top:12px}
+@media(max-width:380px){.cjsteps li small{display:none}}

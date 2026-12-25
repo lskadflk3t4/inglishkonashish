@@ -1,9 +1,9 @@
 /* ===== „Спрегни глагола" – една игра в Упражнения (не е на пътя) =====
-   Човек сам избира едно време (Present Simple · Present Continuous · Past Simple · Past Continuous · Future will · Future going to)
-   и вид изречение (положително · отрицателно · въпрос). После спряга един глагол за всички лица и числа.
+   Човек сам избира едно време (Present Simple · Present Continuous · Past Simple · Past Continuous · Future will · Future going to).
+   Всеки глагол минава сам през три стъпки – положително, отрицателно, въпрос – за всички лица и числа (I, you, he, she, it, we, you, they).
    120-те най-чести глагола от банката с думи (DATA.V): 60 неправилни и 60 правилни.
    Без be и can и без глаголи, които не се използват в -ing времена (know, want, like, need…).
-   Напредъкът е в S.cj = {t:време, m:вид, ok:{'време+вид:глагол':брой пъти 6 от 6, 'f3:глагол':…}, f:филтър, d:упражнение}.
+   Напредъкът е в S.cj = {t:време, ok:{'време:глагол':брой пъти без грешка в трите стъпки, 'f3:глагол':…}, f:филтър, d:упражнение}.
    Второ упражнение (d='f3'): трите форми на 60-те неправилни глагола (go – went – gone). Нищо друго от програмата не се пипа. */
 (function(){
   if(typeof S==='undefined'||typeof panelLayer!=='function')return;
@@ -24,8 +24,9 @@
 
   /* лица: [английски, български, am/is/are, кратко, was/were, do/does] */
   const P=(en,bg,be,ct,was)=>({en,bg,be,ct,was,doo:be==='is'?'does':'do',third:be==='is'});
-  const THIRD=[P('He','той','is',"'s",'was'),P('She','тя','is',"'s",'was')];
-  const persons=()=>[P('I','аз','am',"'m",'was'),P('You','ти','are',"'re",'were'),THIRD[Math.floor(Math.random()*2)],P('We','ние','are',"'re",'were'),P('You','вие','are',"'re",'were'),P('They','те','are',"'re",'were')];
+  const HE=P('He','той','is',"'s",'was'),THEY=P('They','те','are',"'re",'were');
+  /* всички лица и числа: 5 в единствено (he, she, it отделно) и 3 в множествено */
+  const persons=()=>[P('I','аз','am',"'m",'was'),P('You','ти','are',"'re",'were'),HE,P('She','тя','is',"'s",'was'),P('It','то','is',"'s",'was'),P('We','ние','are',"'re",'were'),P('You','вие','are',"'re",'were'),THEY];
   /* шестте времена: [ключ, английско име, българско име, кога се използва] */
   const TENSES=[
     ['ps','Present Simple','Сегашно просто','всеки ден, обикновено'],
@@ -79,11 +80,11 @@
 
   /* ---------------- state ---------------- */
   const st=()=>{if(!S.cj||typeof S.cj!=='object')S.cj={};if(!S.cj.ok||typeof S.cj.ok!=='object')S.cj.ok={};
-    if(!TENSES.some(t=>t[0]===S.cj.t))S.cj.t='ps';if(!MODES.some(m=>m[0]===S.cj.m))S.cj.m='pos';return S.cj};
+    if(!TENSES.some(t=>t[0]===S.cj.t))S.cj.t='ps';return S.cj};
   const $p=()=>document.getElementById('panel');
   const goT=k=>{S.tab=k;save();renderTabs();renderPanel();try{window.scrollTo({top:0,behavior:'auto'})}catch(e){}};
   const pool=()=>{const f=st().f;return VERBS.filter(v=>f==='irr'?v.irr:f==='reg'?!v.irr:true)};
-  const key=b=>{const s=st();return s.t+s.m+':'+b};
+  const key=b=>st().t+':'+b;
   const doneN=()=>VERBS.filter(v=>st().ok[key(v.b)]).length;
   const everN=()=>{const set=new Set(Object.keys(st().ok).map(k=>k.split(':')[1]));return VERBS.filter(v=>set.has(v.b)).length};
   let CUR=null,LAST=null,RETRY=[];          // текущата задача; сгрешените се връщат след 3 глагола
@@ -95,18 +96,18 @@
       const src=fresh.length?fresh:PL.filter(x=>x.b!==LAST);
       /* първо по-честите: избира се от първите няколко непознати */
       const top=fresh.length?src.slice(0,8):src;v=top[Math.floor(Math.random()*top.length)]||PL[0]}
-    LAST=v.b;CUR={v,ps:persons(),checked:false};
+    LAST=v.b;CUR={v,ps:persons(),checked:false,step:0,miss:false};
   }
 
   /* ---------------- screen ---------------- */
   function draw(p){
     const s=st();if(!CUR||!pool().includes(CUR.v))nextTask();
     CUR.checked=false;
-    const {v,ps}=CUR,T=TENSES.find(t=>t[0]===s.t),M=MODES.find(m=>m[0]===s.m),isQ=s.m==='q';
-    const pick=(k,val)=>{s[k]=val;RETRY=[];save();renderPanel()};
+    const {v,ps}=CUR,T=TENSES.find(t=>t[0]===s.t),M=MODES[CUR.step]||MODES[0],mode=M[0],isQ=mode==='q',N=ps.length;
+    const pick=(k,val)=>{s[k]=val;RETRY=[];CUR.step=0;CUR.miss=false;save();renderPanel()};
     p.append(h('button',{type:'button',class:'backpill',onclick:()=>goT('games')},h('span',{'aria-hidden':'true'},'‹'),'Упражнения'));
     const F3=s.d==='f3';
-    p.append(...head('Спрегни глагола',F3?'Неправилните глаголи имат три форми, които се учат наизуст. Напишете 2-рата и 3-тата форма и натиснете „Провери".':'Изберете време и вид изречение. После напишете глагола за всички лица и натиснете „Провери".'));
+    p.append(...head('Спрегни глагола',F3?'Неправилните глаголи имат три форми, които се учат наизуст. Напишете 2-рата и 3-тата форма и натиснете „Провери".':'Изберете време. Всеки глагол минава сам през три стъпки: положително, отрицателно и въпрос. Напишете формите за всички лица и натиснете „Провери".'));
     const root=h('div',{class:'cj'});
     root.append(h('div',{class:'cjdrills',role:'group','aria-label':'Упражнение'},[['conj','✍️','Спрягане','всички лица в едно време'],['f3','🔱','Трите форми','60 неправилни глагола']].map(([k,ic,t,d])=>
       h('button',{type:'button',class:'cjt','aria-pressed':(F3?'f3':'conj')===k?'true':'false',onclick:()=>{s.d=k;save();renderPanel()}},h('b',null,ic+' '+t),h('small',null,d)))));
@@ -114,33 +115,33 @@
     root.append(h('details',{class:'cjhelp'},h('summary',null,'❓ Как се играе'),
       h('ol',null,
         h('li',null,h('b',null,'1. Време:'),' изберете едно от шестте времена.'),
-        h('li',null,h('b',null,'2. Вид изречение:'),' положително (той ходи), отрицателно (той не ходи) или въпрос (ходи ли той?).'),
-        h('li',null,'Виждате един глагол и шест лица: аз, ти, той / тя, ние, вие, те.'),
+        h('li',null,h('b',null,'2. Три стъпки:'),' с всеки глагол правите първо положително (той ходи), после отрицателно (той не ходи), накрая въпрос (ходи ли той?). Сменят се сами.'),
+        h('li',null,'Виждате един глагол и всички лица: аз, ти, той, тя, то, ние, вие, те.'),
         h('li',null,'При положително и отрицателно лицето вече е написано – вие пишете само останалото. При въпрос пишете ',h('b',null,'цялото изречение'),', защото редът на думите се сменя.'),
         h('li',null,'Цветните блокчета „Ред на думите" показват кое след кое идва.'),
         h('li',null,'Натиснете ',h('b',null,'„Провери"'),'. Зелено = вярно. Червено = грешно и виждате верния отговор.'),
-        h('li',null,'Сгрешеният глагол ще се върне след малко.')),
+        h('li',null,'Ако има грешка в някоя стъпка, глаголът ще се върне след малко.')),
       h('p',{class:'cjnote'},'Кратките и дългите форми са еднакво верни: ',h('span',{lang:'en'},"I'm = I am, don't = do not, isn't = is not, won't = will not"),'.')));
     root.append(h('section',{class:'cjpick'},h('h3',null,'1. Време'),
       h('div',{class:'cjtenses',role:'group','aria-label':'Време'},TENSES.map(t=>h('button',{type:'button',class:'cjt','aria-pressed':s.t===t[0]?'true':'false',onclick:()=>pick('t',t[0])},h('b',{lang:'en'},t[1]),h('small',null,t[2]))))));
-    root.append(h('section',{class:'cjpick'},h('h3',null,'2. Вид изречение'),
-      h('div',{class:'cjmodes',role:'group','aria-label':'Вид изречение'},MODES.map(m=>h('button',{type:'button',class:'cjt','aria-pressed':s.m===m[0]?'true':'false',onclick:()=>pick('m',m[0])},h('b',null,m[1]+' '+m[2]),h('small',null,m[3]))))));
+    root.append(h('section',{class:'cjpick cjstepsec'},h('h3',null,'2. Три стъпки с всеки глагол – идват сами'),
+      h('ol',{class:'cjsteps'},MODES.map((m,i)=>h('li',{class:i<CUR.step?'past':i===CUR.step?'now':null,'aria-current':i===CUR.step?'step':null},h('b',null,(i<CUR.step?'✓':m[1])+' '+m[2]),h('small',null,m[3]))))));
     const ex=VERBS.find(x=>x.b==='walk')||v;
     root.append(h('div',{class:'cjorder'},h('div',{class:'cjoh'},'Ред на думите · ',h('span',{lang:'en'},T[1]),' · '+M[2].toLowerCase(),h('small',null,'„'+T[3]+'"')),
-      h('div',{class:'cjblocks'},ORDER[s.t][s.m].flatMap(([k,t],i)=>[i&&k!=='e'?h('span',{class:'cjplus','aria-hidden':'true'},'+'):null,h('span',{class:'cjb cjb-'+k},t)])),
-      h('div',{class:'cjex'},'Пример: ',h('b',{lang:'en'},full(ex,THIRD[0],s.t,s.m)),' ',h('b',{lang:'en'},full(ex,P('They','те','are',"'re",'were'),s.t,s.m)))));
+      h('div',{class:'cjblocks'},ORDER[s.t][mode].flatMap(([k,t],i)=>[i&&k!=='e'?h('span',{class:'cjplus','aria-hidden':'true'},'+'):null,h('span',{class:'cjb cjb-'+k},t)])),
+      h('div',{class:'cjex'},'Пример: ',h('b',{lang:'en'},full(ex,HE,s.t,mode)),' ',h('b',{lang:'en'},full(ex,THEY,s.t,mode)))));
     const inputs=[];
     const card=h('div',{class:'cjcard'},
       h('div',{class:'cjverb'},h('span',{class:'cjkind'},v.irr?'неправилен глагол':'правилен глагол'),
         h('strong',{lang:'en'},'to '+v.b),h('span',{class:'cjbg'},v.bg)),
-      h('div',{class:'cjsubj'},h('b',{lang:'en'},T[1]),' · '+M[1]+' '+M[2]));
+      h('div',{class:'cjsubj'},h('b',{lang:'en'},T[1]),' · стъпка '+(CUR.step+1)+' от 3: '+M[1]+' '+M[2]));
     const rows=ps.map((pr,i)=>{
-      const inp=h('input',{type:'text',id:'cj-'+i,lang:'en',autocomplete:'off',autocapitalize:'none',autocorrect:'off',spellcheck:'false',enterkeyhint:i<5?'next':'done','aria-label':pr.en+' ('+pr.bg+')'});
-      inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();if(CUR.checked){next();return}if(i<5)inputs[i+1].focus();else check()});
+      const inp=h('input',{type:'text',id:'cj-'+i,lang:'en',autocomplete:'off',autocapitalize:'none',autocorrect:'off',spellcheck:'false',enterkeyhint:i<N-1?'next':'done','aria-label':pr.en+' ('+pr.bg+')'});
+      inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();if(CUR.checked){next();return}if(i<N-1)inputs[i+1].focus();else check()});
       inputs.push(inp);
       const fb=h('div',{class:'cjfb','aria-live':'polite'});
       const el=h('div',{class:'cjrow'+(isQ?' cjq':'')},
-        i===0?h('div',{class:'cjgrp'},'Единствено число'):i===3?h('div',{class:'cjgrp'},'Множествено число'):null,
+        i===0?h('div',{class:'cjgrp'},'Единствено число'):i===5?h('div',{class:'cjgrp'},'Множествено число'):null,
         isQ?h('div',{class:'cjwho'},h('b',{lang:'en'},pr.en),' ('+pr.bg+')'):null,
         h('div',{class:'cjin'},isQ?null:h('span',{class:'cjs','aria-hidden':'true'},h('b',{lang:'en'},pr.en),h('small',null,pr.bg)),inp),fb);
       return {pr,inp,fb,el}});
@@ -153,32 +154,36 @@
     root.append(h('div',{class:'cjbar'},
       h('div',{class:'cjchips',role:'group','aria-label':'Кои глаголи'},[['all','Всички глаголи'],['reg','Правилни'],['irr','Неправилни']].map(([k,t])=>
         h('button',{type:'button',class:'chip','aria-pressed':(s.f||'all')===k?'true':'false',onclick:()=>{s.f=k;CUR=null;RETRY=[];save();renderPanel()}},t))),
-      h('span',{class:'cjprog'},'✓ ',h('b',null,doneN()),' от '+VERBS.length+' глагола в това време и вид')));
+      h('span',{class:'cjprog'},'✓ ',h('b',null,doneN()),' от '+VERBS.length+' глагола в това време')));
     p.append(root);
 
     function check(show){
       if(CUR.checked)return;
       if(!show&&inputs.every(x=>!x.value.trim())){res.className='cjres warn';res.textContent='Напишете поне един отговор или натиснете „Не знам – покажи".';inputs[0].focus();return}
       CUR.checked=true;let ok=0;
-      rows.forEach(r=>{const good=!show&&right(r.inp.value,v,r.pr,s.t,s.m);if(good)ok++;
-        const sent=full(v,r.pr,s.t,s.m);
+      rows.forEach(r=>{const good=!show&&right(r.inp.value,v,r.pr,s.t,mode);if(good)ok++;
+        const sent=full(v,r.pr,s.t,mode);
         r.inp.readOnly=true;r.el.classList.add(good?'ok':'bad');
         r.fb.replaceChildren(h('span',{class:'cjmark','aria-hidden':'true'},good?'✓':'✗'),h('span',{lang:'en'},sent),
           (typeof TTS!=='undefined'&&TTS.ok)?h('button',{type:'button',class:'cjsay','aria-label':'Чуй',onclick:e=>{try{say(sent,{btn:e.currentTarget})}catch(_){}}},'🔊'):null)});
-      const all=ok===6;
-      if(all){s.ok[key(v.b)]=(s.ok[key(v.b)]||0)+1;S.xp=(S.xp||0)+10;try{sfx('ding')}catch(e){}}
-      else{RETRY.push({b:v.b,at:3});try{buzz([30,40,30])}catch(e){}}
+      const all=ok===N,last=CUR.step>=MODES.length-1;
+      if(all){S.xp=(S.xp||0)+10;try{sfx('ding')}catch(e){}}else{CUR.miss=true;try{buzz([30,40,30])}catch(e){}}
+      /* глаголът е научен в това време, когато и трите стъпки минат без грешка; иначе се връща след малко */
+      if(last){if(!CUR.miss)s.ok[key(v.b)]=(s.ok[key(v.b)]||0)+1;else RETRY.push({b:v.b,at:3})}
       save();try{renderStats()}catch(e){}
+      const nx=last?(CUR.miss?' Глаголът ще се върне след малко.':' Глаголът е минат и в трите вида!'):' Следва: '+MODES[CUR.step+1][2].toLowerCase()+'.';
       res.className='cjres '+(all?'ok':'bad');
-      res.textContent=show?'Ето ги шестте форми. Прочетете ги – глаголът ще се върне след малко.':all?'Браво! 6 от 6. +10 точки':ok+' от 6 верни. Верните форми са под червените полета. Глаголът ще се върне след малко.';
+      res.textContent=(show?'Ето ги верните форми – прочетете ги.':all?'Браво! '+N+' от '+N+'. +10 точки.':ok+' от '+N+' верни. Верните форми са под червените полета.')+nx;
       btn.textContent='Напред →';skip.hidden=true;
       const pr=root.querySelector('.cjprog b');if(pr)pr.textContent=doneN();
       try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}
       try{card.insertBefore(res,rows[0].el);card.querySelector('.cjsubj').scrollIntoView({block:'start',behavior:'auto'})}catch(e){}
       try{window.dockLater&&window.dockLater()}catch(e){}
     }
-    function next(){try{ttsStop()}catch(e){}nextTask();renderPanel();
-      try{document.querySelector('.cjcard').scrollIntoView({block:'start',behavior:'auto'})}catch(e){}
+    function next(){try{ttsStop()}catch(e){}
+      if(CUR.step<MODES.length-1){CUR.step++;CUR.checked=false}else nextTask();
+      renderPanel();
+      try{document.querySelector('.cjstepsec').scrollIntoView({block:'start',behavior:'auto'})}catch(e){}
       const f=document.getElementById('cj-0');if(f&&window.matchMedia&&matchMedia('(min-width:701px)').matches)try{f.focus({preventScroll:true})}catch(e){}}
   }
 
@@ -254,7 +259,7 @@
   }
 
   /* ---------------- wiring into the app: only the Упражнения page ---------------- */
-  try{GNAME.conj='Спрегни глагола';TABINFO.conj='Спрегнете глагола за всички лица – положително, отрицателно и въпрос. И трите форми на неправилните глаголи.'}catch(e){}
+  try{GNAME.conj='Спрегни глагола';TABINFO.conj='Спрегнете глагола за всички лица – положително, отрицателно и въпрос, едно след друго. И трите форми на неправилните глаголи.'}catch(e){}
   panelLayer({
     pre(){
       if(S.tab==='conj'){try{ttsStop()}catch(e){}const p=$p();p.replaceChildren();
