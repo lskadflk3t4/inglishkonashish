@@ -120,6 +120,62 @@ h3{margin:22px 0 8px}
 @media (max-width:640px){header.top{gap:8px}.pri.today{order:-1;width:100%;flex-direction:row;align-items:center;gap:8px;justify-content:center}}
 @media (min-width:980px){.sbody{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(330px,1fr);gap:14px;align-items:start}.sbody .panel{margin-top:0;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}.sbody .opts{grid-template-columns:1fr 1fr}.sbody .qp{font-size:1.4rem}}
 @media (max-width:640px){.wrap{padding:8px 10px 40px}.qp{font-size:1.3rem}.opts{grid-template-columns:1fr 1fr}.stats{gap:10px}header.top h1{font-size:1.05rem}}
+/* ===== one screen per picture (as in the picture words of Language Drills): slim bar, the WHOLE picture on top, the exercise below ===== */
+.phb,.phl{display:none}
+body.zvs{background:var(--bg)}
+body.zvs header.top,body.zvs nav.tabs,body.zvs .shead,body.zvs .gatehead,body.zvs #panel .todaybar{display:none!important}
+body.zvs .wrap,body.embed.zvs .wrap{padding:0 10px 28px;max-width:920px}
+body.zvs .phb,body.zvs .todaybar{display:flex;align-items:center;gap:4px;height:48px;margin:0 -10px;padding:0 6px;background:none;border:0;border-radius:0;flex-wrap:nowrap}
+.pht{flex:1;min-width:0;line-height:1.15;padding:0 2px}.pht b{display:block;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pht small{display:block;font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phi{appearance:none;flex:none;width:40px;height:40px;border:0;border-radius:12px;background:none;color:var(--ink);display:grid;place-items:center;padding:0;font-size:1.3rem;line-height:1;cursor:pointer}
+.phi svg,.phm svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.phi.out{color:var(--accent);background:var(--accent-soft)}.phi.out .pl{display:none}
+.phm{appearance:none;flex:none;display:flex;align-items:center;gap:3px;height:40px;border:1.5px solid var(--accent);border-radius:999px;background:var(--accent-soft);color:var(--accent);font:700 .86rem system-ui,sans-serif;padding:0 5px 0 11px;cursor:pointer}.phm svg{width:18px;height:18px}
+body.zvs .todaybar b,body.zvs .todaybar .muted{display:none}
+body.zvs .todaybar span{font-weight:700;font-size:.92rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px}
+body.zvs .todaybar .ghost{margin:0 4px 0 0;min-height:38px;padding:4px 12px}
+.phgp{height:4px;background:var(--line);margin:0 -10px;overflow:hidden}.phgp i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+/* the picture: always whole, at the top; it stays there while a long exercise scrolls */
+body.zvs .sbody{display:block}
+body.zvs #picHost{position:sticky;top:0;z-index:4;background:var(--bg);margin:0 -10px}
+body.zvs .picw{overflow:hidden;border:0;border-radius:0;margin:0 auto;background:var(--sheet);box-shadow:0 1px 0 var(--line),0 -1px 0 var(--line);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.zvs svg.pic{width:100%;height:100%;min-width:0;touch-action:inherit}
+body.zvs svg.pic .ring,body.zvs svg.pic .good,body.zvs svg.pic .badr,body.zvs svg.pic .refr{vector-effect:non-scaling-stroke;stroke-width:3px}
+body.zvs svg.pic .ring{stroke:#e8930a;stroke-dasharray:9 5}body.zvs svg.pic .refr{stroke-dasharray:6 5}body.zvs svg.pic .badr{stroke-dasharray:5 4}
+.phmsg{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:2;background:rgba(28,36,33,.88);color:#fff;border-radius:999px;padding:5px 12px;font:600 .8rem system-ui,sans-serif;white-space:nowrap;pointer-events:none}.phmsg[hidden]{display:none}
+/* the question and the answers */
+body.zvs .sbody .panel{border:0;border-radius:0;background:none;padding:9px 0 4px;margin:0;position:static;max-height:none;overflow:visible}
+body.zvs #v-scenes>.panel{margin-top:6px}
+body.zvs .qh{font-size:.72rem;line-height:1.3}body.zvs .qn{white-space:nowrap}body.zvs .qt{text-align:right}
+body.zvs .sbody .qp,body.zvs .qp{font-size:1.38rem;line-height:1.25;margin:2px 0}body.zvs .qp.ctx{font-size:1.25rem}
+body.zvs .qs{font-size:.9rem;line-height:1.35;margin-bottom:8px}
+body.zvs .opts,body.zvs .sbody .opts{grid-template-columns:1fr 1fr;gap:7px;clear:right}
+body.zvs .opt{min-height:52px;overflow-wrap:anywhere}
+body.zvs .fb{margin-top:8px;line-height:1.4;clear:right}body.zvs .fb.ok,body.zvs .fb.bad{padding:9px 11px}
+body.zvs .fb #nx{display:block;width:100%;margin:8px 0 0;min-height:48px}
+body.zvs .tin,body.zvs .build,body.zvs .tiles{clear:right}
+body.zvs .tiles{gap:7px;margin-top:8px}body.zvs .row{margin-top:8px}
+body.zvs .chips.mt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}body.zvs .chip{min-height:42px}body.zvs .chip.big{padding:5px 6px;min-height:50px;font-size:1.05rem;overflow-wrap:anywhere}
+body.zvs .wcard .big{font-size:1.75rem}body.zvs .wcard .mn{font-size:1.05rem;margin:2px 0 6px}body.zvs .sent{font-size:1.12rem;padding:6px 10px}body.zvs .sub{margin:6px 0 0}body.zvs .wcard .spk{flex:none;width:40px;height:40px}
+body.zvs .hint{font-size:.92rem;margin:0 0 4px}
+body.zvs .rev{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+/* answered: the leftover tiles make room for the explanation */
+body.zvs [data-lock] .tiles,body.zvs [data-lock] .tiles+.row,body.zvs [data-lock] .tin .pri,body.zvs [data-lock] #chk{display:none}
+/* a small marked thing is also shown close up beside the question */
+body.zvs .phl{display:block;float:right;width:88px;height:88px;margin:0 0 6px 10px;border:3px solid #e8930a;border-radius:14px;overflow:hidden;background:var(--sheet)}.phl svg{display:block;width:100%;height:100%}
+/* the sheet: modes and switches */
+.phg{width:38px;height:4px;border-radius:9px;background:var(--line);margin:-6px auto 12px}
+.phmodes{display:grid;gap:8px;margin-bottom:8px}
+.phmodes button{appearance:none;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:9px 13px;min-height:58px;font:inherit;cursor:pointer}.phmodes b{display:block}.phmodes small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3;margin-top:1px}
+.phmodes button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.phsw{appearance:none;display:flex;align-items:center;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;padding:4px 2px;cursor:pointer}.phsw span{flex:1}
+.phsw i{flex:none;width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;transition:background .15s}.phsw i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--sheet);transition:transform .15s}.phsw[aria-pressed=true] i{background:var(--accent)}.phsw[aria-pressed=true] i:after{transform:translateX(18px)}
+@media (min-width:700px){body.zvs .opts,body.zvs .sbody .opts{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}body.zvs .chips.mt{grid-template-columns:repeat(6,minmax(0,1fr))}body.zvs .picw{border-radius:0 0 14px 14px}body.zvs .fb #nx{width:auto;min-width:200px}}
+/* a phone held sideways has no room below: picture left, exercise right */
+body.zvs.zvl .wrap{max-width:none;padding-bottom:0}body.zvs.zvl .phb,body.zvs.zvl .todaybar{height:42px}
+body.zvs.zvl .sbody{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:start}
+body.zvs.zvl #picHost{margin:0 0 0 -10px}
+body.zvs.zvl .sbody .panel{height:calc(100vh - 42px);overflow:auto;padding-bottom:20px;overscroll-behavior:contain}
 </style></head><body><div class="wrap" id="app">
 <header class="top"><h1>🏞️ Живи картини <small>думите от речника в картини</small></h1>
 <div class="stats"><div class="stat"><b id="hDue">0</b><span>преговор</span></div><div class="stat"><b id="hMiss">0</b><span>грешки</span></div><div class="stat"><b id="hNew">0</b><span>нови</span></div></div>
@@ -2534,15 +2590,15 @@ function renderScene(inst){var s=inst.scene.bg(inst);
 /* speech bubbles for situation cards (drawn on their own layer so a word can be blanked) */
 function wrapText(t,max){var ws=t.split(' '),lines=[],cur='';ws.forEach(function(w){if((cur+' '+w).trim().length>max&&cur){lines.push(cur);cur=w}else cur=(cur+' '+w).trim()});if(cur)lines.push(cur);return lines}
 function cardText(cd){return cd.say||cd.s||''}
-function bubbleSvg(inst,gapIdx,gapWord){var vb=inst.ftp?[0,0,1200,800]:inst.scene.vb||[0,0,1200,760],out='';
+function bubbleSvg(inst,gapIdx,gapWord){var vb=inst.ftp?[0,0,1200,800]:inst.scene.vb||[0,0,1200,760],out='',z=phBub(vb);inst.bbx=[];
   inst.els.forEach(function(e){if(e.t!=='person'||e.card==null||!e.by)return;if(inst.ftp&&inst.nob&&e.card!==gapIdx)return;var cd=inst.cards[e.card];if(!cd.say)return;var txt=cd.say;
     if(gapIdx===e.card&&gapWord)txt=gapWord==='\u0000HIDE'?'. . . ?':gapText(txt,gapWord);
-    var lines=wrapText(txt,24),fs=21,lh=25,w=Math.min(380,Math.max(120,Math.max.apply(null,lines.map(function(l){return l.length}))*11.2+30)),h=lines.length*lh+20;
+    var lines=wrapText(txt,24),fs=21,lh=25,w=Math.min(380,Math.max(120,Math.max.apply(null,lines.map(function(l){return l.length}))*11.2+30)),h=lines.length*lh+20;if(z){lines=['💬'];fs=16*z;w=32*z;h=27*z}
     var hx=e.box[0]+e.box[2]/2,hy=e.box[1];var bx=Math.max(vb[0]+8,Math.min(vb[0]+vb[2]-w-8,hx-w/2+(e.f?-40:40))),by=Math.max(vb[1]+8,hy-h-34);
-    if(inst.ftp){var fp=ftBubPos(e,w,h,vb);if(fp){bx=fp[0];by=fp[1]}}var tx=Math.max(bx+20,Math.min(bx+w-20,hx));
+    if(inst.ftp){var fp=ftBubPos(e,w,h,vb);if(fp){bx=fp[0];by=fp[1]}}inst.bbx.push([e,[bx,by,w,h]]);var tx=Math.max(bx+20,Math.min(bx+w-20,hx));
     out+='<g class="bubble"><path d="M'+(tx-12)+' '+(by+h-2)+'L'+(hx+(e.f?-6:6))+' '+(Math.min(hy-4,by+h+30))+'L'+(tx+12)+' '+(by+h-2)+'Z" fill="#fff" stroke="#3b3530" stroke-width="2.4" stroke-linejoin="round"/>'+
       '<rect x="'+bx+'" y="'+by+'" width="'+w+'" height="'+h+'" rx="18" fill="#fff" stroke="#3b3530" stroke-width="2.4"/><rect x="'+(tx-11)+'" y="'+(by+h-5)+'" width="22" height="6" fill="#fff"/>'+
-      lines.map(function(l,i){return '<text x="'+(bx+w/2)+'" y="'+(by+14+fs+i*lh)+'" font-size="'+fs+'" text-anchor="middle" font-weight="600" fill="#1c2421" font-family="system-ui,Segoe UI,Roboto,sans-serif">'+esc(l)+'</text>'}).join('')+'</g>'});
+      lines.map(function(l,i){return '<text x="'+(bx+w/2)+'" y="'+(z?by+h*.72:by+14+fs+i*lh)+'" font-size="'+fs+'" text-anchor="middle" font-weight="600" fill="#1c2421" font-family="system-ui,Segoe UI,Roboto,sans-serif">'+esc(l)+'</text>'}).join('')+'</g>'});
   return out}
 /* find the target word inside a sentence (handles small inflections) */
 var IRRV={be:['am','is','are','was','were','been','being'],have:['has','had'],do:['does','did','done'],go:['goes','went','gone'],come:['came'],get:['got'],make:['made'],give:['gave','given'],take:['took','taken'],see:['saw','seen'],say:['said'],tell:['told'],
@@ -2930,7 +2986,7 @@ function drawScenes(){var v=$('#v-scenes');if(CUR&&CUR.view==='scene')return;
   function fill(el){if(el.firstChild)return;var sc=sceneById(el.dataset.th);el.innerHTML='<svg preserveAspectRatio="xMidYMid slice" viewBox="'+(isFt(sc)?[0,0,1200,800]:sc.vb||[0,0,1200,760]).join(' ')+'" aria-hidden="true">'+thumb(sc)+'</svg>'}
   ths.forEach(function(el){if(io)io.observe(el);else fill(el)})}
 /* ---------- scene view ---------- */
-var CUR=null,FOCUS=null,TODAY=null;
+var CUR=null,FOCUS=null,TODAY=null,TSTOP=null;
 function sceneById(id){return SCENES.filter(function(s){return s.id===id})[0]}
 function openScene(id,mode,targets,seed){var sc=sceneById(id);FTRETRY=function(){openScene(id,mode,targets)};var st=S.sc[id]=S.sc[id]||{};
   if(seed==null)seed=st.seed||Math.floor(Math.random()*1e9);st.seed=seed;save();
@@ -2962,7 +3018,7 @@ function wordCard(h,e,inst){var sent=e?sentFor(e,inst):'',w=W(h);var ex=examples
 var POSN={n:'съществително',v:'глагол',adj:'прилагателно',adv:'наречие',prep:'предлог',pron:'местоимение',det:'определител',num:'число',conj:'съюз',phr:'фраза'};
 function bindSpk(root){$$('.spk',root).forEach(function(b){b.addEventListener('click',function(ev){ev.stopPropagation();say(b.dataset.say)})})}
 function explore(){var c=CUR,panel=$('#panel'),pic,sel=null,lab=!!S.set.labels;
-  function card1(e){if(!e){panel.innerHTML='<p class="hint">Докоснете нещо в картината — ще видите думата, превода и изречение за това къде е или какво се случва. Хората с балонче казват нещо: докоснете ги. ⛶ отваря картината на цял екран.</p>'+list();bindList();return}
+  function card1(e){if(!e){panel.innerHTML='<p class="hint">Докоснете нещо в картината — ще видите думата, превода и изречение за това къде е или какво се случва. Хората с балонче казват нещо: докоснете ги. За по-близо: два пръста върху картината или лупата горе.</p>'+list();bindList();return}
     var h=nameOf(e);[h,e.actW,e.cw,e.relOn,e.card!=null?c.inst.cards[e.card].k:null].forEach(function(w){if(w&&WORDS[w])introduce(w)});save();upd();
     var main=e.card!=null&&e.by?c.inst.cards[e.card].k:h;
     panel.innerHTML=wordCard(main,e,c.inst)+(main!==h?'<p class="sub">'+wordChip(h)+'</p>':'')+list();bindList();bindSpk(panel);if(S.set.speak)say(e.card!=null&&e.by&&c.inst.cards[e.card].say?c.inst.cards[e.card].say:disp(main))}
@@ -3146,7 +3202,7 @@ function pickNew(k){var out=queued().slice(0,k);if(out.length>=k)return out;
   return out}
 function runToday(only){var stages=[];TODAY={stage:'',left:0};
   function head(){var d=dueList().length,m=missList().length;return '<div class="todaybar"><b>'+(document.body.classList.contains('inapp')?'🔁 Преговор':'▶ Днес')+'</b><span>'+esc(TODAY.stage)+'</span><span class="muted">'+d+' за преговор · '+newLeft()+' нови · '+m+' грешки</span><button class="ghost" id="tstop">Спри</button></div>'}
-  function bindStop(){var b=$('#tstop');if(b)b.onclick=function(){TODAY=null;CUR=null;if(SESS){try{window.parent.__scnSessDone&&window.parent.__scnSessDone(true)}catch(e){}return}toReview()}}
+  function bindStop(){TSTOP=function(){TODAY=null;CUR=null;if(SESS){try{window.parent.__scnSessDone&&window.parent.__scnSessDone(true)}catch(e){}return}toReview()}}
   var rounds={};
   function reviewStage(kind){return function(next){var list=kind==='miss'?missList():dueList();rounds[kind]=(rounds[kind]||0)+1;if(!list.length||rounds[kind]>(SESS?1:8))return next();if(SESS)list=list.slice(0,8);
     var pictL=list.filter(function(h){return PICT[h]}),textL=list.filter(function(h){return !PICT[h]});TODAY.stage=(kind==='miss'?'Грешки':'Преговор')+' · остават '+list.length;
@@ -3251,17 +3307,135 @@ function gateMode(cfg){document.body.classList.add('gate');
   $('#app').innerHTML='<div class="gatehead"><div><b>🏞️ Живи картини</b><span>'+esc(cfg.title||'')+'</span></div><div class="gatep"><b id="gp">0</b> / <span id="gn">'+need+'</span> верни · грешки: <b id="gx">0</b></div><span class="bar gbar"><i id="gb" style="width:0"></i></span><p class="muted">Отговорете вярно на '+need+' въпроса в картините, за да продължите по пътеката. Всяка грешка се брои и добавя още един въпрос (най-много '+need+').</p></div><section class="view" id="v-scenes"></section>';
   /* a mistake adds a question, but never more than `need` extra, so a weak learner still gets through */
   var goal=function(){return need+Math.min(bad,need)};
-  function bar(){var n=goal();$('#gp').textContent=Math.min(got,n);$('#gn').textContent=n;$('#gx').textContent=bad;$('#gb').style.width=Math.min(100,got/n*100)+'%'}
+  function bar(){var n=goal();$('#gp').textContent=Math.min(got,n);$('#gn').textContent=n;$('#gx').textContent=bad;$('#gb').style.width=Math.min(100,got/n*100)+'%';phGate(got,n,bad)}
   function pic(){FTRETRY=pic;var ids=(scIds||[]).filter(function(id){return sceneById(id)});var sc=sceneById(ids.length?ids[round%ids.length]:'kitchen');round++;
     var fk=keys.filter(function(k){return (SCENEWORDS[sc.id]||[]).indexOf(k)>=0});var tg={};fk.forEach(function(k){tg[k]=1});
     dk.forEach(function(k){if((SCENEWORDS[sc.id]||[]).indexOf(k)>=0)tg[k]=2});
     CUR={view:'scene',mode:'quiz',targets:tg,inst:generate(sc,Math.floor(Math.random()*1e9),fk)};
-    $('#v-scenes').innerHTML='<div class="sbody"><div id="picHost"></div><div id="panel" class="panel"></div></div>';
+    phOn();$('#v-scenes').innerHTML=phGateBar(cfg)+'<div class="sbody"><div id="picHost"></div><div id="panel" class="panel"></div></div>';bar();
     var q=buildQuiz(CUR.inst,tg,12).filter(function(x){return x.type!=='see'});
     quiz(q,function(){pic()},{nextLabel:'Още една картина →',onRec:function(h,ok){if(ok)got++;else bad++;bar()},stop:function(){return got>=goal()},stopped:done})}
-  function done(){parentFS(false);$('#v-scenes').innerHTML='<div class="panel done"><h3>Браво! 🎉</h3><p>'+got+' верни отговора в картините'+(bad?' · грешки: '+bad+' (думите са в преговора)':' – без нито една грешка')+'. Урокът е завършен.</p><div class="row"><button class="pri big" id="gok">Продължи →</button></div></div>';
-    $('#gok').onclick=function(){try{window.parent.__scnGateDone&&window.parent.__scnGateDone(bad)}catch(e){}}}
+  function done(){$('#v-scenes').innerHTML='<div class="panel done"><h3>Браво! 🎉</h3><p>'+got+' верни отговора в картините'+(bad?' · грешки: '+bad+' (думите са в преговора)':' – без нито една грешка')+'. Урокът е завършен.</p><div class="row"><button class="pri big" id="gok">Продължи →</button></div></div>';
+    $('#gok').onclick=function(){phOff();try{window.parent.__scnGateDone&&window.parent.__scnGateDone(bad)}catch(e){}}}
   bar();pic()}
+
+/* ===== one screen per picture (the picture view of Language Drills) =====
+   A slim bar, then the whole picture across the top of the screen, then the exercise.
+   The picture never zooms by itself: only with two fingers or the magnifier, and the next question shows it whole again.
+   Small things: a tap takes the thing closest to the finger, a marked small thing is also shown close up beside the question. */
+var PHV=null,PHON=false,PHY=0,PHS=null;
+var PHMODES=[['explore','Разгледай','Докосвате нещо и виждате думата'],['quiz','Упражнение','10 смесени задачи за картината'],['match','Свързване','Свързвате думите с нещата в картината']];
+function phSvg(d){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'}
+var ICZ=phSvg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/><path class="pl" d="M10.5 7.5v6"/>'),
+    ICN=phSvg('<path d="M20 11a8 8 0 0 0-14.3-4L3.5 9.5M4 13a8 8 0 0 0 14.3 4l2.2-2.5M3.5 4.5v5h5M20.5 19.5v-5h-5"/>'),
+    ICB=phSvg('<path d="M15 5l-7 7 7 7"/>'),ICD=phSvg('<path d="M7 10l5 5 5-5"/>');
+function phLand(){return innerHeight<=500&&innerWidth>innerHeight*1.25}
+/* the size of the picture: as wide as the screen; on a big screen lower, so that the exercise fits below */
+function phSize(vb){var r=vb[2]/vb[3],bar=phLand()?42:48,vh=innerHeight-bar,W=Math.min(innerWidth,920),h;
+  if(phLand())h=Math.min(vh,innerWidth*.6/r);else h=Math.min(W/r,vh*.58);return [Math.round(h*r),Math.round(h)]}
+function phBub(vb){if(!PHON)return 0;var K=phSize(vb)[0]/vb[2];return 21*K<11.5?1/K:0}
+function phDist(b,p){var dx=Math.max(b[0]-p.x,0,p.x-b[0]-b[2]),dy=Math.max(b[1]-p.y,0,p.y-b[1]-b[3]);return Math.hypot(dx,dy)}
+var PicBase=Pic;
+Pic=function(host,inst,opt){opt=opt||{};phOn();
+  var vb=inst.ftp?[0,0,1200,800]:inst.scene.vb||[0,0,1200,760],dragged=false,F=vb.slice(),anim=0,marks=[],api;
+  api=PicBase(host,inst,{onTap:function(e,p,ev){if(opt.onTap)opt.onTap(aim(p),p,ev)}});
+  var wrap=$('.picw',host),svg=api.svg,lab=$('.lab',svg),fsb=$('.fsb',wrap),spots=api.spots;if(fsb)fsb.remove();
+  wrap.insertAdjacentHTML('beforeend','<div class="phmsg" hidden></div>');var msg=$('.phmsg',wrap);
+  function K(){return (wrap.clientWidth||360)/F[2]}      /* px on the glass per picture unit */
+  function area(e){return e.box[2]*e.box[3]}
+  function whole(){return F[2]>=vb[2]-2}
+  function clampF(f){var w=Math.min(vb[2],f[2]),h=w*vb[3]/vb[2];return [Math.max(vb[0],Math.min(vb[0]+vb[2]-w,f[0])),Math.max(vb[1],Math.min(vb[1]+vb[3]-h,f[1])),w,h]}
+  function put(f){F=f;svg.setAttribute('viewBox',f.map(function(x){return Math.round(x*10)/10}).join(' '))}
+  function settle(){fixLabels();var z=$('#phZoom'),w=whole();wrap.style.touchAction=w?'pan-y':'none';
+    if(z){z.classList.toggle('out',!w);z.setAttribute('aria-label',w?'Увеличи картината':'Покажи цялата картина');z.title=z.getAttribute('aria-label')}}
+  function moveTo(to){cancelAnimationFrame(anim);if(matchMedia('(prefers-reduced-motion:reduce)').matches){put(to);settle();return}
+    var a=F.slice(),t0=performance.now();(function step(t){var f=Math.max(0,Math.min(1,(t-t0)/220));f=f*(2-f);put(a.map(function(v,i){return v+(to[i]-v)*f}));if(f<1)anim=requestAnimationFrame(step);else settle()})(t0)}
+  function size(){document.body.classList.toggle('zvl',phLand());var s=phSize(vb);wrap.style.width=s[0]+'px';wrap.style.height=s[1]+'px'}
+  function note(t){msg.textContent=t;msg.hidden=false;clearTimeout(note.t);note.t=setTimeout(function(){msg.hidden=true},1900)}
+  /* ---- taps: the thing under the finger, or the nearest one beside it ---- */
+  function aim(p){var k=K(),bb=CUR&&CUR.mode==='explore'&&(inst.bbx||[]).filter(function(b){return phDist(b[1],p)<=4/k})[0];if(bb)return bb[0];
+    var c=spots.filter(function(e){return phDist(e.box,p)===0}).sort(function(a,b){return area(a)-area(b)})[0],
+      n=spots.filter(function(e){var d=phDist(e.box,p);return d>0&&d<=20/k}).sort(function(a,b){return phDist(a.box,p)-phDist(b.box,p)})[0];
+    if(c&&n&&phDist(n.box,p)<=9/k&&area(c)>6*area(n))return n;return c||n||null}
+  api.inside=function(e,p,pad){var d=phDist(e.box,p),k=K(),b=e.box;if(d===0||aim(p)===e)return true;
+    if(d>Math.max(pad||8,14/k,(44/k-Math.min(b[2],b[3]))/2))return false;
+    return !spots.some(function(s){return s!==e&&s.word!==e.word&&phDist(s.box,p)<d&&area(s)<=2.5*area(e)})};
+  /* ---- marks: never smaller than a fingertip can see ---- */
+  function big(e){var b=e.box,m=30/K(),w=Math.max(b[2],m),h=Math.max(b[3],m);return {box:[b[0]-(w-b[2])/2,b[1]-(h-b[3])/2,w,h]}}
+  function close(e){var b=e.box,pn=$('#panel');if(!pn||pn.dataset.lock||!CUR||CUR.mode!=='quiz'||!$('.qp',pn)||$('.phl',pn)||Math.min(b[2],b[3])*K()>=26)return;
+    var s=Math.max(b[2],b[3])*1.35+24,x=Math.max(vb[0],Math.min(vb[0]+vb[2]-s,b[0]+b[2]/2-s/2)),y=Math.max(vb[1],Math.min(vb[1]+vb[3]-s,b[1]+b[3]/2-s/2));
+    pn.insertAdjacentHTML('afterbegin','<div class="phl" aria-hidden="true"><svg viewBox="'+[x,y,s,s].map(Math.round).join(' ')+'">'+renderScene(inst)+'</svg></div>')}
+  var mark0=api.mark,add0=api.add,clear0=api.clear,labels0=api.labels,tag0=api.tag,quiet=false;
+  api.reveal=function(){};api.enter=api.exit=function(){};api.isFS=function(){return false};
+  api.mark=function(e,cls){mark0(e&&big(e),cls);marks=e?[e]:[];if(!e)return;if(!cls)close(e);
+    if(!whole()&&(e.box[0]<F[0]||e.box[1]<F[1]||e.box[0]+e.box[2]>F[0]+F[2]||e.box[1]+e.box[3]>F[1]+F[3]))moveTo(vb.slice())};
+  api.add=function(e,cls){add0(big(e),cls);if(cls!=='badr')marks.push(e)};
+  api.clear=function(){clear0();marks=[];if(CUR&&CUR.mode==='quiz'){if(!whole())moveTo(vb.slice());try{window.scrollTo(0,0)}catch(e){}}};
+  /* ---- labels: the same size on the glass at every zoom; where there is no room they wait until you zoom in ---- */
+  api.tag=function(e,txt,cls){tag0(e,txt,cls);if(!quiet)fixLabels()};
+  api.labels=function(on){quiet=true;labels0(on);quiet=false;lab.dataset.all=on?'1':'';fixLabels()};
+  function fixLabels(){var k=K(),f=Math.max(1,13/(20*k)),placed=[],hid=0,gs=$$('.tag',lab);gs.sort(function(a,b){return b.classList.contains('ok')-a.classList.contains('ok')});
+    gs.forEach(function(g){var r=$('rect',g),x=+r.getAttribute('x'),y=+r.getAttribute('y'),w=+r.getAttribute('width'),h=+r.getAttribute('height'),cx=x+w/2,by=y+h,W=w*f,H=h*f,nx=cx,ny=by;
+      if(W<F[2]&&cx>F[0]&&cx<F[0]+F[2])nx=Math.max(F[0]+W/2+3/k,Math.min(F[0]+F[2]-W/2-3/k,cx));if(by>F[1]&&by-H<F[1])ny=F[1]+H+2/k;
+      g.setAttribute('transform','translate('+nx.toFixed(1)+' '+ny.toFixed(1)+') scale('+f.toFixed(3)+') translate('+(-cx).toFixed(1)+' '+(-by).toFixed(1)+')');
+      var bx=[nx-W/2,ny-H,W,H],clash=placed.some(function(q){return bx[0]<q[0]+q[2]&&q[0]<bx[0]+bx[2]&&bx[1]<q[1]+q[3]&&q[1]<bx[1]+bx[3]});
+      g.style.display=clash?'none':'';if(clash)hid++;else placed.push(bx)});
+    if(hid&&lab.dataset.all&&whole())note('+'+hid+(hid===1?' дума':' думи')+' при увеличение')}
+  /* ---- fingers: two to zoom, one to move a zoomed picture ---- */
+  var pts={},start=null;
+  function ids(){return Object.keys(pts)}
+  function mid(){var i=ids(),r=wrap.getBoundingClientRect(),a=pts[i[0]],b=pts[i[1]]||a;return {x:(a[0]+b[0])/2-r.left,y:(a[1]+b[1])/2-r.top,d:i.length>1?Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])):0,W:r.width,H:r.height}}
+  function begin(){cancelAnimationFrame(anim);start=mid();start.f=F.slice()}
+  wrap.addEventListener('pointerdown',function(e){if(ids().length>1)return;if(!ids().length)dragged=false;pts[e.pointerId]=[e.clientX,e.clientY];begin();if(ids().length>1)dragged=true});
+  wrap.addEventListener('pointermove',function(e){if(!pts[e.pointerId]||!start)return;pts[e.pointerId]=[e.clientX,e.clientY];var m=mid(),f=start.f,w=f[2];
+    if(!m.d&&!dragged){if(whole()||Math.hypot(m.x-start.x,m.y-start.y)<9)return;dragged=true;begin();try{wrap.setPointerCapture(e.pointerId)}catch(x){}return}
+    if(m.d&&start.d)w=Math.max(vb[2]/6,Math.min(vb[2],f[2]*start.d/m.d));var h=w*vb[3]/vb[2];
+    put(clampF([f[0]+start.x/m.W*f[2]-m.x/m.W*w,f[1]+start.y/m.H*f[3]-m.y/m.H*h,w,h]))});
+  function up(e){if(!pts[e.pointerId])return;delete pts[e.pointerId];if(ids().length)begin();else{start=null;if(dragged){settle();setTimeout(function(){dragged=false},350)}}}
+  ['pointerup','pointercancel'].forEach(function(t){wrap.addEventListener(t,up)});
+  wrap.addEventListener('click',function(e){if(dragged){e.stopPropagation();e.preventDefault();dragged=false}},true);
+  wrap.addEventListener('touchmove',function(e){if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+  api.toggle=function(){if(!whole())return moveTo(vb.slice());var b=marks.length?marks[0].box:[vb[0]+vb[2]/2,vb[1]+vb[3]/2,0,0],w=vb[2]/2,h=vb[3]/2;moveTo(clampF([b[0]+b[2]/2-w/2,b[1]+b[3]/2-h/2,w,h]))};
+  if(PHV&&PHV.off)PHV.off();PHV=api;
+  function rs(){if(!wrap.isConnected){api.off();return}size();settle()}
+  addEventListener('resize',rs);api.off=function(){removeEventListener('resize',rs)};
+  size();settle();phBar();setTimeout(function(){if(wrap.isConnected)settle()},0);return api};
+/* ---------- the slim bar ---------- */
+function phIc(id,ic,lb){return '<button type="button" class="phi" id="'+id+'" aria-label="'+lb+'" title="'+lb+'">'+ic+'</button>'}
+function phBar(){if(!PHON||!CUR)return;var v=$('#v-scenes'),sh=$('.shead',v),td=$$('.todaybar',v).filter(function(x){return !x.closest('#panel')})[0];
+  if(sh&&!$('.phb',v)){var sc=CUR.inst.scene,nm=(CUR.inst.ftp&&CUR.inst.ftp.nm)||[sc.icon||'',sc.bgn||sc.en,sc.en],m=PHMODES.filter(function(x){return x[0]===CUR.mode})[0]||PHMODES[0];
+    sh.insertAdjacentHTML('beforebegin','<div class="phb">'+phIc('phBack',ICB,'Назад към картините')+'<div class="pht"><b>'+esc(nm[1])+'</b><small class="en">'+esc(nm[2])+'</small></div>'+phIc('phZoom',ICZ,'Увеличи картината')+phIc('phNew',ICN,'Нова картина')+
+      '<button type="button" class="phm" id="phMode" aria-haspopup="dialog">'+m[1]+ICD+'</button></div>');
+    $('#phBack').onclick=phLeave;$('#phNew').onclick=function(){$('#newpic').click()};$('#phMode').onclick=phSheet}
+  else if(td&&$('#picHost',v)&&!$('.phi',td))$('#tstop',td).insertAdjacentHTML('beforebegin',phIc('phZoom',ICZ,'Увеличи картината'));
+  var z=$('#phZoom');if(z)z.onclick=function(){if(PHV)PHV.toggle()}}
+/* the picture check in a lesson */
+function phGateBar(cfg){return '<div class="phb">'+phIc('phBack',ICB,'Излез от урока')+'<div class="pht"><b id="phGs"></b><small>'+esc(cfg.title||'Живи картини')+'</small></div>'+phIc('phZoom',ICZ,'Увеличи картината')+'</div><div class="phgp"><i id="phGi"></i></div>'}
+function phGate(got,n,bad){var b=$('#phGs');if(!b)return;b.textContent=Math.min(got,n)+' / '+n+' верни'+(bad?' · грешки: '+bad:'');$('#phGi').style.width=Math.min(100,got/n*100)+'%';$('#phBack').onclick=phLeave}
+/* ---------- the sheet: modes and switches ---------- */
+function phSheetClose(){if(PHS){PHS.remove();PHS=null}}
+function phSheet(){phSheetClose();var c=CUR;
+  function sw(id,on,t){return '<button type="button" class="phsw" data-sw="'+id+'" aria-pressed="'+on+'"><span>'+t+'</span><i></i></button>'}
+  PHS=document.createElement('div');PHS.className='sheetb';
+  PHS.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="Избор на упражнение"><div class="phg" aria-hidden="true"></div><div class="phmodes">'+PHMODES.map(function(m){return '<button type="button" data-m="'+m[0]+'" aria-pressed="'+(m[0]===c.mode)+'"><b>'+m[1]+'</b><small>'+m[2]+'</small></button>'}).join('')+'</div>'+sw('setBg',!!S.set.bg,'Превод на български')+sw('setSp',!!S.set.speak,'🔊 Чети думите на глас')+'</div>';
+  document.body.appendChild(PHS);
+  PHS.addEventListener('click',function(e){var b=e.target.closest('button');if(e.target===PHS)return phSheetClose();if(!b)return;
+    if(b.dataset.m){phSheetClose();if(c.mode!==b.dataset.m){c.mode=b.dataset.m;renderSceneView()}return}
+    $('#'+b.dataset.sw).click();b.setAttribute('aria-pressed',$('#'+b.dataset.sw).getAttribute('aria-pressed'))})}
+/* ---------- on and off the full screen; Back (the phone's button, ‹ or Esc) ---------- */
+function phNav(){try{window.parent.__scnNav&&window.parent.__scnNav(function(){if(PHS){phSheetClose();phNav();return}phLeave()})}catch(e){}}
+function phOn(){if(PHON)return;PHON=true;try{PHY=window.parent.scrollY||0}catch(e){}document.body.classList.add('zvs');parentFS(true);phNav()}
+function phOff(){phSheetClose();if(!PHON)return;PHON=false;if(PHV&&PHV.off)PHV.off();PHV=null;document.body.classList.remove('zvs','zvl');parentFS(false);
+  if(!document.body.classList.contains('gate')&&!SESS){var y=PHY,back=function(){if(!PHON)try{window.parent.scrollTo(0,y)}catch(e){}};setTimeout(back,0);setTimeout(back,160)}}
+function phLeave(){phSheetClose();try{speechSynthesis.cancel()}catch(e){}
+  if(document.body.classList.contains('gate')){phOff();try{window.parent.__scnGateBack&&window.parent.__scnGateBack()}catch(e){}return}
+  if(TODAY&&TSTOP)return TSTOP();TODAY=null;CUR=null;go('scenes')}
+function phSync(){if(S.tab==='scenes'&&CUR&&CUR.view==='scene'){phOn();phBar()}else phOff()}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#tstop')&&TSTOP)TSTOP()});
+addEventListener('keydown',function(e){if(e.key!=='Escape'||!PHON)return;if(PHS)phSheetClose();else if(!document.body.classList.contains('gate')&&!TODAY)phLeave()});
+var goBase=go;go=function(tab){if(tab==='scenes'&&CUR&&CUR.view==='scene')phOn();goBase(tab);phSync()};
+var drawScenesBase=drawScenes;drawScenes=function(){drawScenesBase();if(!(CUR&&CUR.view==='scene'))phOff()};
+var toReviewBase=toReview;toReview=function(){phOff();toReviewBase()};
 
 if(typeof CARDS==="undefined")window.CARDS=[];
 boot();
