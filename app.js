@@ -6861,7 +6861,7 @@ const LS_GQ={
     return Object.keys(s.cards||{}).filter(k=>{const c=s.cards[k];return c&&!c.q&&c.d<=now}).length+Object.keys(s.miss||{}).length}catch(e){return 0}};
   const st=document.createElement('style');
   st.textContent='iframe.scnframe{display:block;width:100%;border:0;min-height:640px;background:transparent;color-scheme:normal}'+
-    'iframe.scnframe.scnfs{position:fixed;inset:0;width:100vw;height:100vh!important;min-height:0;z-index:10000;background:var(--ground)}body.scnfsb{overflow:hidden}'+
+    'iframe.scnframe.scnfs{position:fixed;left:0;top:var(--scnt,0px);width:100%;height:var(--scnh,100vh)!important;min-height:0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);z-index:10000;background:var(--ground)}body.scnfsb{overflow:hidden}'+
     '.gmcard.scncard .gi{font-size:28px}'+
     '.scnrev .scnnpd{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--muted)}.scnrev .scnnpd select{width:auto!important;flex:0 0 auto;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}';
   document.head.append(st);
@@ -6891,7 +6891,19 @@ const LS_GQ={
   }
   const goS=k=>{S.tab=k;save();renderTabs();renderPanel();try{window.scrollTo({top:0})}catch(e){}};
   let tm=null;window.__scnChanged=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{if(!document.querySelector('iframe.scnframe.scnfs'))renderTabs()}catch(e){}},600)};
-  window.__scnFS=on=>{document.body.classList.toggle('scnfsb',!!on)};
+  /* the picture view fills the screen. Its height follows the visible part, so the keyboard does not cover the exercise */
+  const root=document.documentElement,vv=window.visualViewport;
+  const fitVV=()=>{if(!vv||!document.body.classList.contains('scnfsb')||Math.abs(vv.scale-1)>.02)return;root.style.setProperty('--scnh',Math.round(vv.height)+'px');root.style.setProperty('--scnt',Math.round(vv.offsetTop)+'px')};
+  if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV)}
+  window.__scnFS=on=>{document.body.classList.toggle('scnfsb',!!on);if(on)fitVV();else{root.style.removeProperty('--scnh');root.style.removeProperty('--scnt');window.__scnNav(null)}};
+  /* the phone's Back button closes the picture view (fn) instead of the program */
+  let navFn=null,navIn=false,navSkip=false;
+  window.__scnNav=fn=>{navFn=fn||null;
+    if(fn){if(!navIn){navIn=true;try{history.scrollRestoration='manual';history.pushState({scn:1},'')}catch(e){navIn=false}}}
+    else if(navIn)setTimeout(()=>{if(navFn||!navIn)return;navIn=false;navSkip=true;try{history.back()}catch(e){}},80)};
+  addEventListener('popstate',()=>{if(navSkip){navSkip=false;return}if(!navIn)return;navIn=false;const f=navFn;navFn=null;if(f)try{f()}catch(e){}});
+  /* leaving a picture check in the middle of a lesson: the same as the lesson's own „‹" button */
+  window.__scnGateBack=()=>{window.__scnFS(false);const p=document.getElementById('panel'),b=p&&(p.querySelector('.sesstop .backpill')||p.querySelector('.backpill'))||document.querySelector('.bnav button');if(b)b.click()};
   function draw(p){
     p.append(h('button',{type:'button',class:'backpill',onclick:()=>goS('games')},h('span',{'aria-hidden':'true'},'‹'),'Упражнения'));
     const f=document.createElement('iframe');f.className='scnframe';f.title='Живи картини';f.setAttribute('allow','fullscreen');
@@ -6901,7 +6913,7 @@ const LS_GQ={
   }
   /* the picture gate at the end of every lesson in „Пътят напред" */
   window.__scnGate=function(info,host,onPass){
-    window.__scnGateCfg=info;window.__scnGateDone=bad=>{window.__scnGateDone=null;document.body.classList.remove('scnfsb');onPass(bad)};
+    window.__scnGateCfg=info;window.__scnGateDone=bad=>{window.__scnGateDone=null;window.__scnFS(false);onPass(bad)};
     const f=document.createElement('iframe');f.className='scnframe';f.title='Живи картини';
     f.addEventListener('load',()=>{try{const d=f.contentDocument;const fit=()=>{if(f.classList.contains('scnfs'))return;f.style.height=Math.max(640,d.documentElement.scrollHeight)+'px'};
       try{new ResizeObserver(fit).observe(d.body)}catch(e){setInterval(fit,600)}fit()}catch(e){}});
@@ -6909,7 +6921,7 @@ const LS_GQ={
   };
   panelLayer({
     pre(){
-      document.body.classList.remove('scnfsb');
+      if(document.body.classList.contains('scnfsb'))window.__scnFS(false);
       if(S.tab==='scn'){try{ttsStop()}catch(e){}const p=document.getElementById('panel');p.replaceChildren();draw(p);try{window.dockLater&&window.dockLater()}catch(e){}return true}
     },
     post(){
@@ -7131,7 +7143,7 @@ navigator.serviceWorker.ready.then(function(r){
     const top=h('div',{class:'sesstop'},h('button',{type:'button',class:'backpill',onclick:stop},h('span',{'aria-hidden':'true'},'‹'),'Днес'),
       h('span',{class:'sessst'},(s.rev?'2':'1')+' · Думи в картини'));
     window.__scnAuto='sess';
-    window.__scnSessDone=()=>{window.__scnSessDone=null;document.body.classList.remove('scnfsb');const t=sess();t.pic=1;t.run=null;save();if(isDone())draw();else go()};
+    window.__scnSessDone=()=>{window.__scnSessDone=null;window.__scnFS(false);const t=sess();t.pic=1;t.run=null;save();if(isDone())draw();else go()};
     const f=document.createElement('iframe');f.className='scnframe';f.title='Живи картини';
     f.addEventListener('load',()=>{try{const d=f.contentDocument;const fit=()=>{if(f.classList.contains('scnfs'))return;f.style.height=Math.max(640,d.documentElement.scrollHeight)+'px'};
       try{new ResizeObserver(fit).observe(d.body)}catch(e){setInterval(fit,600)}fit()}catch(e){}});
