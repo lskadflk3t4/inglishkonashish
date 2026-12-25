@@ -2621,3 +2621,17 @@ li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:
 .cjact{display:grid;gap:8px}
 .cjact .btn{min-height:48px;width:100%}
 @media(max-width:380px){.cjmodes .cjt small{display:none}}
+.cjdrills{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cjdrills .cjt{text-align:center}
+.cjcard{scroll-margin-top:12px}
+.cjflab{display:flex;gap:8px;align-items:center;font-size:15px}
+.cjflab small{display:block;color:var(--muted);font-size:12.5px}
+.cjrow.cjf{border-top:1px solid var(--line);padding-top:10px}
+.cjline{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:18px;color:var(--ink)}
+.cjtab{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.cjtab th,.cjtab td{text-align:left;padding:6px 4px;border-top:1px solid var(--line)}
+.cjtab th{color:var(--muted);font-size:12px}
+.cjtab td:nth-child(-n+3){font-weight:600}
+.cjtab td:last-child{color:var(--muted);font-weight:400}
+.cjtab tr.done td:first-child::before{content:"✓ ";color:var(--ok)}
+.cjn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-size:13px;font-weight:700}

@@ -3,11 +3,12 @@
    и вид изречение (положително · отрицателно · въпрос). После спряга един глагол за всички лица и числа.
    120-те най-чести глагола от банката с думи (DATA.V): 60 неправилни и 60 правилни.
    Без be и can и без глаголи, които не се използват в -ing времена (know, want, like, need…).
-   Напредъкът е в S.cj = {t:време, m:вид, ok:{'време+вид:глагол':брой пъти 6 от 6}, f:филтър}. Нищо друго от програмата не се пипа. */
+   Напредъкът е в S.cj = {t:време, m:вид, ok:{'време+вид:глагол':брой пъти 6 от 6, 'f3:глагол':…}, f:филтър, d:упражнение}.
+   Второ упражнение (d='f3'): трите форми на 60-те неправилни глагола (go – went – gone). Нищо друго от програмата не се пипа. */
 (function(){
   if(typeof S==='undefined'||typeof panelLayer!=='function')return;
-  /* неправилни: основна:минало (с / – и двете са верни) */
-  const IRR='have:had do:did make:made go:went come:came get:got give:gave take:took bring:brought send:sent put:put keep:kept hold:held see:saw say:said tell:told speak:spoke read:read write:wrote think:thought feel:felt find:found lose:lost win:won sing:sang swim:swam sit:sat stand:stood fall:fell begin:began meet:met become:became let:let build:built break:broke cut:cut draw:drew grow:grew throw:threw catch:caught hit:hit sleep:slept wake:woke eat:ate drink:drank wear:wore drive:drove ride:rode run:ran fly:flew leave:left teach:taught forget:forgot pay:paid buy:bought sell:sold spend:spent choose:chose hurt:hurt lend:lent';
+  /* неправилни: основна:минало:3-та форма (с / – и двете са верни) */
+  const IRR='have:had:had do:did:done make:made:made go:went:gone come:came:come get:got:got/gotten give:gave:given take:took:taken bring:brought:brought send:sent:sent put:put:put keep:kept:kept hold:held:held see:saw:seen say:said:said tell:told:told speak:spoke:spoken read:read:read write:wrote:written think:thought:thought feel:felt:felt find:found:found lose:lost:lost win:won:won sing:sang:sung swim:swam:swum sit:sat:sat stand:stood:stood fall:fell:fallen begin:began:begun meet:met:met become:became:become let:let:let build:built:built break:broke:broken cut:cut:cut draw:drew:drawn grow:grew:grown throw:threw:thrown catch:caught:caught hit:hit:hit sleep:slept:slept wake:woke:woken eat:ate:eaten drink:drank:drunk wear:wore:worn drive:drove:driven ride:rode:ridden run:ran:run fly:flew:flown leave:left:left teach:taught:taught forget:forgot:forgotten pay:paid:paid buy:bought:bought sell:sold:sold spend:spent:spent choose:chose:chosen hurt:hurt:hurt lend:lent:lent';
   const REG='live stay wash cook walk turn travel visit arrive return miss learn study remember explain pass save order look watch listen talk ask call try use play dance jump climb open close start finish stop continue wait help show move change agree decide plan prepare fix paint pull push check invite enjoy laugh smile cry worry follow join repeat share';
   /* крайната съгласна се удвоява пред -ing / -ed */
   const DBL=new Set('get put sit swim run win begin cut hit let forget stop plan travel'.split(' '));
@@ -16,7 +17,7 @@
   const edForm=b=>DBL.has(b)?b+b.slice(-1)+'ed':/e$/.test(b)?b+'d':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ied':b+'ed';
   const BG={};try{DATA.V.forEach(v=>{if(v[2]==='v'&&!BG[v[0]])BG[v[0]]=v[1]})}catch(e){}
   const VERBS=[
-    ...IRR.split(' ').map(x=>{const [b,p]=x.split(':');return {b,past:[p],irr:true}}),
+    ...IRR.split(' ').map(x=>{const [b,p,pp]=x.split(':');return {b,past:p.split('/'),pp:pp.split('/'),irr:true}}),
     ...REG.split(' ').map(b=>({b,past:b==='travel'?['travelled','traveled']:b==='learn'?['learned','learnt']:[edForm(b)],irr:false}))
   ].filter(v=>BG[v.b]).map(v=>Object.assign(v,{bg:BG[v.b],s:sForm(v.b),ing:v.b==='travel'?['travelling','traveling']:[ingForm(v.b)]}));
   window.__conjVerbs=VERBS;
@@ -104,8 +105,12 @@
     const {v,ps}=CUR,T=TENSES.find(t=>t[0]===s.t),M=MODES.find(m=>m[0]===s.m),isQ=s.m==='q';
     const pick=(k,val)=>{s[k]=val;RETRY=[];save();renderPanel()};
     p.append(h('button',{type:'button',class:'backpill',onclick:()=>goT('games')},h('span',{'aria-hidden':'true'},'‹'),'Упражнения'));
-    p.append(...head('Спрегни глагола','Изберете време и вид изречение. После напишете глагола за всички лица и натиснете „Провери".'));
+    const F3=s.d==='f3';
+    p.append(...head('Спрегни глагола',F3?'Неправилните глаголи имат три форми, които се учат наизуст. Напишете 2-рата и 3-тата форма и натиснете „Провери".':'Изберете време и вид изречение. После напишете глагола за всички лица и натиснете „Провери".'));
     const root=h('div',{class:'cj'});
+    root.append(h('div',{class:'cjdrills',role:'group','aria-label':'Упражнение'},[['conj','✍️','Спрягане','всички лица в едно време'],['f3','🔱','Трите форми','60 неправилни глагола']].map(([k,ic,t,d])=>
+      h('button',{type:'button',class:'cjt','aria-pressed':(F3?'f3':'conj')===k?'true':'false',onclick:()=>{s.d=k;save();renderPanel()}},h('b',null,ic+' '+t),h('small',null,d)))));
+    if(F3){drawForms(p,root);return}
     root.append(h('details',{class:'cjhelp'},h('summary',null,'❓ Как се играе'),
       h('ol',null,
         h('li',null,h('b',null,'1. Време:'),' изберете едно от шестте времена.'),
@@ -177,8 +182,79 @@
       const f=document.getElementById('cj-0');if(f&&window.matchMedia&&matchMedia('(min-width:701px)').matches)try{f.focus({preventScroll:true})}catch(e){}}
   }
 
+  /* ---------------- второ упражнение: трите форми на 60-те неправилни глагола ---------------- */
+  const IRRV=VERBS.filter(v=>v.irr&&v.pp);
+  const fDone=()=>IRRV.filter(v=>st().ok['f3:'+v.b]).length;
+  const formsOk=(v,k,inp)=>{const a=clean(inp).replace(/^(to|have|has|had) /,'');return !!a&&v[k].includes(a)};
+  window.__conjForms=(b,k,inp)=>formsOk(IRRV.find(x=>x.b===b),k,inp);
+  let CURF=null,LASTF=null,RETRYF=[];
+  function nextForm(){
+    let v=null;
+    if(RETRYF.length&&RETRYF[0].at<=0){const r=RETRYF.shift();v=IRRV.find(x=>x.b===r.b)||null}
+    RETRYF.forEach(r=>r.at--);
+    if(!v){const ok=st().ok,fresh=IRRV.filter(x=>!ok['f3:'+x.b]&&x.b!==LASTF);
+      const src=fresh.length?fresh.slice(0,8):IRRV.filter(x=>x.b!==LASTF);v=src[Math.floor(Math.random()*src.length)]||IRRV[0]}
+    LASTF=v.b;CURF={v,checked:false};
+  }
+  function drawForms(p,root){
+    const s=st();if(!CURF)nextForm();CURF.checked=false;const v=CURF.v;
+    root.append(h('details',{class:'cjhelp'},h('summary',null,'❓ Какво са трите форми'),
+      h('ol',null,
+        h('li',null,h('b',null,'1-ва форма'),' – основната, от речника: ',h('b',{lang:'en'},'go'),'. ',h('span',{lang:'en'},'I go to work.')),
+        h('li',null,h('b',null,'2-ра форма'),' – минало време (Past Simple), „вчера": ',h('b',{lang:'en'},'went'),'. ',h('span',{lang:'en'},'Yesterday I went to work.')),
+        h('li',null,h('b',null,'3-та форма'),' – след have / has, „вече съм…": ',h('b',{lang:'en'},'gone'),'. ',h('span',{lang:'en'},'I have gone to work.')),
+        h('li',null,'Правилните глаголи просто получават -ed (work – worked – worked). Неправилните се променят по свой начин – затова ги учим наизуст.'),
+        h('li',null,'Сгрешеният глагол ще се върне след малко.'))));
+    const FIELDS=[['past','2','2-ра форма','Past Simple','вчера','Yesterday I …'],['pp','3','3-та форма','Past Participle','след have / has','I have …']];
+    const inputs=[];
+    const card=h('div',{class:'cjcard'},
+      h('div',{class:'cjverb'},h('span',{class:'cjkind'},'неправилен глагол · 1-ва форма'),h('strong',{lang:'en'},v.b),h('span',{class:'cjbg'},v.bg)),
+      h('div',{class:'cjsubj'},h('b',null,'Трите форми'),' · напишете 2-рата и 3-тата'));
+    const rows=FIELDS.map((f,i)=>{
+      const inp=h('input',{type:'text',id:'cjf-'+i,lang:'en',autocomplete:'off',autocapitalize:'none',autocorrect:'off',spellcheck:'false',enterkeyhint:i?'done':'next','aria-label':f[2]+' – '+f[3]});
+      inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();if(CURF.checked){next();return}if(!i)inputs[1].focus();else check()});
+      inputs.push(inp);
+      const fb=h('div',{class:'cjfb','aria-live':'polite'});
+      return {f,inp,fb,el:h('div',{class:'cjrow cjf'},
+        h('label',{class:'cjflab',for:'cjf-'+i},h('span',{class:'cjn'},f[1]),h('span',null,h('b',null,f[2]),' · ',h('span',{lang:'en'},f[3]),h('small',null,'„'+f[4]+'" – ',h('span',{lang:'en'},f[5])))),
+        h('div',{class:'cjin'},inp),fb)}});
+    rows.forEach(r=>card.append(r.el));
+    const res=h('div',{class:'cjres','aria-live':'polite'});
+    const btn=h('button',{type:'button',class:'btn rose huge cjgo',onclick:()=>CURF.checked?next():check()},'Провери');
+    const skip=h('button',{type:'button',class:'btn alt cjskip',onclick:()=>{if(!CURF.checked)check(true)}},'Не знам – покажи');
+    card.append(res,h('div',{class:'cjact'},btn,skip));
+    root.append(card);
+    root.append(h('div',{class:'cjbar'},h('span',{class:'cjprog'},'✓ ',h('b',null,fDone()),' от '+IRRV.length+' неправилни глагола')));
+    root.append(h('details',{class:'cjhelp cjlist'},h('summary',null,'📋 Всички '+IRRV.length+' глагола – за преговор'),
+      h('table',{class:'cjtab'},h('thead',null,h('tr',null,h('th',null,'1'),h('th',null,'2'),h('th',null,'3'),h('th',null,''))),
+        h('tbody',null,IRRV.map(x=>h('tr',{class:s.ok['f3:'+x.b]?'done':null},h('td',{lang:'en'},x.b),h('td',{lang:'en'},x.past[0]),h('td',{lang:'en'},x.pp[0]),h('td',null,x.bg)))))));
+    p.append(root);
+    function check(show){
+      if(CURF.checked)return;
+      if(!show&&inputs.every(x=>!x.value.trim())){res.className='cjres warn';res.textContent='Напишете поне една форма или натиснете „Не знам – покажи".';inputs[0].focus();return}
+      CURF.checked=true;let ok=0;
+      rows.forEach(r=>{const good=!show&&formsOk(v,r.f[0],r.inp.value);if(good)ok++;
+        r.inp.readOnly=true;r.el.classList.add(good?'ok':'bad');
+        r.fb.replaceChildren(h('span',{class:'cjmark','aria-hidden':'true'},good?'✓':'✗'),h('span',{lang:'en'},v[r.f[0]][0]))});
+      const all=ok===2,line=v.b+' – '+v.past[0]+' – '+v.pp[0];
+      if(all){s.ok['f3:'+v.b]=(s.ok['f3:'+v.b]||0)+1;S.xp=(S.xp||0)+10;try{sfx('ding')}catch(e){}}
+      else{RETRYF.push({b:v.b,at:3});try{buzz([30,40,30])}catch(e){}}
+      save();try{renderStats()}catch(e){}
+      res.className='cjres '+(all?'ok':'bad');
+      res.replaceChildren(h('span',null,show?'Ето ги трите форми. Глаголът ще се върне след малко.':all?'Браво! +10 точки':ok+' от 2 верни. Глаголът ще се върне след малко.'),
+        h('span',{class:'cjline'},h('b',{lang:'en'},line),(typeof TTS!=='undefined'&&TTS.ok)?h('button',{type:'button',class:'cjsay','aria-label':'Чуй',onclick:e=>{try{say(v.b+', '+v.past[0]+', '+v.pp[0],{btn:e.currentTarget})}catch(_){}}},'🔊'):null));
+      btn.textContent='Напред →';skip.hidden=true;
+      const pr=root.querySelector('.cjprog b');if(pr)pr.textContent=fDone();
+      try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}
+      try{window.dockLater&&window.dockLater()}catch(e){}
+    }
+    function next(){try{ttsStop()}catch(e){}nextForm();renderPanel();
+      try{document.querySelector('.cjcard').scrollIntoView({block:'start',behavior:'auto'})}catch(e){}
+      const f=document.getElementById('cjf-0');if(f&&window.matchMedia&&matchMedia('(min-width:701px)').matches)try{f.focus({preventScroll:true})}catch(e){}}
+  }
+
   /* ---------------- wiring into the app: only the Упражнения page ---------------- */
-  try{GNAME.conj='Спрегни глагола';TABINFO.conj='Изберете време. Спрегнете глагола за всички лица – положително, отрицателно и въпрос.'}catch(e){}
+  try{GNAME.conj='Спрегни глагола';TABINFO.conj='Спрегнете глагола за всички лица – положително, отрицателно и въпрос. И трите форми на неправилните глаголи.'}catch(e){}
   panelLayer({
     pre(){
       if(S.tab==='conj'){try{ttsStop()}catch(e){}const p=$p();p.replaceChildren();
