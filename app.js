@@ -7750,3 +7750,18 @@ navigator.serviceWorker.ready.then(function(r){
     try{S.w[en]=Math.max(-3,Math.min(5,(S.w[en]||0)+(ok?1:-1)));srMark(en,!!ok);save()}catch(e){}
   };
 })();
+;
+/* ===== Долното меню: иконата на „Аз" е главата на Бай Ганьо (от рисунката на програмата, без анимация) ===== */
+(function(){
+  let ICON=null;
+  function icon(){
+    if(ICON!==null)return ICON;
+    try{const doc=new DOMParser().parseFromString(window.__V25.baiSVG('happy',0),'image/svg+xml');const hd=doc.querySelector('.b-head');
+      ICON=hd?'<svg class="bnbai" viewBox="16 6 88 100" aria-hidden="true">'+new XMLSerializer().serializeToString(hd).replace(/ xmlns="[^"]*"/g,'')+'</svg>':''}catch(e){ICON=''}
+    return ICON;
+  }
+  function put(){try{const b=document.querySelector('.bnav button[aria-label="Аз"] .bi');if(b&&!b.querySelector('svg')){const s=icon();if(s)b.innerHTML=s}}catch(e){}}
+  const _rt=renderTabs;
+  renderTabs=function(){_rt.apply(this,arguments);put()};
+  put();
+})();

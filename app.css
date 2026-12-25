@@ -2643,3 +2643,6 @@ li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:
 .cjsteps li.past{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
 .cjstepsec{scroll-margin-top:12px}
 @media(max-width:380px){.cjsteps li small{display:none}}
+/* „Аз" в долното меню: главата на Бай Ганьо */
+.bnav .bi svg.bnbai{width:30px;height:34px;display:block;margin:-3px 0;overflow:visible}
+.cjs.cj3 b{font-size:13.5px;white-space:nowrap}
