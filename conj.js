@@ -1,6 +1,6 @@
 /* ===== „Спрегни глагола" – една игра в Упражнения (не е на пътя) =====
    Човек сам избира едно време (Present Simple · Present Continuous · Past Simple · Past Continuous · Present Perfect · Future will · Future going to).
-   Всеки глагол минава сам през три стъпки – положително, отрицателно, въпрос – за всички лица и числа (I, you, he, she, it, we, you, they).
+   Всеки глагол минава сам през три стъпки – положително, отрицателно, въпрос – за всички лица и числа (I, you, he / she / it, we, you, they).
    120-те най-чести глагола от банката с думи (DATA.V): 60 неправилни и 60 правилни.
    Без be и can и без глаголи, които не се използват в -ing времена (know, want, like, need…).
    Напредъкът е в S.cj = {t:време, ok:{'време:глагол':брой пъти без грешка в трите стъпки, 'f3:глагол':…}, f:филтър, d:упражнение}.
@@ -25,8 +25,9 @@
   /* лица: [английски, български, am/is/are, кратко, was/were, do/does] */
   const P=(en,bg,be,ct,was)=>({en,bg,be,ct,was,doo:be==='is'?'does':'do',third:be==='is'});
   const HE=P('He','той','is',"'s",'was'),THEY=P('They','те','are',"'re",'were');
-  /* всички лица и числа: 5 в единствено (he, she, it отделно) и 3 в множествено */
-  const persons=()=>[P('I','аз','am',"'m",'was'),P('You','ти','are',"'re",'were'),HE,P('She','тя','is',"'s",'was'),P('It','то','is',"'s",'was'),P('We','ние','are',"'re",'were'),P('You','вие','are',"'re",'were'),THEY];
+  /* всички лица и числа: he / she / it са един ред (формата е една и съща) */
+  const HSI=Object.assign(P('He / She / It','той / тя / то','is',"'s",'was'),{subs:['he','she','it']});
+  const persons=()=>[P('I','аз','am',"'m",'was'),P('You','ти','are',"'re",'were'),HSI,P('We','ние','are',"'re",'were'),P('You','вие','are',"'re",'were'),THEY];
   /* седемте времена: [ключ, английско име, българско име, кога се използва] */
   const TENSES=[
     ['ps','Present Simple','Сегашно просто','всеки ден, обикновено'],
@@ -48,8 +49,9 @@
     fg:{pos:[['s','лице'],['a','am / is / are'],['a','going to'],['v','глагол']],neg:[['s','лице'],['a','am / is / are'],['n','not'],['a','going to'],['v','глагол']],q:[['a','Am / Is / Are'],['s','лице'],['a','going to'],['v','глагол'],['e','?']]}};
   const beNeg=p=>p.be==='am'?["'m not",'am not']:p.be==='is'?["isn't",'is not',"'s not"]:["aren't",'are not',"'re not"];
   /* всички верни отговори (първият се показва). При въпрос се пише цялото изречение, иначе – това след лицето */
-  function answers(v,p,t,m){
-    const sub=p.en.toLowerCase(),tail=t==='fg'?['going to '+v.b]:v.ing;
+  function answers(v,p,t,m,as){
+    if(m==='q'&&!as&&p.subs)return [...p.subs,p.en.toLowerCase()].flatMap(x=>answers(v,p,t,m,x));
+    const sub=as||p.en.toLowerCase(),tail=t==='fg'?['going to '+v.b]:v.ing;
     if(t==='pf'){const hv=p.third?'has':'have',hc=p.third?"'s":"'ve",pp=v.pp||v.past;   /* Present Perfect: have / has + 3-та форма (правилните: като миналото, -ed) */
       if(m==='q')return pp.map(g=>hv+' '+sub+' '+g);
       if(m==='neg')return [hv+"n't",hv+' not',hc+' not'].flatMap(n=>pp.map(g=>n+' '+g));
@@ -72,13 +74,15 @@
   }
   const clean=s=>String(s||'').toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.!?,\s]+$/,'').replace(/\s+/g,' ').replace(/ '/g,"'").trim();
   /* лицето вече е написано пред полето; ако човек го напише пак, не е грешка */
-  function strip(s,p){s=clean(s);const b=p.en.toLowerCase();
-    if(s===b)return '';
-    if(s.startsWith(b+' '))s=s.slice(b.length+1);else if(s.startsWith(b+"'"))s=s.slice(b.length);
-    return s.trim()}
+  function strip(s,p){s=clean(s);
+    for(const b of [p.en.toLowerCase(),...(p.subs||[])]){
+      if(s===b)return '';
+      if(s.startsWith(b+' '))return s.slice(b.length+1).trim();
+      if(s.startsWith(b+"'"))return s.slice(b.length).trim()}
+    return s}
   const right=(inp,v,p,t,m)=>{const a=m==='q'?clean(inp):strip(inp,p);return !!a&&answers(v,p,t,m).map(clean).includes(a)};
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-  function full(v,p,t,m){const a=answers(v,p,t,m)[0];
+  function full(v,p,t,m){const a=answers(v,p,t,m,p.en.toLowerCase())[0];
     if(m==='q')return cap(a.replace(/ i /,' I ').replace(/ i$/,' I'))+'?';
     return (p.en+(a.charAt(0)==="'"?'':' ')+a)+'.'}
   window.__conjCheck=(b,pi,t,m,inp)=>{const v=VERBS.find(x=>x.b===b);const ps=persons();return right(inp,v,ps[pi],t,m)};
@@ -122,7 +126,7 @@
       h('ol',null,
         h('li',null,h('b',null,'1. Време:'),' изберете едно от седемте времена.'),
         h('li',null,h('b',null,'2. Три стъпки:'),' с всеки глагол правите първо положително (той ходи), после отрицателно (той не ходи), накрая въпрос (ходи ли той?). Сменят се сами.'),
-        h('li',null,'Виждате един глагол и всички лица: аз, ти, той, тя, то, ние, вие, те.'),
+        h('li',null,'Виждате един глагол и всички лица: аз, ти, той / тя / то (един ред – формата е една и съща), ние, вие, те. Във въпроса за той / тя / то изберете едно: he, she или it.'),
         h('li',null,'При положително и отрицателно лицето вече е написано – вие пишете само останалото. При въпрос пишете ',h('b',null,'цялото изречение'),', защото редът на думите се сменя.'),
         h('li',null,'Цветните блокчета „Ред на думите" показват кое след кое идва.'),
         h('li',null,'Натиснете ',h('b',null,'„Провери"'),'. Зелено = вярно. Червено = грешно и виждате верния отговор.'),
@@ -147,9 +151,9 @@
       inputs.push(inp);
       const fb=h('div',{class:'cjfb','aria-live':'polite'});
       const el=h('div',{class:'cjrow'+(isQ?' cjq':'')},
-        i===0?h('div',{class:'cjgrp'},'Единствено число'):i===5?h('div',{class:'cjgrp'},'Множествено число'):null,
-        isQ?h('div',{class:'cjwho'},h('b',{lang:'en'},pr.en),' ('+pr.bg+')'):null,
-        h('div',{class:'cjin'},isQ?null:h('span',{class:'cjs','aria-hidden':'true'},h('b',{lang:'en'},pr.en),h('small',null,pr.bg)),inp),fb);
+        i===0?h('div',{class:'cjgrp'},'Единствено число'):i===3?h('div',{class:'cjgrp'},'Множествено число'):null,
+        isQ?h('div',{class:'cjwho'},h('b',{lang:'en'},pr.en),' ('+pr.bg+')'+(pr.subs?' – изберете едно':'')):null,
+        h('div',{class:'cjin'},isQ?null:h('span',{class:'cjs'+(pr.subs?' cj3':''),'aria-hidden':'true'},h('b',{lang:'en'},pr.en),h('small',null,pr.bg)),inp),fb);
       return {pr,inp,fb,el}});
     rows.forEach(r=>card.append(r.el));
     const res=h('div',{class:'cjres','aria-live':'polite'});
@@ -171,7 +175,7 @@
         const sent=full(v,r.pr,s.t,mode);
         r.inp.readOnly=true;r.el.classList.add(good?'ok':'bad');
         r.fb.replaceChildren(h('span',{class:'cjmark','aria-hidden':'true'},good?'✓':'✗'),h('span',{lang:'en'},sent),
-          (typeof TTS!=='undefined'&&TTS.ok)?h('button',{type:'button',class:'cjsay','aria-label':'Чуй',onclick:e=>{try{say(sent,{btn:e.currentTarget})}catch(_){}}},'🔊'):null)});
+          (typeof TTS!=='undefined'&&TTS.ok)?h('button',{type:'button',class:'cjsay','aria-label':'Чуй',onclick:e=>{try{say(sent.replace(/ \/ she \/ it/i,''),{btn:e.currentTarget})}catch(_){}}},'🔊'):null)});
       const all=ok===N,last=CUR.step>=MODES.length-1;
       if(all){S.xp=(S.xp||0)+10;try{sfx('ding')}catch(e){}}else{CUR.miss=true;try{buzz([30,40,30])}catch(e){}}
       /* глаголът е научен в това време, когато и трите стъпки минат без грешка; иначе се връща след малко */
