@@ -176,6 +176,17 @@ body.zvs.zvl .wrap{max-width:none;padding-bottom:0}body.zvs.zvl .phb,body.zvs.zv
 body.zvs.zvl .sbody{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:start}
 body.zvs.zvl #picHost{margin:0 0 0 -10px}
 body.zvs.zvl .sbody .panel{height:calc(100vh - 42px);overflow:auto;padding-bottom:20px;overscroll-behavior:contain}
+/* ===== „Карти с картинки" ===== */
+.fcset h4{margin:16px 0 0;font-size:1.02rem}.fcset h4 small{font-weight:500;color:var(--muted);margin-left:4px}.fcset>p{margin:4px 0 0}
+.fcset .chips{margin-top:8px;gap:7px}.fcset .chip{background:var(--sheet);min-height:42px}.fcset .chip small{color:var(--muted);margin-left:2px}
+.fcset .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:650}.fcset .chip[aria-pressed=true] small{color:inherit;opacity:.85}.fcset .chip:disabled{opacity:.45;cursor:default}
+.fcgo{position:sticky;bottom:0;margin:14px -10px 0;padding:10px 10px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}.fcgo .pri{width:100%}
+body.zvs #fcStop{min-height:38px;padding:4px 12px;margin-left:4px}
+.fccard{padding-top:9px}.fccard .fcg,body.zvs .fccard .fcg{grid-template-columns:1fr 1fr;gap:8px;max-width:min(560px,62vh);margin:0 auto 10px}
+.fcg .opt{padding:0;overflow:hidden;display:block;min-height:0;border-width:3px;aspect-ratio:400/440;background:#f6f3ec}.fcg .opt img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.fcg .opt kbd{background:rgba(255,255,255,.85);color:#3b3530}.fcg .opt.right{box-shadow:0 0 0 3px var(--green)}.fcg .opt.wrong{box-shadow:0 0 0 3px var(--red)}.fcem{display:grid;place-items:center;height:100%;font-size:4.5rem}.fcem.t{font-size:1.1rem;color:#3b3530;padding:8px;text-align:center}
+@media (min-width:700px){.fccard .fcg,body.zvs .fccard .fcg{grid-template-columns:repeat(4,1fr);max-width:none}.fcgo .pri{width:auto;min-width:260px}}
+@media (hover:none){.fcg .opt kbd{display:none}}
 </style></head><body><div class="wrap" id="app">
 <header class="top"><h1>🏞️ Живи картини <small>думите от речника в картини</small></h1>
 <div class="stats"><div class="stat"><b id="hDue">0</b><span>преговор</span></div><div class="stat"><b id="hMiss">0</b><span>грешки</span></div><div class="stat"><b id="hNew">0</b><span>нови</span></div></div>
@@ -3132,6 +3143,7 @@ function quiz(q,done,opt){opt=opt||{};var c=CUR,panel=$('#panel'),pic,i=0,log=[]
           cand.forEach(function(h){var isP=present.indexOf(h)>=0,ok=!!picked[h]===isP;if(!ok)allok=false;if(isP||picked[h])rec(h,ok,1,t);var b=$('.opt[data-v="'+h+'"]',panel);b.disabled=true;b.classList.add(isP?(picked[h]?'right':'miss'):(picked[h]?'wrong':'dim'));if(S.set.bg)b.insertAdjacentHTML('beforeend','<span class="bgt">'+esc(mean(h))+'</span>')});
           c.inst.els.forEach(function(x){if(present.indexOf(x.word)>=0&&x.box)pic.tag(x,disp(x.word),'ok')});curH=null;
           fb(allok,'Зелено = има го в картината'+(allok?'':', пунктир = пропуснахте го, червено = няма го')+'. <span class="en">I can see '+present.map(function(h){return indef(h)}).join(', ')+'.</span>')})}}}
+    if(item.fc)return item.fc({panel:panel,pic:pic,rec:rec,next:function(){i++;next()}});
     return {render:function(){i++;next()}}}
   c.redraw=function(){};next()}
 /* matching */
@@ -3284,9 +3296,10 @@ addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||e.target.t
 function boot(){var D=null;try{if(window.parent&&window.parent!==window){D=window.parent.__INM_DATA||null;var th=window.parent.document.documentElement.getAttribute('data-theme');if(th)document.documentElement.setAttribute('data-theme',th);document.body.classList.add('embed')}}catch(e){}if(!D||!D.V)D=window.DECK;
   if(!D||!D.V){document.getElementById('app').innerHTML='<p style="padding:20px">Речникът не е зареден. Отворете раздела от приложението „Инглишко на шиш“.</p>';return}
   CARDS.forEach(function(c){(CARDSBY[c.sc]=CARDSBY[c.sc]||[]).push(c)});
-  buildWords(D.V,D.T,D.CORE);buildSents(D);buildPict();var GC=null;try{GC=window.parent.__scnGateCfg||null;window.parent.__scnGateCfg=null}catch(e){}if(GC){gateMode(GC);return}
+  WP=D.WPIC||{};D.T.forEach(function(t,i){CATID[i]=t[0]});buildWords(D.V,D.T,D.CORE);buildSents(D);buildPict();var GC=null;try{GC=window.parent.__scnGateCfg||null;window.parent.__scnGateCfg=null}catch(e){}if(GC){gateMode(GC);return}
   var inApp=false;try{inApp=document.body.classList.contains('embed')&&!!window.parent.__INM_DATA}catch(e){}if(inApp)document.body.classList.add('inapp');
-  initShell();upd();go(S.tab&&S.tab!=='scenes'&&!(inApp&&S.tab==='review')?S.tab:'scenes');
+  var cards=false;try{if(inApp&&window.parent.__scnAuto==='cards'){window.parent.__scnAuto=null;cards=true}}catch(e){}
+  initShell();upd();if(cards)fcMode();else go(S.tab&&S.tab!=='scenes'&&!(inApp&&S.tab==='review')?S.tab:'scenes');
   if(inApp){var AU=null;try{AU=window.parent.__scnAuto||null;window.parent.__scnAuto=null}catch(e){}
     if(AU==='sess'){SESS=true;document.body.classList.add('sess');setTimeout(function(){runToday(['due','miss'])},0)}
     else if(AU)setTimeout(function(){runToday(AU==='all'?undefined:[AU])},0)}
@@ -3436,6 +3449,148 @@ addEventListener('keydown',function(e){if(e.key!=='Escape'||!PHON)return;if(PHS)
 var goBase=go;go=function(tab){if(tab==='scenes'&&CUR&&CUR.view==='scene')phOn();goBase(tab);phSync()};
 var drawScenesBase=drawScenes;drawScenes=function(){drawScenesBase();if(!(CUR&&CUR.view==='scene'))phOff()};
 var toReviewBase=toReview;toReview=function(){phOff();toReviewBase()};
+
+/* ===== „Карти с картинки" (Упражнения): a flash-card game on the pictures =====
+   The learner chooses the level (1, 2 or both), how many cards and the topics (one, several or all). A card is one English word:
+   – a word that can be tapped in a real picture (pic/*.webp): the big picture is shown, tap the thing or the person. The cards go from picture to
+     picture, each time to the one with most of the words still to come, so several cards often share a picture;
+   – any other word with a small picture (DATA.WPIC, pic/w/): four small pictures, tap the right one.
+   Only the core words. The translation comes after the answer. Answers count for the review like in every other picture exercise.
+   Opened by the app with __scnAuto='cards'; the choice is kept in S.set.fc = {lv: 0 | 1 | 2, n: number | 'all', cats: topic ids, none = all}. */
+var FCON=false,FC=null,FCI=null,FCSCR='',WP={},CATID={};
+TYPES.fc='Карти с картинки';
+function fcO(){var o=S.set.fc=S.set.fc||{};if([0,1,2].indexOf(o.lv)<0)o.lv=0;if(o.n!=='all'&&!(o.n>0))o.n=10;
+  o.cats=(Array.isArray(o.cats)?o.cats:[]).filter(function(c){return Object.keys(CATID).some(function(t){return CATID[t]===c})});return o}
+/* ---- which words can be asked fairly in a real picture ---- */
+/* names of whole groups: too many things in a picture could be meant */
+var FCGEN=['food','fruit','vegetable','drink','meal','animal','pet','clothes','furniture','thing','object','person','people','building','room','plant','shop'];
+/* actions nobody can be told by, when there are other people in the picture */
+var FCVAGUE=['look','hold','use','take','stand','sit','put','get','give','make','help','try','check','choose','bring','show','wait','stop','call','talk','walk','buy','sell','think','ask','study'];
+/* a job shows in the clothes or the place; family and man / woman only when nobody else of the same kind is there; any other name only when the person is alone */
+var FCJOB=['delivery driver','waiter','farmer','chef','dentist','nurse','doctor','pilot','baby'];
+var FCKIN={mother:'fa',woman:'fa',father:'ma',man:'ma',grandmother:'fo',grandfather:'mo',boy:'mk',brother:'mk',girl:'fk',sister:'fk'};
+function fcKind(e){var r=disp(e.role),k=FCKIN[r];if(k)return k;var s=e.lk.female?'f':'m';return FCJOB.indexOf(r)>=0?(r==='baby'?s+'k':s+'a'):s+'?'}
+function fcRole(e,P){var r=disp(e.role),k=FCKIN[r],o=P.filter(function(x){return x!==e});if(o.some(function(x){return x.role===e.role}))return false;
+  if(!o.length||FCJOB.indexOf(r)>=0)return true;if(!k)return false;
+  return !o.some(function(x){var q=fcKind(x);return q===k||q===k.charAt(0)+'?'||(r==='man'||r==='woman')&&q.charAt(0)===k.charAt(0)&&q.charAt(1)==='o'})}
+function fcItems(inst){var out=[],got={},P=inst.els.filter(function(e){return e.t==='person'}),seen=inst.ftp.s||[];
+  function put(h,e,kind){if(got[h]||!WORDS[h]||!W(h).deck||seen.indexOf(h)>=0)return;got[h]=1;out.push({h:h,e:e,kind:kind})}
+  inst.els.forEach(function(e){if(e.t==='sp'&&e.box&&!e.nohs&&(e.uniq||e.dup)&&FCGEN.indexOf(disp(e.word))<0)put(e.word,e,'thing')});
+  P.forEach(function(e){if(fcRole(e,P))put(e.role,e,'role');
+    var a=e.actW;if(!a||!/\|v$/.test(a)||P.length>1&&(FCVAGUE.indexOf(disp(a))>=0||P.some(function(x){return x!==e&&(x.actW===a||x.ing===e.ing||(x.ex||[]).indexOf(a)>=0)})))return;put(a,e,'act')});
+  return out}
+function fcMake(k){var p=k.split('|');return ftMake(sceneById(p[0]),+p[1],Math.floor(Math.random()*1e9),[])}
+/* word -> the real pictures it can be asked in (made once) */
+function fcIndex(){if(FCI&&FCI.off===FTOFF)return FCI.by;var by={};
+  SCENES.forEach(function(sc){if(isFt(sc))sc.ft.forEach(function(x,i){var k=sc.id+'|'+i;fcItems(fcMake(k)).forEach(function(it){(by[it.h]=by[it.h]||[]).push(k)})})});FCI={off:FTOFF,by:by};return by}
+function fcPool(cats,lv){var by=fcIndex();return WLIST.filter(function(w){return w.deck&&(by[w.k]||WP[w.k])&&(!lv||+w.lv===lv)&&(!cats.length||cats.indexOf(CATID[w.t])>=0)})
+  .map(function(w){return w.k})}
+function fcCount(cats,lv){var s={};fcPool(cats,lv).forEach(function(h){s[disp(h)]=1});return Object.keys(s).length}
+/* which cards: mistakes first, then words that are due, then new ones (level 1 first), then the rest; several topics take turns */
+function fcPick(pool,n,cats){var L=shuffle(pool).map(function(h){return {h:h,t:W(h).t,s:S.miss[h]?0:isDue(h)?1:status(h)==='new'?(W(h).lv==='1'?2:3):4}}),cn={},out=[],w={};
+  var free=function(x){return !w[disp(x.h)]},take=function(x){w[disp(x.h)]=1;cn[x.t]=(cn[x.t]||0)+1;out.push(x.h)};
+  while(out.length<n){var best=null,bv=1e9;L.forEach(function(x){if(!free(x))return;var v=(x.s<2?x.s*1e6:2e6+(cats.length>1?(cn[x.t]||0)*10:0)+x.s);if(v<bv){bv=v;best=x}});if(!best)break;take(best)}
+  return shuffle(out)}
+/* ---- the wrong pictures of a small card: never one that could be right too ---- */
+var FCNEAR=['speak talk say tell explain ask answer argue listen hear meet meeting recommend teach show understand story call conversation friend','give buy sell pay shop cheap expensive order choose menu bill waiter customer bring take share present gift guest save money deposit market price discount rent card cash wallet supermarket food',
+  'big large tall long old heavy strong fat','small little young short low weak','leave arrive return travel visit walk miss late turn move go come station train platform bus tourist','love married husband wife boyfriend girlfriend son daughter brother sister boy girl child children man woman help care smile happy family kiss friend',
+  'ill pain hurt fever headache cold cough stomach hard weak worried sad cry tired accident doctor hospital medicine','scared afraid worried surprised nervous embarrassing strange sad angry hate excited happy proud bored difficult lose tired smile','fast quick run late match sport exercise strong win slow race follow',
+  'game play television','study read learn write homework concentrate school science maths history student pupil lesson class exam test book teach teacher library easy difficult busy work','traffic car accident reverse drive driver taxi road street straight turn dangerous careful safe','building house flat apartment home town city village street live',
+  'hotel double room room bedroom bed sleep get up wake up furniture comfortable','open close door entrance exit locksmith key','rainy rain cloudy wet umbrella storm forget wind weather cloud','sunny sun summer hot dry wash laundry clean housework weather sky','put put on wear take off clothes new size dress coat jacket try shirt',
+  'find look watch see lose','carry heavy move help lift','comfortable rest relax enjoy sofa beach holiday sea sleep','full empty glass water drink dry','cook taste eat kitchen soup sweet dinner lunch breakfast hot hungry','lead follow children','crowded bus traffic people','pet dog cat rabbit fish','season tree autumn spring winter summer flower fresh','field farm hill forest garden park tree river lake island mountain',
+  'work worker office job boss computer meeting build','airport plane take off fly suitcase luggage passport boarding pass travel check in check','news television email computer laptop phone send','half apple fresh fruit','fork spoon knife','cup glass mug bottle','famous actor singer people','paint draw picture art wall'].map(function(g){return ' '+g+' '});
+/* a general word and the pictures that show one of its kind (car: a taxi is a car too); two of a kind may stand side by side (dog, cat) */
+var FCHUB={};['animal: dog cat bird mouse lion elephant monkey snake tiger zoo farm pet','pet: dog cat bird mouse','car: taxi accident reverse drive turn left right straight','house: roof wall floor stairs garden building room flat apartment','building: museum church university hotel city house cinema theatre','city: street building traffic','room: bedroom bathroom kitchen floor','furniture: wardrobe living room bedroom seat',
+  'face: eye nose mouth tooth hair ear neck smile happy sad angry afraid surprised nervous worried excited tired','hand: arm finger','leg: foot','back: shoulder neck','vegetable: tomato carrot garlic pepper market','water: sea lake river rain island drink milk','luggage: suitcase bag','bag: suitcase luggage shopping cart','money: card save bill',
+  'winter: snow mountain cold','summer: beach sun sunny hot island','spring: tree flower garden','autumn: tree','season: tree flower snow','tree: spring autumn wind forest season','shoe: sneakers pair','sock: pair','pair: shoe sock sneakers','sport: football tennis match exercise swim jump win','game: football tennis match','boat: ship','ticket: boarding pass','book: notebook dictionary homework',
+  'shop: market supermarket checkout','coat: jacket','trousers: jeans','shirt: T-shirt','wear: dress put on','cloud: rain cloudy storm','sun: sunny summer hot','storm: rain rainy wind','bottle: wine milk','cup: coffee tea breakfast','art: paint artist picture','artist: paint art writer','music: piano sing singer','singer: sing actor','actor: singer sing','live: living room bedroom room garden','live: house flat apartment'].forEach(function(g){var i=g.indexOf(':');FCHUB[g.slice(0,i)]=(FCHUB[g.slice(0,i)]||' ')+g.slice(i+2)+' '});
+function fcHub(x,y){return !!FCHUB[x]&&FCHUB[x].indexOf(' '+y+' ')>=0}
+/* describing words fit many people and things, so their wrong pictures are chosen by hand; the first one (the opposite, where there is one) is always shown */
+var FCADJ={};['old: young wet full rainy sweet crowded','young: old quiet worried full cold cloudy','beautiful: dirty ill cold angry tired hard','healthy: ill tired cold weak hard dirty','clean: dirty tired wet rainy crowded angry','new: old full crowded rainy angry dirty','tall: sweet cold soft quiet full rainy','short: full crowded rainy angry sweet dirty','strong: tired ill sad full quiet cold soft','weak: full happy sweet quiet crowded excited',
+  'comfortable: angry wet rainy hard dangerous crowded heavy','busy: full sweet comfortable soft dangerous cloudy fresh','quiet: loud angry crowded excited full rainy','strange: full sunny tall sweet quiet comfortable','famous: full fresh ill sweet dangerous tired','careful: sweet happy full old tired','safe: dangerous full wet tired angry tall','fat: sweet tired wet dirty full rainy','big: full sweet cold wet rainy fresh','large: full sweet cold wet rainy fresh','small: full sweet cold wet rainy heavy','little: full sweet cold wet rainy heavy','low: full sunny fresh cold wet',
+  'dry: wet rainy full cold fresh','wet: dry comfortable sunny cold angry sweet','hard: soft sweet happy excited full','soft: hard heavy angry wet dangerous cold','heavy: sweet soft quiet happy full','easy: difficult tired angry heavy worried','difficult: easy sweet comfortable full happy','empty: full crowded sunny sweet','full: empty sunny cold sweet heavy','same: full heavy wet sweet dangerous','late: comfortable sweet soft full quiet','sunny: rainy cloudy wet crowded','rainy: sunny dry cloudy full','cloudy: sunny dry crowded full','dirty: clean wet comfortable sweet full','sweet: angry wet full heavy ill',
+  'cheap: expensive heavy crowded full wet','expensive: cheap full heavy wet crowded','happy: sad angry ill tired afraid','sad: happy excited sweet proud angry','angry: happy sad excited sweet','afraid: happy proud sweet angry excited','scared: happy proud sweet excited angry','surprised: happy sad angry proud','excited: sad angry tired ill','worried: happy angry excited sweet','nervous: happy angry proud excited','proud: sad angry ill tired afraid','embarrassing: happy angry proud sweet','tired: happy excited angry proud','ill: happy strong proud excited','hungry: tired angry ill cold','thirsty: angry cold sad wet','hot: cold wet rainy sweet',
+  'married: angry sweet ill full','dangerous: safe comfortable sweet full quiet','crowded: empty full quiet comfortable','loud: quiet sleep comfortable sweet','long: short full wet sweet heavy','fast: slow heavy soft quiet full','quick: slow heavy soft quiet full','slow: fast excited full heavy wet','fresh: dirty wet full heavy cold'].forEach(function(g){var i=g.indexOf(':');FCADJ[g.slice(0,i)]=g.slice(i+2).split(' ')});
+function fcSees(a,b){return (' |'+WP[a][2]+'|').indexOf('|'+disp(b)+'|')>=0}
+function fcNear(a,b){var x=disp(a),y=disp(b);return x===y||WP[a][0]===WP[b][0]||fcSees(a,b)||fcSees(b,a)||fcHub(x,y)||fcHub(y,x)||ftConf(a,b)||FCNEAR.some(function(g){return g.indexOf(' '+x+' ')>=0&&g.indexOf(' '+y+' ')>=0})}
+function fcWrong(h){var w=W(h),out=[],own=FCADJ[disp(h)];
+  if(own&&w.pos==='adj'){own=[own[0]].concat(shuffle(own.slice(1))).map(function(x){return Object.keys(WP).filter(function(k){return disp(k)===x&&WORDS[k]})[0]}).filter(Boolean);if(own.length>=3)return own.slice(0,3)}
+  var L=shuffle(Object.keys(WP).filter(function(k){return WORDS[k]&&!fcNear(h,k)}));
+  [function(k){return W(k).pos===w.pos&&W(k).t===w.t},function(k){return W(k).pos===w.pos},function(){return true}].forEach(function(f,i){var c=0;
+    L.forEach(function(k){if(out.length<3&&!(i===0&&c>=2)&&f(k)&&out.indexOf(k)<0&&!out.some(function(o){return WP[o][0]===WP[k][0]})){out.push(k);c++}})});return out}
+/* ---- screens ---- */
+function fcScreen(name,html){FCSCR=name;CUR={view:'scene',text:1};TODAY=null;FTRETRY=null;go('scenes');$('#v-scenes').innerHTML=html;phNav();try{window.scrollTo(0,0)}catch(e){}}
+function fcBar(title,sub,zoom){return '<div class="phb">'+phIc('phBack',ICB,'Назад')+'<div class="pht"><b id="fcT">'+title+'</b><small id="fcS">'+sub+'</small></div>'+(zoom?phIc('phZoom',ICZ,'Увеличи картината'):'')+(FC&&FCSCR!=='set'?'<button type="button" class="ghost" id="fcStop">Спри</button>':'')+'</div>'}
+function fcProg(ans){var F=FC,d=F.log.length,t=F.all.length-F.skip.length;$('#fcT').textContent='Карта '+Math.min(ans?d:d+1,t)+' от '+t;$('#fcS').textContent=d?'верни: '+F.log.filter(function(x){return x.ok}).length:'Карти с картинки';
+  $('#phGi').style.width=Math.min(100,d/t*100)+'%';$('#phBack').onclick=phLeave;$('#fcStop').onclick=fcDone}
+function fcCards(n){return n+(n===1?' карта':' карти')}
+function fcSetup(){var o=fcO();FC=null;
+  function chip(k,v,t,n,on){return '<button type="button" class="chip" data-'+k+'="'+esc(v)+'" aria-pressed="'+on+'"'+(n===0&&!on?' disabled':'')+'>'+t+(n==null?'':' <small>'+n+'</small>')+'</button>'}
+  function draw(t){var y=window.pageYOffset||0,sel=t&&['l','n','c'].filter(function(k){return t.dataset[k]!=null})[0],v=sel&&t.dataset[sel];
+    var N=fcCount(o.cats,o.lv),n=o.n==='all'?N:Math.min(o.n,N);
+    var cats=Object.keys(CATID).map(function(i){return [CATID[i],CATN[i],fcCount([CATID[i]],o.lv)]}).filter(function(c){return c[2]||o.cats.indexOf(c[0])>=0});
+    $('#fcset').innerHTML='<p class="muted">Показваме ви английска дума. Намерете я в картината и я докоснете. Преводът идва след отговора.</p>'+
+      '<h4>Ниво</h4><div class="chips">'+chip('l',0,'Всички',fcCount(o.cats,0),!o.lv)+chip('l',1,'Ниво 1 – по-лесни',fcCount(o.cats,1),o.lv===1)+chip('l',2,'Ниво 2 – по-трудни',fcCount(o.cats,2),o.lv===2)+'</div>'+
+      '<h4>Колко карти</h4><div class="chips">'+[5,10,20,30,50].map(function(x){return chip('n',x,x,null,o.n===x)}).join('')+chip('n','all','Всички',N,o.n==='all')+'</div>'+
+      '<h4>Теми <small>може да изберете няколко</small></h4><div class="chips">'+chip('c','','Всички теми',fcCount([],o.lv),!o.cats.length)+cats.map(function(c){return chip('c',c[0],esc(c[1]),c[2],o.cats.indexOf(c[0])>=0)}).join('')+'</div>'+
+      '<div class="fcgo"><button type="button" class="pri big" id="fcGo"'+(n?'':' disabled')+'>'+(n?'▶ Начало: '+fcCards(n):'Няма думи за този избор')+'</button></div>';
+    try{window.scrollTo(0,y)}catch(e){}
+    if(sel)$$('#fcset [data-'+sel+']').forEach(function(b){if(b.dataset[sel]===v)b.focus({preventScroll:true})})}
+  fcScreen('set',fcBar('Карти с картинки','Изберете и натиснете „Начало"')+'<div class="fcset" id="fcset"></div>');$('#phBack').onclick=phLeave;draw();
+  $('#fcset').addEventListener('click',function(e){var t=e.target.closest('button');if(!t||t.disabled)return;
+    if(t.id==='fcGo')return fcStart();
+    if(t.dataset.l!=null)o.lv=+t.dataset.l;else if(t.dataset.n!=null)o.n=t.dataset.n==='all'?'all':+t.dataset.n;
+    else{var c=t.dataset.c,i=o.cats.indexOf(c);if(!c)o.cats=[];else if(i<0)o.cats.push(c);else o.cats.splice(i,1)}
+    save();draw(t)})}
+function fcStart(words){var o=fcO(),pool=fcPool(o.cats,o.lv);words=words||fcPick(pool,o.n==='all'?pool.length:o.n,o.cats);if(!words.length)return fcSetup();
+  FC={all:words,rem:words.slice(),log:[],skip:[],last:null,big:false};fcNext()}
+/* big pictures and small cards take turns, so that both last until the end */
+function fcNext(){var F=FC;if(!F)return;var by=fcIndex(),A=F.rem.filter(function(h){return by[h]}),B=F.rem.filter(function(h){return !by[h]&&WP[h]});
+  F.rem.forEach(function(h){if(!by[h]&&!WP[h])F.skip.push(h)});F.rem=A.concat(B);
+  if(!F.rem.length)return fcDone();
+  if(A.length&&(!F.big||!B.length))fcBig(A,by);else fcSmall(B.slice(0,Math.max(1,Math.min(4,Math.ceil(B.length/(1+Math.ceil(A.length/2)))))))}
+function fcRec(h,ok){var F=FC;F.log.push({h:h,ok:ok});F.rem=F.rem.filter(function(x){return x!==h})}
+/* the answer: what it was, in English and Bulgarian. how: 1 right, 0 wrong, -1 „Не знам" */
+function fcFb(h,how,next,tapped){var ok=how===1,f=$('#fb');$('#fcno').hidden=true;f.className='fb '+(ok?'ok':'bad');
+  f.innerHTML=(ok?'✓ Вярно! ':how?'Ето го: ':'✗ Не съвсем. Ето го: ')+wEn(h)+' — '+esc(mean(h))+(tapped?'<br><small>Докоснахте: '+wEn(tapped)+' — '+esc(mean(tapped))+'</small>':'')+' <button class="pri" id="nx">Напред →</button>';
+  $('#nx').onclick=next;fcProg(1);if(S.set.speak&&!ok)say(disp(h));try{$('#nx').focus({preventScroll:true});f.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+function fcAsk(h,sub){return '<div class="qp">'+wEn(h)+' <button class="spk big" data-say="'+esc(disp(h))+'" aria-label="Чуй пак">🔊</button></div><div class="qs" id="fcq">'+sub+'</div>'}
+var FCNO='<button type="button" class="ghost" id="fcno">Не знам – покажи ми</button>';
+function fcBig(A,by){var F=FC,rem={},score={},best=null,bn=0;A.forEach(function(h){rem[h]=1;by[h].forEach(function(k){score[k]=(score[k]||0)+1})});
+  shuffle(Object.keys(score)).forEach(function(k){var v=score[k]-(k===F.last?.5:0);if(v>bn){bn=v;best=k}});
+  var inst=fcMake(best),items=shuffle(fcItems(inst).filter(function(it){return rem[it.h]})).slice(0,5),done=0;F.last=best;F.big=true;
+  if(!items.length){F.skip=F.skip.concat(A);F.rem=F.rem.filter(function(h){return !rem[h]});return fcNext()}
+  fcScreen('play','');CUR={view:'scene',mode:'quiz',targets:null,inst:inst};inst.cards=[];FTRETRY=function(){if(FC===F&&FCSCR==='play')fcNext()};
+  $('#v-scenes').innerHTML=fcBar('','',1)+'<div class="phgp"><i id="phGi"></i></div><div class="sbody"><div id="picHost"></div><div id="panel" class="panel"></div></div>';fcProg();
+  quiz(items.map(function(it){return {type:'fc',fc:function(q){var h=it.h,e=it.e,T=it.kind==='thing'?inst.els.filter(function(x){return x.t==='sp'&&x.word===h&&x.box}):[e],again=false;
+    function answer(how,x){if(q.panel.dataset.lock)return;q.panel.dataset.lock=1;q.rec(h,how===1,1,'fc');fcRec(h,how===1);done++;q.pic.mark(e,how===1?'good':'ring');if(!how&&x)q.pic.add(x,'badr');
+      var w=!how&&x?nameOf(x):null;fcFb(h,how,q.next,w&&WORDS[w]&&disp(w)!==disp(h)?w:null)}
+    return {render:function(){q.panel.innerHTML=fcAsk(h,it.kind==='act'?'Докоснете човека, който прави това.':it.kind==='role'?'Докоснете този човек в картината.':'Докоснете го в картината.')+FCNO+'<div id="fb" class="fb"></div>';fcProg();bindSpk(q.panel);$('#fcno').onclick=function(){answer(-1)};if(S.set.speak)say(disp(h))},
+      tap:function(x,p){if(q.panel.dataset.lock)return;var r=T.filter(function(t){return q.pic.inside(t,p,it.kind==='thing'?8:4)})[0];if(r){e=r;return answer(1)}
+        /* an empty spot is not a mistake; the person behind or around the thing gets one more try */
+        if(!x||it.kind==='thing'&&x.t==='person'&&!again){if(x)again=true;$('#fcq').textContent='Не е тук. Опитайте пак – погледнете цялата картина.';return}answer(0,x)}}}}}),null,{stop:function(){return done>=items.length},stopped:fcNext})}
+function fcSmall(L){FC.big=false;var i=0;
+  function card(){if(i>=L.length)return fcNext();var h=L[i++],P=shuffle(fcWrong(h).concat([h]));
+    fcScreen('play',fcBar('','')+'<div class="phgp"><i id="phGi"></i></div><div class="fccard" id="panel">'+fcAsk(h,'Коя е картината? Докоснете я.')+'<div class="opts fcg">'+
+      P.map(function(k,j){return '<button type="button" class="opt" data-v="'+esc(k)+'" aria-label="Картина '+(j+1)+'"><img src="pic/w/'+WP[k][0]+'.webp" width="400" height="478" alt="" draggable="false"><kbd>'+(j+1)+'</kbd></button>'}).join('')+'</div>'+FCNO+'<div id="fb" class="fb"></div></div>');
+    fcProg();var v=$('#panel');bindSpk(v);if(S.set.speak)say(disp(h));
+    /* a picture that was never saved and cannot be loaded now: the emoji of the word, or the word in Bulgarian */
+    $$('.fcg img',v).forEach(function(im){im.onerror=function(){var k=im.parentNode.dataset.v,s=document.createElement('span');s.className='fcem'+(W(k).em?'':' t');s.textContent=W(k).em||mean(k);im.replaceWith(s)}});
+    function answer(how,k){if(v.dataset.lock)return;v.dataset.lock=1;fcRec(h,how===1);grade(h,how===1,1,'fc');
+      $$('.fcg .opt',v).forEach(function(b){var x=b.dataset.v;b.disabled=true;if(x===h)b.classList.add('right');else if(x===k)b.classList.add('wrong');else b.classList.add('dim')});
+      fcFb(h,how,card,how?null:k)}
+    $$('.fcg .opt',v).forEach(function(b){b.onclick=function(){answer(b.dataset.v===h?1:0,b.dataset.v)}});$('#fcno').onclick=function(){answer(-1)}}
+  card()}
+function fcDone(){var F=FC;if(!F)return;try{speechSynthesis.cancel()}catch(e){}if(!F.log.length)return fcSetup();
+  var tot=F.log.length,ok=F.log.filter(function(x){return x.ok}).length,bad=F.log.filter(function(x){return !x.ok}).map(function(x){return x.h});FC=null;
+  fcScreen('done',fcBar('Карти с картинки','Готово')+'<div class="panel done"><h3>'+(ok===tot?'Перфектно! 🎉':ok>=tot*.7?'Браво!':'Продължавайте!')+'</h3><p>'+ok+' от '+tot+' верни'+(bad.length?'. Сгрешените думи ще дойдат пак в преговора.':'')+'</p>'+
+    '<div class="row"><button class="pri big" id="fcMore">Още карти →</button>'+(bad.length?'<button class="ghost" id="fcBad">Само грешките ('+bad.length+')</button>':'')+'<button class="ghost" id="fcNew">Друг избор</button></div>'+
+    '<ul class="rev">'+F.log.map(function(x){return '<li class="'+(x.ok?'ok':'bad')+'">'+(x.ok?'✓':'✗')+' '+wEn(x.h)+' <small>'+esc(mean(x.h))+'</small></li>'}).join('')+'</ul></div>');
+  $('#phBack').onclick=phLeave;$('#fcMore').onclick=function(){fcStart()};$('#fcNew').onclick=fcSetup;if(bad.length)$('#fcBad').onclick=function(){fcStart(shuffle(bad))}}
+/* „‹", Esc and the phone's Back button: from the cards to the result, from the result to the choice, from there to Упражнения */
+var phLeaveCards=phLeave;phLeave=function(){if(!FCON)return phLeaveCards();try{speechSynthesis.cancel()}catch(e){}
+  if(FCSCR==='play')return fcDone();if(FCSCR==='done')return fcSetup();FCON=false;CUR=null;phOff();try{window.parent.__scnCardsBack()}catch(e){go('scenes')}};
+function fcMode(){FCON=true;fcSetup()}
 
 if(typeof CARDS==="undefined")window.CARDS=[];
 boot();
