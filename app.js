@@ -6904,9 +6904,13 @@ const LS_GQ={
   addEventListener('popstate',()=>{if(navSkip){navSkip=false;return}if(!navIn)return;navIn=false;const f=navFn;navFn=null;if(f)try{f()}catch(e){}});
   /* leaving a picture check in the middle of a lesson: the same as the lesson's own „‹" button */
   window.__scnGateBack=()=>{window.__scnFS(false);const p=document.getElementById('panel'),b=p&&(p.querySelector('.sesstop .backpill')||p.querySelector('.backpill'))||document.querySelector('.bnav button');if(b)b.click()};
+  /* „Карти с картинки": the flash-card game on the same pictures (fcMode in scn.html), only on the Упражнения page */
+  try{GNAME.pcards='Карти с картинки';TABINFO.pcards='Виждате английска дума и я намирате в картината. Вие избирате нивото, темите и колко карти.'}catch(e){}
+  window.__scnCardsBack=()=>{window.__scnFS(false);goS('games')};
   function draw(p){
     p.append(h('button',{type:'button',class:'backpill',onclick:()=>goS('games')},h('span',{'aria-hidden':'true'},'‹'),'Упражнения'));
-    const f=document.createElement('iframe');f.className='scnframe';f.title='Живи картини';f.setAttribute('allow','fullscreen');
+    if(S.tab==='pcards')window.__scnAuto='cards';
+    const f=document.createElement('iframe');f.className='scnframe';f.title=S.tab==='pcards'?'Карти с картинки':'Живи картини';f.setAttribute('allow','fullscreen');
     f.addEventListener('load',()=>{try{const d=f.contentDocument;const fit=()=>{if(f.classList.contains('scnfs'))return;f.style.height=Math.max(640,d.documentElement.scrollHeight)+'px'};
       try{new ResizeObserver(fit).observe(d.body)}catch(e){setInterval(fit,600)}fit()}catch(e){}});
     f.src='scn.html';p.append(f);
@@ -6922,7 +6926,7 @@ const LS_GQ={
   panelLayer({
     pre(){
       if(document.body.classList.contains('scnfsb'))window.__scnFS(false);
-      if(S.tab==='scn'){try{ttsStop()}catch(e){}const p=document.getElementById('panel');p.replaceChildren();draw(p);try{window.dockLater&&window.dockLater()}catch(e){}return true}
+      if(S.tab==='scn'||S.tab==='pcards'){try{ttsStop()}catch(e){}const p=document.getElementById('panel');p.replaceChildren();draw(p);try{window.dockLater&&window.dockLater()}catch(e){}return true}
     },
     post(){
     if(S.tab==='miss'){try{const p=document.getElementById('panel');if(p&&!p.querySelector('.scnrev')&&!p.querySelector('.q')){const s1=p.querySelector('.sect');const sec=scnSection();if(s1)s1.after(sec);else p.append(sec)}}catch(e){}}
@@ -6930,12 +6934,15 @@ const LS_GQ={
       const c=h('button',{type:'button',class:'gmcard scncard',onclick:()=>goS('scn')},h('span',{class:'gi','aria-hidden':'true'},'🏞️'),
         h('span',{class:'gt'},h('b',null,'Живи картини'),h('span',null,TABINFO.scn),n?h('span',{class:'tn go'},n+(n===1?' дума чака':' думи чакат')):null));
       c.style.setProperty('--gc','var(--tab-green-soft)');
-      const pc=[...hub.children].find(x=>/Думи и картинки/.test(x.textContent));if(pc)pc.after(c);else hub.prepend(c)}}catch(e){}}
+      const pc=[...hub.children].find(x=>/Думи и картинки/.test(x.textContent));if(pc)pc.after(c);else hub.prepend(c);
+      const c2=h('button',{type:'button',class:'gmcard scncard',onclick:()=>goS('pcards')},h('span',{class:'gi','aria-hidden':'true'},'🎴'),
+        h('span',{class:'gt'},h('b',null,'Карти с картинки'),h('span',null,TABINFO.pcards)));
+      c2.style.setProperty('--gc','var(--tab-green-soft)');c.after(c2)}}catch(e){}}
   }
   });
   const _rt=renderTabs;
-  renderTabs=function(){_rt.apply(this,arguments);try{if(S.tab==='scn'){const n=document.querySelector('.bnav');if(n)n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.getAttribute('aria-label')==='Упражнения'?'page':'false'))}}catch(e){}};
-  try{renderTabs();if(S.tab==='scn'||S.tab==='games')renderPanel()}catch(e){}
+  renderTabs=function(){_rt.apply(this,arguments);try{if(S.tab==='scn'||S.tab==='pcards'){const n=document.querySelector('.bnav');if(n)n.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.getAttribute('aria-label')==='Упражнения'?'page':'false'))}}catch(e){}};
+  try{renderTabs();if(S.tab==='scn'||S.tab==='pcards'||S.tab==='games')renderPanel()}catch(e){}
 })();
 
 /* ===== Слушалня records as lessons in „Пътят напред": every exercise must be done, at most 1 first-try mistake to pass ===== */
