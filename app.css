@@ -2300,7 +2300,7 @@ body.lsdocked .gfab{bottom:calc(80px + env(safe-area-inset-bottom,0px))!importan
 .setdb{overflow:auto;padding:8px 16px 24px;-webkit-overflow-scrolling:touch}
 .setdb .setbody{display:block}
 body.setopen{overflow:hidden}
-@media (min-width:760px){.setdrawer{left:auto;top:0;bottom:0;width:420px;max-height:none;border-radius:20px 0 0 20px;transform:translateX(105%)}.setdrawer.on{transform:none}}
+@media (min-width:760px){.setdrawer{left:auto;top:0;bottom:0;width:calc(420px / var(--tz));max-height:none;border-radius:20px 0 0 20px;transform:translateX(105%)}.setdrawer.on{transform:none}}
 @media (prefers-reduced-motion:reduce){.setdrawer,.setscrim{transition:none}}
 
 /* ================= the road (Днес) ================= */

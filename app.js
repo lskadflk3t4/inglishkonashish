@@ -3962,7 +3962,7 @@ window.__offerUpdate=function(apply){
 ;
 (function(){
   /* the size in percent; older versions saved 'n' / 'l' / 'xl' */
-  const MIN=80,MAX=150,STEP=10,OLD={n:100,l:120,xl:140};
+  const MIN=50,MAX=150,STEP=10,OLD={n:100,l:120,xl:140};
   const size=()=>{const v=opt('tsize',100);const n=OLD[v]||Math.round(+v)||100;return Math.max(MIN,Math.min(MAX,n))};
   function applySize(){const v=size(),r=document.documentElement;
     if(v===100){r.removeAttribute('data-zoom');r.style.removeProperty('--tz')}else{r.setAttribute('data-zoom',v);r.style.setProperty('--tz',v/100)}
@@ -3977,10 +3977,15 @@ window.__offerUpdate=function(apply){
     const row=h('div',{class:'tzrow',role:'group','aria-label':'Размер на текста'},minus,out,plus);
     const show=()=>{const v=size();out.textContent=v+'%';minus.disabled=v<=MIN;plus.disabled=v>=MAX;back.style.visibility=v===100?'hidden':''};
     function set(v){
-      const y=row.getBoundingClientRect().top;
+      const top=()=>row.getBoundingClientRect().top,y=top(),box=row.closest('.setdb'),dr=row.closest('.setdrawer'),hh=dr?dr.getBoundingClientRect().height:0;
       setOpt('tsize',Math.max(MIN,Math.min(MAX,v)));applySize();show();
-      /* the buttons stay under the finger while everything around them changes size */
-      const box=row.closest('.setdb');if(box)box.scrollTop+=(row.getBoundingClientRect().top-y)/pageZoom();
+      /* the buttons stay under the finger while everything around them changes size: the drawer keeps its height,
+         the list scrolls, and where it cannot scroll any more an empty strip makes up the rest */
+      if(box&&dr){const z=pageZoom();dr.style.minHeight=hh/z+'px';box.style.paddingTop=box.style.paddingBottom='';
+        box.scrollTop+=(top()-y)/z;
+        const d=(y-top())/z,pad=k=>parseFloat(getComputedStyle(box)[k])||0;
+        if(d>.5)box.style.paddingTop=pad('paddingTop')+d+'px';
+        else if(d<-.5){box.style.paddingBottom=pad('paddingBottom')-d+box.clientHeight+'px';box.scrollTop+=(top()-y)/z}}
       try{dispatchEvent(new Event('resize'))}catch(e){}
     }
     show();
@@ -7335,7 +7340,8 @@ navigator.serviceWorker.ready.then(function(r){
       document.body.append(scrim,panel);
       const open=quick=>{window.__setKeep=true;document.body.classList.add('setopen');if(quick)panel.classList.add('quick');
         requestAnimationFrame(()=>{scrim.classList.add('on');panel.classList.add('on')});try{close.focus({preventScroll:true})}catch(e){}};
-      const shut=()=>{window.__setKeep=false;scrim.classList.remove('on');panel.classList.remove('on','quick');document.body.classList.remove('setopen')};
+      const shut=()=>{window.__setKeep=false;scrim.classList.remove('on');panel.classList.remove('on','quick');document.body.classList.remove('setopen');
+        setTimeout(()=>{panel.style.minHeight='';const d=panel.querySelector('.setdb');if(d)d.style.paddingTop=d.style.paddingBottom=''},260)};
       close.onclick=shut;scrim.onclick=shut;
       panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();shut()}});
       const btn=h('button',{type:'button',class:'setbtn','aria-label':'Настройки',title:'Настройки',onclick:()=>open(false)},'⚙️');
