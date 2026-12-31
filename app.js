@@ -7335,7 +7335,11 @@ navigator.serviceWorker.ready.then(function(r){
   const SVGNS='http://www.w3.org/2000/svg';
   const KM=2020;   // Sofia → London
   /* ---------- time of day ---------- */
-  const tod=()=>{if(window.__tod)return window.__tod;const h=new Date().getHours();return h>=5&&h<10?'morning':h>=10&&h<17?'day':h>=17&&h<21?'evening':'night'};
+  /* the dark theme always gets the night road, so the page is dark at any hour */
+  const DARK=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  const darkUI=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':!!(DARK&&DARK.matches)};
+  try{DARK&&DARK.addEventListener('change',()=>{if(document.body.classList.contains('roadview'))renderPanel()})}catch(e){}
+  const tod=()=>{if(window.__tod)return window.__tod;if(darkUI())return 'night';const h=new Date().getHours();return h>=5&&h<10?'morning':h>=10&&h<17?'day':h>=17&&h<21?'evening':'night'};
   /* ---------- the sprite: every picture once, used with <use> ---------- */
   const SH='<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{q}" fill="var(--shd)"/>';
   const sh=(x,y,r,q)=>SH.replace('{x}',x).replace('{y}',y).replace('{r}',r).replace('{q}',q);

@@ -2594,7 +2594,7 @@ li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:
 }
 
 /* ===== „Спрегни глагола" (conj.js) ===== */
-.cj{max-width:640px;margin:0 auto;display:grid;gap:12px}
+.cj{width:100%;max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .cjhelp{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 14px;font-size:14px}
 .cjhelp summary{font-weight:600;cursor:pointer;min-height:28px}
 .cjhelp ol{margin:10px 0;padding-left:0;list-style:none;display:grid;gap:6px}
@@ -2680,3 +2680,27 @@ li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:
 /* „Аз" в долното меню: главата на Бай Ганьо */
 .bnav .bi svg.bnbai{width:30px;height:34px;display:block;margin:-3px 0;overflow:visible}
 .cjs.cj3 b{font-size:13.5px;white-space:nowrap}
+
+/* ===== dark theme: what was still in light colours (the road itself uses its night version, see tod() in app.js) ===== */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .roadwrap .pn.side .pnt{background:#33291C;border-color:#8A7146}
+  :root:not([data-theme="light"]) .pskip{background:#3B3119;color:#F5C95C;border-color:#8A7146}
+  :root:not([data-theme="light"]) .ticket .tkair b{color:#FF8F70}
+  :root:not([data-theme="light"]) .ticket .tkroute{color:#B8AC9B}
+  :root:not([data-theme="light"]) .fltx .fln{color:#FF9A6B}
+  :root:not([data-theme="light"]) .unkbox .muted{color:#D8CDBC}
+  :root:not([data-theme="light"]) .roadrib{background:rgba(255,255,255,.1);color:var(--ink)}
+  :root:not([data-theme="light"]) .gfab[aria-expanded="true"]{color:#1E1A16}
+  :root:not([data-theme="light"]) .updbar .ub{background:#B3305A;color:#fff}
+  :root:not([data-theme="light"]) .bnav .bnbai{filter:drop-shadow(0 0 .8px #F4ECE1) drop-shadow(0 0 .8px #F4ECE1)}
+}
+:root[data-theme="dark"] .roadwrap .pn.side .pnt{background:#33291C;border-color:#8A7146}
+:root[data-theme="dark"] .pskip{background:#3B3119;color:#F5C95C;border-color:#8A7146}
+:root[data-theme="dark"] .ticket .tkair b{color:#FF8F70}
+:root[data-theme="dark"] .ticket .tkroute{color:#B8AC9B}
+:root[data-theme="dark"] .fltx .fln{color:#FF9A6B}
+:root[data-theme="dark"] .unkbox .muted{color:#D8CDBC}
+:root[data-theme="dark"] .roadrib{background:rgba(255,255,255,.1);color:var(--ink)}
+:root[data-theme="dark"] .gfab[aria-expanded="true"]{color:#1E1A16}
+:root[data-theme="dark"] .updbar .ub{background:#B3305A;color:#fff}
+:root[data-theme="dark"] .bnav .bnbai{filter:drop-shadow(0 0 .8px #F4ECE1) drop-shadow(0 0 .8px #F4ECE1)}
