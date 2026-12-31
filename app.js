@@ -1591,7 +1591,7 @@ function describe(sp){
 }
 function whenTxt(due){const d=due-tnum();return d<=0?'за преговор днес':d===1?'преговор утре':`преговор след ${d} дни`}
 function gMiss(p){
-  p.append(...head('Преговор и грешки','Тук се събира всичко за преговор: сбъркани думи, изречения, въпроси от досиетата, задачи от пътешествията и думите от Живи картини.',
+  p.append(...head('Преговор и грешки','Тук се събира всичко за преговор: сбъркани думи, изречения, въпроси от досиетата, задачи от пътешествията и думите от Карти с картинки.',
     '<b>Как работи:</b> всяка грешка идва тук. Сбърканата задача се връща за преговор след 1, 3, 7, 16, 35 и 90 дни. Всяка нова дума, която познаете, също влиза в този график. Тя излиза от списъка с грешки, когато я решите вярно в <b>два различни дни</b>.'));
   const rb=h('div'),area=h('div',{class:'mwrap'});p.append(rb,area);
   const R=S.run.miss;
@@ -2839,7 +2839,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
       h('summary',null,h('span',{class:'bkpill'},'💾 Резервно копие'),last),
       h('div',{class:'rrow bkrow'},
         h('div',{class:'rtxt'},h('strong',null,'Запази копие'),
-          h('span',null,'Целият напредък – точки, дни подред, научени думи, грешки, история, незавършени рундове и Живи картини – във файл или като код. Така го пренасяте на друг телефон или в друга версия на програмата.')),
+          h('span',null,'Целият напредък – точки, дни подред, научени думи, грешки, история, незавършени рундове и Карти с картинки – във файл или като код. Така го пренасяте на друг телефон или в друга версия на програмата.')),
         h('div',{class:'bkbtns'},fileBtn,codeBtn),outBox,out,outMsg),
       h('div',{class:'rrow bkrow'},
         h('div',{class:'rtxt'},h('strong',null,'Възстанови от копие'),
@@ -2910,7 +2910,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   const GAMES=['path','stories','pics','mix','phr','blitz','cat','det','tour','trap','drill','gram'];
   /* not shown in the Упражнения menu (the same content is elsewhere); the exercises themselves stay – the road and Смесена тренировка use them.
      To show one again, take it out of this list (games: GAMES, drills: CHAIN). */
-  const MENU_OFF=window.__menuOff=['path','stories','pics','trans','dlg'];
+  const MENU_OFF=window.__menuOff=['path','stories','pics','trans','dlg','scn'];
   const GICON={trap:'🪤',stories:'📖',path:'👣',pics:'🖼️',mix:'🔀',phr:'🧳',blitz:'⚡',cat:'🗂️',det:'🕵️',tour:'🧭',gram:'💡'};
   const GCOL={trap:'var(--tab-red-soft)',stories:'var(--tab-blue-soft)',path:'var(--rose-soft)',pics:'var(--tab-red-soft)',mix:'var(--rose-soft)',phr:'var(--tab-green-soft)',blitz:'var(--gold-soft)',cat:'var(--gold-soft)',det:'var(--tab-blue-soft)',tour:'var(--tab-green-soft)',gram:'var(--gold-soft)'};
   GNAME.today='Днес';
@@ -5369,9 +5369,9 @@ function baiSVG(mood,lvl){
       return {code,icon:'⚡',title:'Match Madness на частта',sub:'Финалът: стена от думите на частта',kind:'mm',dk:'mm',side:1,unit:u,items:null,words:()=>unitWords(u)}}
     if(t==='C'&&a.startsWith('r-')){if(!window.__rePics)try{ORDER2X()}catch(e){}const id=a.slice(2),k=window.__rePics?window.__rePics(id):-1;let unit=null;try{const E=window.__reLesson&&window.__reLesson('E:'+id+'-1');unit=E?E.unit:null}catch(e){}
       if(k<0||unit==null)return {code,kind:'pic',items:[]};const sc=[0,1,2].map(j=>PHOTO_PLACES[(k*3+j)%PHOTO_PLACES.length]);
-      return {code,icon:'🏞️',title:'Живи картини',sub:'Думи в картини: '+sc.length+' места · '+PIC_NEED+' верни отговора',kind:'pic',dk:'pic',unit,items:null,scenes:sc,words:()=>[]}}
+      return {code,icon:'🏞️',title:'Карти с картинки',sub:'Думи в картини: '+sc.length+' места · '+PIC_NEED+' верни отговора',kind:'pic',dk:'pic',unit,items:null,scenes:sc,words:()=>[]}}
     if(t==='C'){const u=+a.slice(1)-1;
-      return {code,icon:'🏞️',title:'Живи картини',sub:'Нови картини: '+(PICS[u]||[]).length+' места · '+PIC_NEED+' верни отговора',kind:'pic',dk:'pic',unit:u,items:null,scenes:PICS[u]||['kitchen'],words:()=>unitWords(u)}}
+      return {code,icon:'🏞️',title:'Карти с картинки',sub:'Нови картини: '+(PICS[u]||[]).length+' места · '+PIC_NEED+' верни отговора',kind:'pic',dk:'pic',unit:u,items:null,scenes:PICS[u]||['kitchen'],words:()=>unitWords(u)}}
     return null;
   }
   /* ---------- extra tasks at the end of a lesson (from Смесена тренировка); they do not change the result ---------- */
@@ -5953,7 +5953,7 @@ function baiSVG(mood,lvl){
       }
       area.replaceChildren(h('div',{class:'done-card'},h('div',{class:'stars'},[0,1,2].map(i=>h('span',{class:'star'+(i<stars?'':' off')},'⭐'))),
         h('div',{class:'acc'},h('div',{class:'big'},pct+'%'),h('span',{class:'lbl2'},'от първия опит')),
-        h('p',null,L.kind==='mm'?(st.mmMiss===0?'👑 Перфектна стена – короната на частта е ваша!':'Стената падна! Всички двойки са свързани.'):L.kind==='pic'?'Картините са разгадани! Още картини има в Упражнения → Живи картини.':L.kind==='conj'?'Браво! Глаголът е спрегнат за всички лица. Още глаголи има в Упражнения → Спрегни глагола.':L.trap?'Капанът е обезвреден! Още такива има в Упражнения → Капани за българи.':L.kind==='spec'?'Браво! Правилото вече е ваше.':L.unitRev?'Частта е преговорена – продължаваме напред!':L.kind==='case'?'Случаят е разкрит! Отлична детективска работа.':L.kind==='trip'?'Стигнахте до целта! Следва следващата ситуация.':L.kind==='sb'?'Браво! Подредихте изреченията – следва следващата стъпка.':L.real?'Браво! Урокът е минат – следва следващата стъпка от главата.':L.kind==='listen'?'Браво! Чухте и разбрахте записа. Можете да го чуете пак в Упражнения → Слушалня.':L.kind==='snd'?'Урокът е завършен!':L.kind==='tr'?'Браво! Вече можете да правите въпроси и отрицания.':L.kind==='gram'?'Браво! Правилото вече е ваше.':L.kind==='story'?(STORIES[L.sid][0]==='Диалог'?'Диалогът е минат! Можете да го чуете пак в Упражнения → Истории и диалози.':'Историята е прочетена! Можете да я чуете пак в Упражнения → Истории и диалози.'):`Урокът е завършен – знаете всички ${L.items.length} ${L.kind==='phr'?'изречения':'думи'} от него!`),
+        h('p',null,L.kind==='mm'?(st.mmMiss===0?'👑 Перфектна стена – короната на частта е ваша!':'Стената падна! Всички двойки са свързани.'):L.kind==='pic'?'Картините са разгадани! Още картини има в Упражнения → Карти с картинки.':L.kind==='conj'?'Браво! Глаголът е спрегнат за всички лица. Още глаголи има в Упражнения → Спрегни глагола.':L.trap?'Капанът е обезвреден! Още такива има в Упражнения → Капани за българи.':L.kind==='spec'?'Браво! Правилото вече е ваше.':L.unitRev?'Частта е преговорена – продължаваме напред!':L.kind==='case'?'Случаят е разкрит! Отлична детективска работа.':L.kind==='trip'?'Стигнахте до целта! Следва следващата ситуация.':L.kind==='sb'?'Браво! Подредихте изреченията – следва следващата стъпка.':L.real?'Браво! Урокът е минат – следва следващата стъпка от главата.':L.kind==='listen'?'Браво! Чухте и разбрахте записа. Можете да го чуете пак в Упражнения → Слушалня.':L.kind==='snd'?'Урокът е завършен!':L.kind==='tr'?'Браво! Вече можете да правите въпроси и отрицания.':L.kind==='gram'?'Браво! Правилото вече е ваше.':L.kind==='story'?(STORIES[L.sid][0]==='Диалог'?'Диалогът е минат! Можете да го чуете пак в Упражнения → Истории и диалози.':'Историята е прочетена! Можете да я чуете пак в Упражнения → Истории и диалози.'):`Урокът е завършен – знаете всички ${L.items.length} ${L.kind==='phr'?'изречения':'думи'} от него!`),
         (!inP2&&fin(1))?h('div',{class:'pthdone'},'🎓 Завършихте „Първи стъпки"! Следва „Пътят напред" – пътуването на Бай Ганьо до Лондон.'):(inP2&&fin(2))?h('div',{class:'pthdone'},'🏁 Завършихте „Пътят напред"! Оттук нататък бутонът „Започни" в Днес ви дава днешния преговор и кратък рунд от 15 задачи.'):null,
         (window.__sessDoneBtn&&window.__sessDoneBtn())||h('button',{class:'btn rose huge',type:'button',onclick:()=>{renderPanel();try{window.scrollTo({top:0})}catch(e){}if(!MSAID&&!S.master&&missed().length)missDlg()}},'Продължи по пътеката →')));
       if(!inP2&&fin(1)&&!S.pathFin){S.pathFin=today();save();try{X.checkStickers(false)}catch(e){}}
@@ -6254,7 +6254,7 @@ function baiSVG(mood,lvl){
   const $p=()=>document.getElementById('panel');
   const goT=k=>{S.tab=k;save();renderTabs();renderPanel();try{window.scrollTo({top:0})}catch(e){}};
   /* the path tab carries the name of the current path */
-  const nameFix=()=>{try{const t=TABS.find(x=>x[0]==='path');if(t&&window.__PV&&window.__PV()===2){t[1]='Пътят напред';TABINFO.path='Пътуването на Бай Ганьо до Лондон: 8 части с думи, фрази, граматика, капани, истории и диалози – всяка завършва с Живи картини, голям преговор и Match Madness. После слушане, Детектив, Изгубеният турист и истински записи с живи гласове – разговори от BBC и истории с диалози.'}}catch(e){}};
+  const nameFix=()=>{try{const t=TABS.find(x=>x[0]==='path');if(t&&window.__PV&&window.__PV()===2){t[1]='Пътят напред';TABINFO.path='Пътуването на Бай Ганьо до Лондон: 8 части с думи, фрази, граматика, капани, истории и диалози – всяка завършва с Карти с картинки, голям преговор и Match Madness. После слушане, Детектив, Изгубеният турист и истински записи с живи гласове – разговори от BBC и истории с диалози.'}}catch(e){}};
   nameFix();const _rt=renderTabs;renderTabs=function(){nameFix();return _rt.apply(this,arguments)};
   /* ---- Игри → Истории и диалози ---- */
   const LIST=['s1','d1','s2','s3','d2','d3','d4','s4'];
@@ -6919,8 +6919,8 @@ const LS_GQ={
     '.gmcard.scncard .gi{font-size:28px}'+
     '.scnrev .scnnpd{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--muted)}.scnrev .scnnpd select{width:auto!important;flex:0 0 auto;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}';
   document.head.append(st);
-  try{GNAME.scn='Живи картини';TABINFO.scn='Всички думи от речника в живи картини: какво виждаш, намери, къде е, какъв цвят, кой какво прави и какво казва – с преговор по график.'}catch(e){}
-  try{if(!TABS.some(t=>t[0]==='scn')){const i=TABS.findIndex(t=>t[0]==='pics');TABS.splice(i>=0?i+1:TABS.length,0,['scn','Живи картини'])}}catch(e){}
+  try{GNAME.scn='Карти с картинки';TABINFO.scn='Всички думи от речника в картини: какво виждаш, намери, къде е, какъв цвят, кой какво прави и какво казва – с преговор по график.'}catch(e){}
+  try{if(!TABS.some(t=>t[0]==='scn')){const i=TABS.findIndex(t=>t[0]==='pics');TABS.splice(i>=0?i+1:TABS.length,0,['scn','Карти с картинки'])}}catch(e){}
   const _tn=tabNote;
   tabNote=function(k){if(k==='scn')return null;return _tn.apply(this,arguments)};
   /* one review queue: the picture words are reviewed from the app's „Преговор", which opens the pictures in the right mode */
@@ -6936,7 +6936,7 @@ const LS_GQ={
     sel.addEventListener('change',()=>{const st=scnState()||{};st.set=st.set||{};st.set.newPerDay=+sel.value;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}renderPanel()});
     const txt=I.due||I.miss?`${I.due} ${I.due===1?'дума чака':'думи чакат'} преговор`+(I.miss?` · ${I.miss} ${I.miss===1?'грешка':'грешки'}`:'')+` · ${I.nl} нови за днес`
       :I.started?`Днес няма думи за преговор в картините · ${I.nl} нови за днес`:`Още не сте учили думи в картини · ${I.nl} нови за днес`;
-    return h('section',{class:'sect scnrev'},h('h3',null,'🏞️ Думи в картини'),h('p',null,txt),
+    return h('section',{class:'sect scnrev'},h('h3',null,'🎴 Карти с картинки'),h('p',null,txt),
       h('div',{class:'opts'},h('button',{class:'btn rose',type:'button',onclick:()=>start('all')},'▶ Преговор, нови думи и грешки'),
         I.due?h('button',{class:'btn alt',type:'button',onclick:()=>start('due')},'Само преговор'):null,
         I.miss?h('button',{class:'btn alt',type:'button',onclick:()=>start('miss')},'Само грешките'):null,
@@ -6958,13 +6958,14 @@ const LS_GQ={
   addEventListener('popstate',()=>{if(navSkip){navSkip=false;return}if(!navIn)return;navIn=false;const f=navFn;navFn=null;if(f)try{f()}catch(e){}});
   /* leaving a picture check in the middle of a lesson: the same as the lesson's own „‹" button */
   window.__scnGateBack=()=>{window.__scnFS(false);const p=document.getElementById('panel'),b=p&&(p.querySelector('.sesstop .backpill')||p.querySelector('.backpill'))||document.querySelector('.bnav button');if(b)b.click()};
-  /* „Карти с картинки": the flash-card game on the same pictures (fcMode in scn.html), only on the Упражнения page */
-  try{GNAME.pcards='Карти с картинки';TABINFO.pcards='Виждате английска дума и я намирате в картината. Вие избирате нивото, темите и колко карти.'}catch(e){}
+  /* „Карти с картинки": the one picture exercise of Упражнения (fcMode in scn.html): the cards, then tasks in the same pictures; the gallery of places is a link inside.
+     The tab 'scn' (gallery, review) has no card of its own – it is opened from „Преговор и грешки" */
+  try{GNAME.pcards='Карти с картинки';TABINFO.pcards='Виждате английска дума и я намирате в картината. После упражнявате думите в същите картини.'}catch(e){}
   window.__scnCardsBack=()=>{window.__scnFS(false);goS('games')};
   function draw(p){
     p.append(h('button',{type:'button',class:'backpill',onclick:()=>goS('games')},h('span',{'aria-hidden':'true'},'‹'),'Упражнения'));
     if(S.tab==='pcards')window.__scnAuto='cards';
-    const f=document.createElement('iframe');f.className='scnframe';f.title=S.tab==='pcards'?'Карти с картинки':'Живи картини';f.setAttribute('allow','fullscreen');
+    const f=document.createElement('iframe');f.className='scnframe';f.title='Карти с картинки';f.setAttribute('allow','fullscreen');
     f.addEventListener('load',()=>{try{const d=f.contentDocument;const fit=()=>{if(f.classList.contains('scnfs'))return;f.style.height=Math.max(640,d.documentElement.scrollHeight)+'px'};
       try{new ResizeObserver(fit).observe(d.body)}catch(e){setInterval(fit,600)}fit()}catch(e){}});
     f.src='scn.html';p.append(f);
@@ -6972,7 +6973,7 @@ const LS_GQ={
   /* the picture gate at the end of every lesson in „Пътят напред" */
   window.__scnGate=function(info,host,onPass){
     window.__scnGateCfg=info;window.__scnGateDone=bad=>{window.__scnGateDone=null;window.__scnFS(false);onPass(bad)};
-    const f=document.createElement('iframe');f.className='scnframe';f.title='Живи картини';
+    const f=document.createElement('iframe');f.className='scnframe';f.title='Карти с картинки';
     f.addEventListener('load',()=>{try{const d=f.contentDocument;const fit=()=>{if(f.classList.contains('scnfs'))return;f.style.height=Math.max(640,d.documentElement.scrollHeight)+'px'};
       try{new ResizeObserver(fit).observe(d.body)}catch(e){setInterval(fit,600)}fit()}catch(e){}});
     f.src='scn.html';host.replaceChildren(f);try{window.scrollTo({top:0})}catch(e){}
@@ -6986,12 +6987,13 @@ const LS_GQ={
     if(S.tab==='miss'){try{const p=document.getElementById('panel');if(p&&!p.querySelector('.scnrev')&&!p.querySelector('.q')){const s1=p.querySelector('.sect');const sec=scnSection();if(s1)s1.after(sec);else p.append(sec)}}catch(e){}}
     if(S.tab==='games'){try{const hub=document.querySelector('#panel .ghub');if(hub&&!hub.querySelector('.scncard')){const n=0;
       const c=h('button',{type:'button',class:'gmcard scncard',onclick:()=>goS('scn')},h('span',{class:'gi','aria-hidden':'true'},'🏞️'),
-        h('span',{class:'gt'},h('b',null,'Живи картини'),h('span',null,TABINFO.scn),n?h('span',{class:'tn go'},n+(n===1?' дума чака':' думи чакат')):null));
+        h('span',{class:'gt'},h('b',null,'Картините по места'),h('span',null,TABINFO.scn),n?h('span',{class:'tn go'},n+(n===1?' дума чака':' думи чакат')):null));
       c.style.setProperty('--gc','var(--tab-green-soft)');
-      const pc=[...hub.children].find(x=>/Думи и картинки/.test(x.textContent))||hub.querySelector('.lscard');if(pc)pc.after(c);else hub.prepend(c);
+      const pc=[...hub.children].find(x=>/Думи и картинки/.test(x.textContent))||hub.querySelector('.lscard');
       const c2=h('button',{type:'button',class:'gmcard scncard',onclick:()=>goS('pcards')},h('span',{class:'gi','aria-hidden':'true'},'🎴'),
         h('span',{class:'gt'},h('b',null,'Карти с картинки'),h('span',null,TABINFO.pcards)));
-      c2.style.setProperty('--gc','var(--tab-green-soft)');c.after(c2)}}catch(e){}}
+      c2.style.setProperty('--gc','var(--tab-green-soft)');if(pc)pc.after(c2);else hub.prepend(c2);
+      if(!(window.__menuOff||[]).includes('scn'))c2.after(c)}}catch(e){}}
   }
   });
   const _rt=renderTabs;
@@ -7205,7 +7207,7 @@ navigator.serviceWorker.ready.then(function(r){
       h('span',{class:'sessst'},(s.rev?'2':'1')+' · Думи в картини'));
     window.__scnAuto='sess';
     window.__scnSessDone=()=>{window.__scnSessDone=null;window.__scnFS(false);const t=sess();t.pic=1;t.run=null;save();if(isDone())draw();else go()};
-    const f=document.createElement('iframe');f.className='scnframe';f.title='Живи картини';
+    const f=document.createElement('iframe');f.className='scnframe';f.title='Карти с картинки';
     f.addEventListener('load',()=>{try{const d=f.contentDocument;const fit=()=>{if(f.classList.contains('scnfs'))return;f.style.height=Math.max(640,d.documentElement.scrollHeight)+'px'};
       try{new ResizeObserver(fit).observe(d.body)}catch(e){setInterval(fit,600)}fit()}catch(e){}});
     f.src='scn.html';p.append(top,f);
