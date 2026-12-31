@@ -2549,10 +2549,6 @@ body.roadview #panel > .phead{background:rgba(255,255,255,.75);border-radius:14p
 .risland.th-countryside,.risland.th-park,.risland.th-thames,.risland.th-airport{background-image:radial-gradient(ellipse 5px 2.5px at 40% 50%,rgba(80,140,60,.14) 60%,transparent 62%);background-size:52px 46px}
 .t-night .risland{background-image:none!important}
 /* ===== every exercise on the road: side stops, skip, unit dictionary, bonus tasks ===== */
-.skipstop{display:block;margin:4px 0 6px auto;border:1.5px dashed var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:5px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.skipstop:hover{color:var(--ink);border-color:var(--muted)}
-.pskip{align-self:flex-start;margin-top:5px;border:1.5px dashed #C9A56B;background:#FFF8E8;color:#7A5A2B;border-radius:999px;padding:2px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.pn.r .pskip{align-self:flex-end}
 .roadwrap .pn.side .pnt{background:#FFF8EC;border:1.5px dashed #D9B984}
 .roadwrap .pn.side{z-index:1}
 .roadwrap li.punit .pdict{display:inline-block;margin-top:6px;background:rgba(0,0,0,.12);color:#fff;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
@@ -2684,7 +2680,6 @@ li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:
 /* ===== dark theme: what was still in light colours (the road itself uses its night version, see tod() in app.js) ===== */
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]) .roadwrap .pn.side .pnt{background:#33291C;border-color:#8A7146}
-  :root:not([data-theme="light"]) .pskip{background:#3B3119;color:#F5C95C;border-color:#8A7146}
   :root:not([data-theme="light"]) .ticket .tkair b{color:#FF8F70}
   :root:not([data-theme="light"]) .ticket .tkroute{color:#B8AC9B}
   :root:not([data-theme="light"]) .fltx .fln{color:#FF9A6B}
@@ -2695,7 +2690,6 @@ li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:
   :root:not([data-theme="light"]) .bnav .bnbai{filter:drop-shadow(0 0 .8px #F4ECE1) drop-shadow(0 0 .8px #F4ECE1)}
 }
 :root[data-theme="dark"] .roadwrap .pn.side .pnt{background:#33291C;border-color:#8A7146}
-:root[data-theme="dark"] .pskip{background:#3B3119;color:#F5C95C;border-color:#8A7146}
 :root[data-theme="dark"] .ticket .tkair b{color:#FF8F70}
 :root[data-theme="dark"] .ticket .tkroute{color:#B8AC9B}
 :root[data-theme="dark"] .fltx .fln{color:#FF9A6B}
@@ -2704,3 +2698,17 @@ li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:
 :root[data-theme="dark"] .gfab[aria-expanded="true"]{color:#1E1A16}
 :root[data-theme="dark"] .updbar .ub{background:#B3305A;color:#fff}
 :root[data-theme="dark"] .bnav .bnbai{filter:drop-shadow(0 0 .8px #F4ECE1) drop-shadow(0 0 .8px #F4ECE1)}
+
+/* ===== missed lessons on the road, „Спрегни глагола" as a stop ===== */
+.missbar{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 0;padding:10px 14px;border:2px solid var(--gold);border-radius:14px;background:var(--gold-soft);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:52px}
+.missbar>span:nth-child(2){flex:1;min-width:0}.missbar b{display:block;font-size:15px}.missbar small{font-size:13px}.missbar .la{font-size:22px}
+.missov .cc{width:min(360px,calc(92*var(--vw)));max-width:none;max-height:calc(92*var(--vh));overflow:auto;display:flex;flex-direction:column;gap:10px;padding:20px}
+.missov .cb{font-size:44px;animation:none}
+.missov h3{color:var(--ink);font-size:21px;margin:0}
+.missl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
+.missl li{display:flex;gap:10px;align-items:center;background:var(--ground);border-radius:12px;padding:8px 12px}
+.missl li>span:first-child{font-size:22px}.missl b{display:block;font-size:14.5px;line-height:1.25}.missl small{font-size:12.5px;color:var(--muted)}
+.missl .more{justify-content:center;background:none;padding:0;font-size:13.5px;color:var(--muted)}
+.cjroad{margin:0;font-size:14.5px;line-height:1.45}
+.cjcard,.cjrow{grid-template-columns:minmax(0,1fr)}
+.les:has(>.cj){padding:10px}

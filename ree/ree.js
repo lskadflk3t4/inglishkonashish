@@ -15,11 +15,6 @@ window.__REE={"order":["lostluggage","finalcall","flightdelay","fooddelivery","s
     const before=i=>['O','D'].filter(k=>INS[k]===i).forEach(put);
     ORDER.forEach((id,i)=>{before(i);SEQ.forEach(n=>o.push('E:'+id+'-'+n));o.push('B:E/'+id);if(i+1<ORDER.length)o.push('E:'+id+'-4')});
     ['O','D'].forEach(put);
-    try{const d=S.path2&&S.path2.done;if(d)ORDER.forEach((id,i)=>{
-      /* a chapter finished before „Чуй и подреди" existed does not have to be repeated for it */
-      if(d['E:'+id+'-3']&&!d['E:'+id+'-5'])d['E:'+id+'-5']=d['E:'+id+'-3'];
-      /* students who already moved on to the next recording do not have to go back for the word step */
-      const nx=ORDER[i+1];if(nx&&d['E:'+id+'-3']&&d['E:'+nx+'-1']&&!d['E:'+id+'-4'])d['E:'+id+'-4']=d['E:'+nx+'-1']})}catch(e){}
     return o};
   window.__reHead=u=>{const e=EP[ORDER[u-BASE]];return e?[e.icon,e.bg]:['🎧','Истински разговори']};
   window.__reSmall=u=>{const i=u-BASE,e=EP[ORDER[i]];return 'Истински разговори · глава '+(i+1)+' от '+ORDER.length+(e?' · '+e.ser:'')};
