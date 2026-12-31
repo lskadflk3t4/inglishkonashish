@@ -107,13 +107,15 @@ function revalidate(force){
   return checking;
 }
 
+/* the browser must ask here every time: GitHub Pages lets it reuse a file for 10 minutes, and then „Обнови" would show the old version again */
+const ask=res=>{const hd=new Headers(res.headers);hd.set('Cache-Control','no-cache');return new Response(res.body,{status:res.status,statusText:res.statusText,headers:hd})};
 async function codeFirst(e,key){
   const c=await caches.open(CACHE);
   const hit=await c.match(key);
-  if(hit){e.waitUntil(revalidate());return hit}
+  if(hit){e.waitUntil(revalidate());return ask(hit)}
   try{
     const res=await fetch(key,{cache:'no-cache',credentials:'same-origin'});
-    if(res&&res.ok&&res.status===200)c.put(key,res.clone());
+    if(res&&res.ok&&res.status===200){c.put(key,res.clone());return ask(res)}
     return res;
   }catch(err){
     return (key===abs('index.html')||e.request.mode==='navigate')?new Response(
