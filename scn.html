@@ -3298,7 +3298,7 @@ addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||e.target.t
 function boot(){var D=null;try{if(window.parent&&window.parent!==window){D=window.parent.__INM_DATA||null;var th=window.parent.document.documentElement.getAttribute('data-theme');if(th)document.documentElement.setAttribute('data-theme',th);if(window.parent.document.documentElement.hasAttribute('data-pastel'))document.documentElement.setAttribute('data-pastel','1');document.body.classList.add('embed')}}catch(e){}if(!D||!D.V)D=window.DECK;
   if(!D||!D.V){document.getElementById('app').innerHTML='<p style="padding:20px">Речникът не е зареден. Отворете раздела от приложението „Инглишко на шиш“.</p>';return}
   CARDS.forEach(function(c){(CARDSBY[c.sc]=CARDSBY[c.sc]||[]).push(c)});
-  WP=D.WPIC||{};D.T.forEach(function(t,i){CATID[i]=t[0]});buildWords(D.V,D.T,D.CORE);buildSents(D);buildPict();var GC=null;try{GC=window.parent.__scnGateCfg||null;window.parent.__scnGateCfg=null}catch(e){}if(GC){gateMode(GC);return}
+  fcPics(D);D.T.forEach(function(t,i){CATID[i]=t[0]});buildWords(D.V,D.T,D.CORE);buildSents(D);buildPict();var GC=null;try{GC=window.parent.__scnGateCfg||null;window.parent.__scnGateCfg=null}catch(e){}if(GC){gateMode(GC);return}
   var inApp=false;try{inApp=document.body.classList.contains('embed')&&!!window.parent.__INM_DATA}catch(e){}if(inApp)document.body.classList.add('inapp');
   var cards=false;try{if(inApp&&window.parent.__scnAuto==='cards'){window.parent.__scnAuto=null;cards=true}}catch(e){}
   initShell();upd();if(cards)fcMode();else go(S.tab&&S.tab!=='scenes'&&!(inApp&&S.tab==='review')?S.tab:'scenes');
@@ -3456,10 +3456,10 @@ var toReviewBase=toReview;toReview=function(){phOff();toReviewBase()};
    The learner chooses the level (1, 2 or both), how many cards and the topics (one, several or all). A card is one English word:
    – a word that can be tapped in a real picture (pic/*.webp): the big picture is shown, tap the thing or the person. The cards go from picture to
      picture, each time to the one with most of the words still to come, so several cards often share a picture;
-   – any other word with a small picture (DATA.WPIC, pic/w/): four small pictures, tap the right one.
+   – any other word with a small picture (DATA.WPIC and DATA.GPIC, pic/w/): four small pictures, tap the right one.
    Only the core words. The translation comes after the answer. Answers count for the review like in every other picture exercise.
    Opened by the app with __scnAuto='cards'; the choice is kept in S.set.fc = {lv: 0 | 1 | 2, n: number | 'all', cats: topic ids, none = all}. */
-var FCON=false,FC=null,FCI=null,FCSCR='',WP={},CATID={};
+var FCON=false,FC=null,FCI=null,FCSCR='',WP={},GP={},CATID={};
 TYPES.fc='Карти с картинки';
 function fcO(){var o=S.set.fc=S.set.fc||{};if([0,1,2].indexOf(o.lv)<0)o.lv=0;if(o.n!=='all'&&!(o.n>0))o.n=10;
   o.cats=(Array.isArray(o.cats)?o.cats:[]).filter(function(c){return Object.keys(CATID).some(function(t){return CATID[t]===c})});return o}
@@ -3513,11 +3513,16 @@ var FCADJ={};['old: young wet full rainy sweet crowded','young: old quiet worrie
   'dry: wet rainy full cold fresh','wet: dry comfortable sunny cold angry sweet','hard: soft sweet happy excited full','soft: hard heavy angry wet dangerous cold','heavy: sweet soft quiet happy full','easy: difficult tired angry heavy worried','difficult: easy sweet comfortable full happy','empty: full crowded sunny sweet','full: empty sunny cold sweet heavy','same: full heavy wet sweet dangerous','late: comfortable sweet soft full quiet','sunny: rainy cloudy wet crowded','rainy: sunny dry cloudy full','cloudy: sunny dry crowded full','dirty: clean wet comfortable sweet full','sweet: angry wet full heavy ill',
   'cheap: expensive heavy crowded full wet','expensive: cheap full heavy wet crowded','happy: sad angry ill tired afraid','sad: happy excited sweet proud angry','angry: happy sad excited sweet','afraid: happy proud sweet angry excited','scared: happy proud sweet excited angry','surprised: happy sad angry proud','excited: sad angry tired ill','worried: happy angry excited sweet','nervous: happy angry proud excited','proud: sad angry ill tired afraid','embarrassing: happy angry proud sweet','tired: happy excited angry proud','ill: happy strong proud excited','hungry: tired angry ill cold','thirsty: angry cold sad wet','hot: cold wet rainy sweet',
   'married: angry sweet ill full','dangerous: safe comfortable sweet full quiet','crowded: empty full quiet comfortable','loud: quiet sleep comfortable sweet','long: short full wet sweet heavy','fast: slow heavy soft quiet full','quick: slow heavy soft quiet full','slow: fast excited full heavy wet','fresh: dirty wet full heavy cold'].forEach(function(g){var i=g.indexOf(':');FCADJ[g.slice(0,i)]=g.slice(i+2).split(' ')});
+/* the pictures only this game has (DATA.GPIC): GP[word] = [1 = its first wrong picture is always shown, the wrong pictures it may have] */
+function fcPics(D){WP={};GP={};Object.keys(D.WPIC||{}).forEach(function(k){WP[k]=D.WPIC[k]});
+  Object.keys(D.GPIC||{}).forEach(function(k){var g=D.GPIC[k];if(!WP[k]){WP[k]=[g[0],0,''];GP[k]=[g[1],g[2].split('|')]}})}
 function fcSees(a,b){return (' |'+WP[a][2]+'|').indexOf('|'+disp(b)+'|')>=0}
 function fcNear(a,b){var x=disp(a),y=disp(b);return x===y||WP[a][0]===WP[b][0]||fcSees(a,b)||fcSees(b,a)||fcHub(x,y)||fcHub(y,x)||ftConf(a,b)||FCNEAR.some(function(g){return g.indexOf(' '+x+' ')>=0&&g.indexOf(' '+y+' ')>=0})}
-function fcWrong(h){var w=W(h),out=[],own=FCADJ[disp(h)];
-  if(own&&w.pos==='adj'){own=[own[0]].concat(shuffle(own.slice(1))).map(function(x){return Object.keys(WP).filter(function(k){return disp(k)===x&&WORDS[k]})[0]}).filter(Boolean);if(own.length>=3)return own.slice(0,3)}
-  var L=shuffle(Object.keys(WP).filter(function(k){return WORDS[k]&&!fcNear(h,k)}));
+function fcWrong(h){var w=W(h),out=[],own=FCADJ[disp(h)],G=GP[h];
+  if(G){(G[0]?[G[1][0]].concat(shuffle(G[1].slice(1))):shuffle(G[1])).forEach(function(x){var K=Object.keys(WP).filter(function(k){return disp(k)===x&&WORDS[k]}),k=K.filter(function(k){return W(k).pos===w.pos})[0]||K[0];
+      if(k&&out.length<3&&WP[k][0]!==WP[h][0]&&!out.some(function(o){return WP[o][0]===WP[k][0]}))out.push(k)});return out}
+  if(own&&w.pos==='adj'){own=[own[0]].concat(shuffle(own.slice(1))).map(function(x){return Object.keys(WP).filter(function(k){return disp(k)===x&&WORDS[k]&&!(k in GP)})[0]}).filter(Boolean);if(own.length>=3)return own.slice(0,3)}
+  var L=shuffle(Object.keys(WP).filter(function(k){return WORDS[k]&&!(k in GP)&&!fcNear(h,k)}));
   [function(k){return W(k).pos===w.pos&&W(k).t===w.t},function(k){return W(k).pos===w.pos},function(){return true}].forEach(function(f,i){var c=0;
     L.forEach(function(k){if(out.length<3&&!(i===0&&c>=2)&&f(k)&&out.indexOf(k)<0&&!out.some(function(o){return WP[o][0]===WP[k][0]})){out.push(k);c++}})});return out}
 /* ---- screens ---- */
@@ -3571,7 +3576,7 @@ function fcBig(A,by){var F=FC,rem={},score={},best=null,bn=0;A.forEach(function(
       tap:function(x,p){if(q.panel.dataset.lock)return;var r=T.filter(function(t){return q.pic.inside(t,p,it.kind==='thing'?8:4)})[0];if(r){e=r;return answer(1)}
         /* an empty spot is not a mistake; the person behind or around the thing gets one more try */
         if(!x||it.kind==='thing'&&x.t==='person'&&!again){if(x)again=true;$('#fcq').textContent='Не е тук. Опитайте пак – погледнете цялата картина.';return}answer(0,x)}}}}}),null,{stop:function(){return done>=items.length},stopped:fcNext})}
-function fcSmall(L){FC.big=false;var i=0;
+function fcSmall(L){FC.big=false;FCSCR='play';var i=0;   /* set before fcBar, or a game that starts with a small card has no „Спри" and stops */
   function card(){if(i>=L.length)return fcNext();var h=L[i++],P=shuffle(fcWrong(h).concat([h]));
     fcScreen('play',fcBar('','')+'<div class="phgp"><i id="phGi"></i></div><div class="fccard" id="panel">'+fcAsk(h,'Коя е картината? Докоснете я.')+'<div class="opts fcg">'+
       P.map(function(k,j){return '<button type="button" class="opt" data-v="'+esc(k)+'" aria-label="Картина '+(j+1)+'"><img src="pic/w/'+WP[k][0]+'.webp" width="400" height="478" alt="" draggable="false"><kbd>'+(j+1)+'</kbd></button>'}).join('')+'</div>'+FCNO+'<div id="fb" class="fb"></div></div>');

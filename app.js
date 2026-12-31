@@ -7113,8 +7113,8 @@ navigator.serviceWorker.ready.then(function(r){
     /* the pictures of „Живи картини" (about 18 MB), the same way */
     fetch('scn-photos.js').then(function(x){return x.text()}).then(function(t){var u=[],m,re=/"f":"([a-z]+-\d+)"/g,first={};
       while((m=re.exec(t))){u.push('pic/'+m[1]+'.webp');var pl=m[1].replace(/-\d+$/,'');if(!first[pl]){first[pl]=1;u.push('pic/t/'+m[1]+'.webp')}}
-      /* the small pictures of the words (about 6 MB) */
-      try{Object.keys(DATA.WPIC||{}).forEach(function(k){var f='pic/w/'+DATA.WPIC[k][0]+'.webp';if(u.indexOf(f)<0)u.push(f)})}catch(e){}
+      /* the small pictures of the words (about 10 MB) */
+      try{[DATA.WPIC,DATA.GPIC].forEach(function(P){Object.keys(P||{}).forEach(function(k){var f='pic/w/'+P[k][0]+'.webp';if(u.indexOf(f)<0)u.push(f)})})}catch(e){}
       if(u.length&&r.active)r.active.postMessage({type:'cacheAudio',urls:u})}).catch(function(){});
   }catch(e){}};
   setTimeout(go,8000);
