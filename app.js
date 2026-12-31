@@ -1896,7 +1896,7 @@ function rLm(sp,q,score,next){
 /* 4. numbers, times, prices, phone numbers: pick the right block among look-alikes */
 const tyPair=n=>n>=13&&n<=19?(n-10)*10:n>=30&&n<=90&&n%10===0?n/10+10:null;
 function lnDecoys(sp){
-  const a=sp.a,out=new Set();const add=x=>{if(x!=null&&x!==''&&x!==a)out.add(String(x))};
+  const a=sp.a,out=new Set();const add=x=>{if(x!=null&&x!==''&&String(x)!==a)out.add(String(x))};
   const numMut=n=>{const s=String(n),r=[];r.push(n+1,n-1,n+10,n-10);if(s.length>2)r.push(n+100,n-100);
     for(let i=0;i<s.length-1;i++){const c=s.split('');[c[i],c[i+1]]=[c[i+1],c[i]];if(c[0]!=='0')r.push(+c.join(''))}
     const t=n%100,tp=tyPair(t);if(tp!=null)r.push(n-t+tp);return r.filter(x=>x>0&&String(x).length===s.length)};
