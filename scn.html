@@ -2,9 +2,11 @@
 <html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Инглишко на шиш · Живи картини</title>
 <style>
-:root{--bg:#EDF0F3;--sheet:#fff;--ink:#1A2230;--muted:#5B6678;--line:#CBD3DD;--accent:#B3305A;--accent-soft:#F6E1E8;--on:#fff;--red:#C2412D;--red-soft:#F9E3DE;--green:#1E7A6E;--green-soft:#DDF1EC;--gold:#A86B0C;--gold-soft:#F7ECD6;color-scheme:light}
+:root{--bg:#EDF0F3;--sheet:#fff;--ink:#1A2230;--muted:#5B6678;--line:#CBD3DD;--accent:#B3305A;--accent-soft:#F6E1E8;--on:#fff;--red:#B43A27;--red-soft:#F9E3DE;--green:#1B7267;--green-soft:#DDF1EC;--gold:#8F5B09;--gold-soft:#F7ECD6;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201A;--sheet:#25221F;--ink:#F4ECE1;--muted:#B8AC9B;--line:#433D35;--accent:#FF8F70;--accent-soft:#45291F;--on:#1a1410;--red:#F26D6D;--red-soft:#421F21;--green:#86D29A;--green-soft:#1D3826;--gold:#F5C95C;--gold-soft:#3B3119;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#14201A;--sheet:#25221F;--ink:#F4ECE1;--muted:#B8AC9B;--line:#433D35;--accent:#FF8F70;--accent-soft:#45291F;--on:#1a1410;--red:#F26D6D;--red-soft:#421F21;--green:#86D29A;--green-soft:#1D3826;--gold:#F5C95C;--gold-soft:#3B3119;color-scheme:dark}
+/* Пастелна тема, the same colours as in app.css */
+:root[data-pastel="1"]{--bg:#FFF0C4;--sheet:#FFF7DD;--ink:#34302A;--muted:#5F574A;--line:#EBC48F;--accent:#983E12;--accent-soft:#FFD9C2;--on:#fff;--red:#A32F3C;--red-soft:#FBD3CE;--green:#2A673F;--green-soft:#D3F0C3;--gold:#73550A;--gold-soft:#FFE89A;color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body.embed{background:transparent}
@@ -3293,7 +3295,7 @@ function drawStats(){var v=$('#v-stats'),cs=S.cards,ks=Object.keys(cs).filter(fu
 addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;var n=+e.key;if(n>=1&&n<=8){var o=$$('.view:not([hidden]) .opts:not(.multi) .opt')[n-1];if(o&&!o.disabled){o.click();e.preventDefault()}}
   if(e.key==='Enter'){var b=$('#nx');if(b){b.click();e.preventDefault()}}if(e.key==='Escape'){var x=$('.fsx');if(x)x.click()}});
 /* ---------- start ---------- */
-function boot(){var D=null;try{if(window.parent&&window.parent!==window){D=window.parent.__INM_DATA||null;var th=window.parent.document.documentElement.getAttribute('data-theme');if(th)document.documentElement.setAttribute('data-theme',th);document.body.classList.add('embed')}}catch(e){}if(!D||!D.V)D=window.DECK;
+function boot(){var D=null;try{if(window.parent&&window.parent!==window){D=window.parent.__INM_DATA||null;var th=window.parent.document.documentElement.getAttribute('data-theme');if(th)document.documentElement.setAttribute('data-theme',th);if(window.parent.document.documentElement.hasAttribute('data-pastel'))document.documentElement.setAttribute('data-pastel','1');document.body.classList.add('embed')}}catch(e){}if(!D||!D.V)D=window.DECK;
   if(!D||!D.V){document.getElementById('app').innerHTML='<p style="padding:20px">Речникът не е зареден. Отворете раздела от приложението „Инглишко на шиш“.</p>';return}
   CARDS.forEach(function(c){(CARDSBY[c.sc]=CARDSBY[c.sc]||[]).push(c)});
   WP=D.WPIC||{};D.T.forEach(function(t,i){CATID[i]=t[0]});buildWords(D.V,D.T,D.CORE);buildSents(D);buildPict();var GC=null;try{GC=window.parent.__scnGateCfg||null;window.parent.__scnGateCfg=null}catch(e){}if(GC){gateMode(GC);return}

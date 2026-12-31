@@ -3306,8 +3306,10 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   const orig=metas.map(m=>m.getAttribute('content'));
   function applyPastel(){
     const on=opt('pastel',false);
-    if(on)document.documentElement.setAttribute('data-pastel','1');
-    else document.documentElement.removeAttribute('data-pastel');
+    /* the pastel theme is a light one: on a phone in dark mode data-theme="light" switches the dark rules off */
+    const r=document.documentElement;
+    if(on){r.setAttribute('data-pastel','1');r.setAttribute('data-theme','light')}
+    else{r.removeAttribute('data-pastel');r.removeAttribute('data-theme')}
     metas.forEach((m,i)=>m.setAttribute('content',on?'#FFF8E3':orig[i]));
   }
   applyPastel();

@@ -3,7 +3,7 @@
 /* Layout: a study desk — compact header, a scrollable row of game tabs, one work surface where word tiles sit like keys */
 :root{
   --ground:#EDF0F3; --surface:#FFFFFF; --sunk:#E3E8EE; --ink:#1A2230; --muted:#5B6678; --line:#CBD3DD;
-  --rose:#B3305A; --rose-soft:#F6E1E8; --ok:#1E7A6E; --ok-soft:#DDF1EC; --bad:#C2412D; --bad-soft:#F9E3DE; --gold:#A86B0C; --gold-soft:#F7ECD6;
+  --rose:#B3305A; --rose-soft:#F6E1E8; --ok:#1B7267; --ok-soft:#DDF1EC; --bad:#B43A27; --bad-soft:#F9E3DE; --gold:#8F5B09; --gold-soft:#F7ECD6;
   --tile:#FFFFFF; --tile-edge:#B9C3CF;
   --f-display:"Unbounded","Golos Text",system-ui,sans-serif;
   --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -1361,10 +1361,11 @@ body[data-tab="today"] .wrap > #manual{display:none}
 .rkme{display:flex;gap:12px;align-items:center}
 .rkme .rkfig{width:72px;height:79px;flex:0 0 auto}
 .rkl{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:4px}
-.rkl li{display:grid;grid-template-columns:28px 1fr;column-gap:8px;align-items:center;padding:6px 8px;border-radius:10px;opacity:.55}
+.rkl li{display:grid;grid-template-columns:28px 1fr;column-gap:8px;align-items:center;padding:6px 8px;border-radius:10px}
+.rkl li:not(.past):not(.cur) span{opacity:.5}
 .rkl li span{grid-row:span 2;font-size:20px;text-align:center}
 .rkl li b{font-size:14px}.rkl li small{font-size:12px;color:var(--muted)}
-.rkl li.past{opacity:.85}.rkl li.cur{opacity:1;background:var(--gold-soft);box-shadow:inset 0 0 0 2px var(--gold)}
+.rkl li.cur{background:var(--gold-soft);box-shadow:inset 0 0 0 2px var(--gold)}
 /* blitz */
 .blz{display:flex;flex-direction:column;gap:12px}
 .blzi{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:12px}
@@ -1381,7 +1382,8 @@ body[data-tab="today"] .wrap > #manual{display:none}
 .blzo .tile{font-size:18px;min-height:54px}
 /* collection */
 .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,96px),1fr));gap:10px}
-.stk{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:10px 6px;border-radius:16px;background:var(--ground);opacity:.75}
+.stk{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:10px 6px;border-radius:16px;background:var(--ground)}
+.stk:not(.got) .ste{opacity:.7}
 .stk .ste{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--sunk);color:var(--muted);font-weight:700;border:2px dashed var(--line)}
 .stk b{font-size:12.5px;line-height:1.2}.stk small{font-size:11px;color:var(--muted);line-height:1.2}
 .stk.got{opacity:1;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.06)}
@@ -1633,6 +1635,8 @@ svg.bai.m-sad .b-head{animation:bSad 5s ease-in-out infinite}
 
 /* v30: animations setting */
 :root[data-motion="off"] *,:root[data-motion="off"] *::before,:root[data-motion="off"] *::after{animation:none!important;transition:none!important}
+/* these fade in with an animation, so without it they must simply be there */
+:root[data-motion="off"] .msl li{opacity:1}
 
 /* ===== v31: Първи стъпки ===== */
 .pathcard{display:flex;align-items:center;gap:10px;border:2px solid var(--rose);background:linear-gradient(120deg,var(--rose-soft),var(--surface));border-radius:16px;padding:10px 12px;flex-wrap:wrap}
@@ -1953,6 +1957,9 @@ body.playing .gamedock,body.playing .dock{bottom:env(safe-area-inset-bottom,0px)
   --tab-green-soft:#D3F0C3; --tab-red-soft:#FFD9C2; --tab-blue-soft:#FFE89A;
   --sky:#DDF2CF; --coral:#FF9A6B;
   --sc-wall:#FFE9B8; --sc-sky:#FFE3A0; --sc-line:#FFE9C8;
+  /* text colours dark enough for every yellow, peach and green surface above */
+  --rose:#983E12; --muted:#5F574A; --ok:#2A673F; --gold:#73550A;
+  --tab-red:#983E12; --tab-green:#2A673F; --tab-blue:#28608A;
 }
 :root[data-pastel="1"] body{background:linear-gradient(170deg,#FFE29A 0%,#FFD7B8 45%,#D9F0C6 100%) fixed!important}
 :root[data-pastel="1"] #panel,:root[data-pastel="1"] .panel{background:var(--surface)}
@@ -2413,7 +2420,7 @@ body.roadview #panel > .phead h2,body.roadview #panel > .phead p{color:var(--rin
   box-shadow:0 6px 0 #0A5638,0 16px 24px rgba(0,0,0,.22);z-index:3}
 .roadwrap li.punit::before{content:"";position:absolute;left:24%;right:24%;top:calc(100% + 5px);height:28px;border-radius:0;background:linear-gradient(90deg,#8D949C 0 7px,transparent 7px calc(100% - 7px),#8D949C calc(100% - 7px));z-index:-1}
 .roadwrap li.punit .pui{background:#fff;color:#0F7A4F;box-shadow:none}
-.roadwrap li.punit small{color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.04em;font-size:10.5px}
+.roadwrap li.punit small{color:rgba(255,255,255,.95);text-transform:uppercase;letter-spacing:.04em;font-size:10.5px}
 .roadwrap li.punit b{color:#fff}
 .roadwrap li.punit .pup{background:#fff;color:#0F7A4F}
 .roadwrap li.punit.ok,.roadwrap li.punit.now{background:#0F7A4F;border-color:#fff}
@@ -2425,6 +2432,11 @@ body.roadview #panel > .phead h2,body.roadview #panel > .phead p{color:var(--rin
 .roadwrap li.punit[data-u="100"] .pui,.roadwrap li.punit[data-u="101"] .pui{color:#7B4A28}
 .roadwrap li.pstage{width:fit-content;max-width:94%;margin:36px auto 30px;background:#1F4E9A;color:#fff;border:3px solid #fff;outline:2px solid #1F4E9A;border-radius:14px;box-shadow:0 7px 0 #153A73,0 18px 28px rgba(0,0,0,.25);z-index:3}
 .roadwrap li.pstage::after{content:"";position:absolute;left:8%;right:8%;top:calc(100% + 5px);height:30px;background:linear-gradient(90deg,#8D949C 0 8px,transparent 8px calc(100% - 8px),#8D949C calc(100% - 8px));z-index:-1}
+.roadwrap li.pstage.ok,.roadwrap li.pstage.now,.roadwrap li.pstage:not(.ok):not(.now){background:#1F4E9A;border-color:#fff}
+/* Пастелна тема recolours .pstage and .punit; the road signs keep their own blue and green */
+:root[data-pastel="1"] .roadwrap li.pstage{background:#1F4E9A!important;border-color:#fff}
+:root[data-pastel="1"] .roadwrap li.punit:is(.ok,.now){border-color:#fff}
+:root[data-pastel="1"] .roadwrap li:is(.pstage,.punit) :is(.psi,.pui){background:#fff}
 .roadwrap li.pstage *{color:#fff}
 .roadwrap li.pstage .psi{background:#fff}
 .roadwrap li.pstage .pup{background:#fff;color:#1F4E9A}
@@ -2452,7 +2464,7 @@ body.roadview #panel > .phead{background:rgba(255,255,255,.75);border-radius:14p
 .ticket .tkperf{margin:10px -14px 8px;border-top:2px dashed #E2D6BC}
 .ticket .tkstubs{display:flex;gap:8px}
 .ticket .tkbox{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:1.5px solid #EADFC6;border-radius:10px;background:#FFF8EA;min-height:58px}
-.ticket .tkbox small{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8A7C66}
+.ticket .tkbox small{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#74674F}
 .ticket .tkwait{font-size:20px;opacity:.35;filter:grayscale(1)}
 .ticket .tkstamp{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:2.5px solid #C8325A;color:#C8325A;transform:rotate(-14deg);position:relative;animation:rstamp .35s cubic-bezier(.3,1.6,.5,1)}
 .ticket .tkstamp b{font-size:18px;line-height:1}.ticket .tkstamp i{position:absolute;font-style:normal;font-size:10px;bottom:-2px;right:-6px}
@@ -2469,7 +2481,7 @@ body.roadview #panel > .phead{background:rgba(255,255,255,.75);border-radius:14p
 .ticket.mini{-webkit-mask:none;mask:none}
 /* 11: the living fire */
 .firew{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:#2B2433}
-.firew b{font-size:18px}.firew small{font-size:11px;color:#8A7C66}
+.firew b{font-size:18px}.firew small{font-size:11px;color:#74674F}
 .fire{display:inline-block;width:38px;height:40px}
 .fire svg{width:100%;height:100%;overflow:visible}
 .fire .fl{transform-origin:25px 38px;animation:rflick 1.1s ease-in-out infinite alternate}
@@ -2482,6 +2494,7 @@ body.roadview #panel > .phead{background:rgba(255,255,255,.75);border-radius:14p
 :root[data-theme="dark"] .ticket{background:#2A2733;color:#F1ECE2;border-color:#3A3645}
 :root[data-theme="dark"] .ticket .tkbox{background:#332F3D;border-color:#45405A}
 :root[data-theme="dark"] .firew{color:#F1ECE2}
+:root[data-theme="dark"] :is(.ticket .tkbox small,.firew small){color:#B8AC9B}
 :root[data-theme="dark"] body.roadview .pthead,:root[data-theme="dark"] body.roadview #panel > .phead{background:rgba(30,32,44,.75)}
 :root[data-theme="dark"] body.roadview #panel > .phead h2{color:#F1ECE2}
 
@@ -2492,6 +2505,7 @@ body.roadview #panel > .phead{background:rgba(255,255,255,.75);border-radius:14p
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ticket{background:#2A2733;color:#F1ECE2;border-color:#3A3645}
   :root:not([data-theme="light"]) .ticket .tkbox{background:#332F3D;border-color:#45405A}
   :root:not([data-theme="light"]) .firew{color:#F1ECE2}
+  :root:not([data-theme="light"]) :is(.ticket .tkbox small,.firew small){color:#B8AC9B}
   :root:not([data-theme="light"]) body.roadview .pthead,:root:not([data-theme="light"]) body.roadview #panel > .phead{background:rgba(30,32,44,.75)}
   :root:not([data-theme="light"]) body.roadview #panel > .phead h2{color:#F1ECE2}}
 
@@ -2541,7 +2555,7 @@ body.roadview #panel > .phead{background:rgba(255,255,255,.75);border-radius:14p
 .pn.r .pskip{align-self:flex-end}
 .roadwrap .pn.side .pnt{background:#FFF8EC;border:1.5px dashed #D9B984}
 .roadwrap .pn.side{z-index:1}
-.roadwrap li.punit .pdict{display:inline-block;margin-top:6px;background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.roadwrap li.punit .pdict{display:inline-block;margin-top:6px;background:rgba(0,0,0,.12);color:#fff;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
 .roadwrap li.punit .pdict:active{transform:translateY(1px)}
 .xtnote{font-size:13px;color:var(--muted);margin:2px 0 8px}
