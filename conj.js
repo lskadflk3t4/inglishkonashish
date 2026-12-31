@@ -125,13 +125,15 @@
     const p=any([persons()[0],persons()[1],P(...any([['He','той'],['She','тя']]),'is',"'s",'was'),P(...any([['He','той'],['She','тя']]),'is',"'s",'was'),persons()[3],THEY]),M=any(MODES),m=M[0],S0=p.en,l=S0==='I'?'I':S0.toLowerCase(),b0=v.b,ed=v.past[0],pp=(v.pp||v.past)[0],g=v.ing[0];
     const a=full(v,p,t,m),okAll=new Set(answers(v,p,t,m).map(x=>clean(m==='q'?x:S0+(x.charAt(0)==="'"?'':' ')+x)));
     const D3=p.third?'do':'does',HV=p.third?'have':'has',WS=p.was==='was'?'were':'was',BE=p.be==='is'?'are':'is';let c=[];
+    /* put, cut, let, run…: „I was put" is right English (passive), so these verbs get other wrong options */
+    const pas=(v.pp||v.past).includes(b0),R=pas?edForm(b0):ed;
     if(b0==='be'&&(t==='ps'||t==='pa'))c=t==='ps'?{pos:[S0+' '+BE,S0+' be'],neg:[S0+' '+BE+" not",S0+" don't be"],q:[BE+' '+l,'do '+l+' be']}[m]:{pos:[S0+' '+WS,S0+' did'],neg:[S0+' '+WS+"n't",S0+" didn't be"],q:[WS+' '+l,'did '+l+' be']}[m];
     else if(b0==='can')c=t==='ps'?{pos:[S0+' cans',S0+' am can'],neg:[S0+" don't can",S0+' not can'],q:['do '+l+' can',(p.third?'does ':'are ')+l+' can']}[m]:{pos:[S0+' canned',S0+' did can'],neg:[S0+" didn't can",S0+" don't could"],q:['did '+l+' can','do '+l+' could']}[m];
-    else c=({ps:{pos:[S0+' '+(p.third?b0:v.s),S0+' '+p.be+' '+b0],neg:[S0+' '+D3+"n't "+b0,S0+' '+(p.third?"doesn't "+v.s:'not '+b0)],q:[D3+' '+l+' '+b0,p.third?'does '+l+' '+v.s:p.be+' '+l+' '+b0]},
-      pc:{pos:[S0+' '+g,S0+' '+p.be+' '+b0],neg:[S0+' not '+g,S0+' '+(p.third?"doesn't ":"don't ")+g],q:[(p.third?'does ':'do ')+l+' '+g,p.be+' '+l+' '+b0]},
-      pa:{pos:[...(ed===b0?[]:[S0+' did '+ed]),S0+' was '+b0,S0+' '+b0],neg:[S0+" didn't "+ed,S0+" wasn't "+b0,S0+" not "+ed],q:['did '+l+' '+ed,'was '+l+' '+b0,ed+' '+l]},
+    else c=({ps:{pos:[S0+' '+(p.third?b0:v.s),S0+' '+p.be+' '+(pas?v.s:b0)],neg:[S0+' '+D3+"n't "+b0,S0+' '+(p.third?"doesn't "+v.s:'not '+b0)],q:[D3+' '+l+' '+b0,p.third?'does '+l+' '+v.s:p.be+' '+l+' '+(pas?v.s:b0)]},
+      pc:{pos:[S0+' '+g,pas?S0+' '+BE+' '+g:S0+' '+p.be+' '+b0],neg:[S0+' not '+g,S0+' '+(p.third?"doesn't ":"don't ")+g],q:[(p.third?'does ':'do ')+l+' '+g,pas?BE+' '+l+' '+g:p.be+' '+l+' '+b0]},
+      pa:{pos:pas?[S0+' '+R,S0+' did '+R]:[S0+' did '+ed,S0+' was '+b0],neg:[S0+" didn't "+R,pas?S0+' not '+b0:S0+" wasn't "+b0],q:['did '+l+' '+R,pas?R+' '+l:'was '+l+' '+b0]},
       pf:{pos:[S0+' '+HV+' '+pp,S0+' '+(p.third?'has ':'have ')+g],neg:[S0+' '+HV+"n't "+pp,S0+" didn't have "+pp],q:[HV+' '+l+' '+pp,'did '+l+' have '+pp]},
-      pp:{pos:[S0+' '+WS+' '+g,S0+' '+p.was+' '+b0],neg:[S0+' '+WS+"n't "+g,S0+" didn't "+g],q:[WS+' '+l+' '+g,'did '+l+' '+g]},
+      pp:{pos:[S0+' '+WS+' '+g,pas?S0+' did '+g:S0+' '+p.was+' '+b0],neg:[S0+' '+WS+"n't "+g,S0+" didn't "+g],q:[WS+' '+l+' '+g,'did '+l+' '+g]},
       fw:{pos:[S0+' will to '+b0,S0+' '+p.be+' will '+b0],neg:[S0+" won't to "+b0,S0+" don't will "+b0],q:[(p.third?'does ':'do ')+l+' will '+b0,'will '+l+' to '+b0]},
       fg:{pos:[S0+' going to '+b0,S0+' '+p.be+' going '+b0],neg:[S0+' not going to '+b0,S0+' '+(p.third?"doesn't":"don't")+' going to '+b0],q:[(p.third?'does ':'do ')+l+' going to '+b0,p.be+' '+l+' going '+b0]}})[t][m];
     const fin=x=>cap(x)+(m==='q'?'?':'.');
@@ -188,7 +190,7 @@
         const sent=full(v,r.pr,t,mode);
         r.inp.readOnly=true;r.el.classList.add(good?'ok':'bad');
         r.fb.replaceChildren(h('span',{class:'cjmark','aria-hidden':'true'},good?'✓':'✗'),h('span',{lang:'en'},sent),
-          (typeof TTS!=='undefined'&&TTS.ok)?h('button',{type:'button',class:'cjsay','aria-label':'Чуй',onclick:e=>{try{say(sent.replace(/ \/ she \/ it/i,''),{btn:e.currentTarget})}catch(_){}}},'🔊'):null)});
+          (typeof TTS!=='undefined'&&TTS.ok)?h('button',{type:'button',class:'cjsay','aria-label':'Чуй',onclick:e=>{try{say(sent.replace(/ \/ she \/ it/i,''),{btn:e.currentTarget})}catch(_){}}},'🔊'):'')});
       const all=ok===N;
       if(all){S.xp=(S.xp||0)+10;try{sfx('ding')}catch(e){}}else{try{buzz([30,40,30])}catch(e){}}
       const nx=o.done(ok,N,all,!!show);
@@ -202,7 +204,7 @@
     }
     function next(){try{ttsStop()}catch(e){}
       o.next();
-      try{document.querySelector('.cjstepsec').scrollIntoView({block:'start',behavior:'auto'})}catch(e){}
+      try{const c=document.querySelector('.cjstepsec');c&&c.scrollIntoView({block:'start',behavior:'auto'})}catch(e){}
       const f=document.getElementById('cj-0');if(f&&window.matchMedia&&matchMedia('(min-width:701px)').matches)try{f.focus({preventScroll:true})}catch(e){}}
     return {steps,order,card};
   }

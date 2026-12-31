@@ -15,8 +15,11 @@ const SAVE=/\.(ogg|mp3)$|\/pic\/.+\.webp$/;
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil((async()=>{
+    /* the code files go in all together or not at all: a dropped connection must never leave half of a new version */
+    const code=await Promise.all(CODE.map(async u=>{const r=await fetch(new Request(u,{cache:'reload'}));if(!r.ok||r.status!==200)throw new Error('bad '+u);return [abs(u),r]}));
     const c=await caches.open(CACHE);
-    await Promise.all(ASSETS.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})));
+    await Promise.all(code.map(([k,r])=>c.put(k,r)));
+    await Promise.all(ASSETS.slice(CODE.length).map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})));
   })());
 });
 
