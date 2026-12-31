@@ -2,7 +2,9 @@
    Човек сам избира едно време (Present Simple · Present Continuous · Past Simple · Past Continuous · Present Perfect · Future will · Future going to).
    Всеки глагол минава сам през три стъпки – положително, отрицателно, въпрос – за всички лица и числа (I, you, he / she / it, we, you, they).
    120-те най-чести глагола от банката с думи (DATA.V): 60 неправилни и 60 правилни.
-   Без be и can и без глаголи, които не се използват в -ing времена (know, want, like, need…).
+   Плюс be (без времената с -ing) и can (само can и could), които имат свои форми.
+   Без глаголи, които не се използват в -ing времена (know, want, like, need…).
+   Сбърканият глагол влиза в преговора с ключ §C<време>:<глагол> (§Cf3:<глагол> за трите форми); там идва като кратък въпрос с избор.
    Напредъкът е в S.cj = {t:време, ok:{'време:глагол':брой пъти без грешка в трите стъпки, 'f3:глагол':…}, f:филтър, d:упражнение}.
    Второ упражнение (d='f3'): трите форми на 60-те неправилни глагола (go – went – gone). Нищо друго от програмата не се пипа. */
 (function(){
@@ -20,6 +22,10 @@
     ...IRR.split(' ').map(x=>{const [b,p,pp]=x.split(':');return {b,past:p.split('/'),pp:pp.split('/'),irr:true}}),
     ...REG.split(' ').map(b=>({b,past:b==='travel'?['travelled','traveled']:b==='learn'?['learned','learnt']:[edForm(b)],irr:false}))
   ].filter(v=>BG[v.b]).map(v=>Object.assign(v,{bg:BG[v.b],s:sForm(v.b),ing:v.b==='travel'?['travelling','traveling']:[ingForm(v.b)]}));
+  /* only = времената, в които глаголът се спряга тук */
+  VERBS.unshift({b:'be',past:['was / were','was','were','was/were','was were','was, were'],pp:['been'],irr:true,s:'is',ing:['being'],bg:'съм',only:['ps','pa','pf','fw','fg'],kind:'особен глагол'},
+    {b:'can',past:['could'],irr:true,s:'can',ing:[],bg:'мога',only:['ps','pa'],kind:'особен глагол'});
+  const inT=(v,t)=>!v.only||v.only.includes(t);
   window.__conjVerbs=VERBS;
 
   /* лица: [английски, български, am/is/are, кратко, was/were, do/does] */
@@ -47,10 +53,20 @@
     pp:{pos:[['s','лице'],['a','was / were'],['v','глагол + ing']],neg:[['s','лице'],['a','was / were'],['n','not'],['v','глагол + ing']],q:[['a','Was / Were'],['s','лице'],['v','глагол + ing'],['e','?']]},
     fw:{pos:[['s','лице'],['a','will'],['v','глагол']],neg:[['s','лице'],['n',"won't (will not)"],['v','глагол']],q:[['a','Will'],['s','лице'],['v','глагол'],['e','?']]},
     fg:{pos:[['s','лице'],['a','am / is / are'],['a','going to'],['v','глагол']],neg:[['s','лице'],['a','am / is / are'],['n','not'],['a','going to'],['v','глагол']],q:[['a','Am / Is / Are'],['s','лице'],['a','going to'],['v','глагол'],['e','?']]}};
+  const ORDER_SP={
+    be:{ps:{pos:[['s','лице'],['v','am / is / are']],neg:[['s','лице'],['v','am / is / are'],['n','not']],q:[['v','Am / Is / Are'],['s','лице'],['e','?']]},
+      pa:{pos:[['s','лице'],['v','was / were']],neg:[['s','лице'],['v',"wasn't / weren't"]],q:[['v','Was / Were'],['s','лице'],['e','?']]}},
+    can:{ps:{pos:[['s','лице'],['v','can']],neg:[['s','лице'],['v',"can't (cannot)"]],q:[['v','Can'],['s','лице'],['e','?']]},
+      pa:{pos:[['s','лице'],['v','could']],neg:[['s','лице'],['v',"couldn't"]],q:[['v','Could'],['s','лице'],['e','?']]}}};
+  const orderOf=(v,t)=>(ORDER_SP[v.b]&&ORDER_SP[v.b][t])||ORDER[t];
   const beNeg=p=>p.be==='am'?["'m not",'am not']:p.be==='is'?["isn't",'is not',"'s not"]:["aren't",'are not',"'re not"];
   /* всички верни отговори (първият се показва). При въпрос се пише цялото изречение, иначе – това след лицето */
   function answers(v,p,t,m,as){
     if(m==='q'&&!as&&p.subs)return [...p.subs,p.en.toLowerCase()].flatMap(x=>answers(v,p,t,m,x));
+    if(v.b==='be'&&(t==='ps'||t==='pa')){const s0=as||p.en.toLowerCase(),b=t==='ps'?p.be:p.was;
+      return m==='q'?[b+' '+s0]:m==='neg'?(t==='ps'?beNeg(p):[b+"n't",b+' not']):t==='ps'?[b,p.ct]:[b]}
+    if(v.b==='can'){const s0=as||p.en.toLowerCase(),c=t==='pa'?'could':'can';
+      return m==='q'?[c+' '+s0]:m==='neg'?(t==='pa'?["couldn't",'could not']:["can't",'cannot','can not']):[c]}
     const sub=as||p.en.toLowerCase(),tail=t==='fg'?['going to '+v.b]:v.ing;
     if(t==='pf'){const hv=p.third?'has':'have',hc=p.third?"'s":"'ve",pp=v.pp||v.past;   /* Present Perfect: have / has + 3-та форма (правилните: като миналото, -ed) */
       if(m==='q')return pp.map(g=>hv+' '+sub+' '+g);
@@ -93,10 +109,35 @@
     if(!TENSES.some(t=>t[0]===S.cj.t))S.cj.t='ps';return S.cj};
   const $p=()=>document.getElementById('panel');
   const goT=k=>{S.tab=k;save();renderTabs();renderPanel();try{window.scrollTo({top:0,behavior:'auto'})}catch(e){}};
-  const pool=()=>{const f=st().f;return VERBS.filter(v=>f==='irr'?v.irr:f==='reg'?!v.irr:true)};
+  const pool=()=>{const f=st().f;return VERBS.filter(v=>inT(v,st().t)&&(f==='irr'?v.irr:f==='reg'?!v.irr:true))};
   const key=b=>st().t+':'+b;
-  const doneN=()=>VERBS.filter(v=>st().ok[key(v.b)]).length;
+  const doneN=()=>VERBS.filter(v=>inT(v,st().t)&&st().ok[key(v.b)]).length;
   const everN=()=>{const set=new Set(Object.keys(st().ok).map(k=>k.split(':')[1]));return VERBS.filter(v=>set.has(v.b)).length};
+  /* към преговора: сбърканият глагол се връща след 1, 3, 7… дни */
+  const note=(k,ok)=>{try{srMark('§C'+k,ok);window.__gramNote&&window.__gramNote('§C'+k,ok)}catch(e){}};
+  /* кратък въпрос с избор за преговора: {q, sub, a, o} */
+  window.__cjAsk=function(t,b){
+    const v=VERBS.find(x=>x.b===b);if(!v)return null;const any=a=>a[Math.floor(Math.random()*a.length)];
+    if(t==='f3'){if(!v.pp)return null;const p2=v.past[0],p3=v.pp[0],a=p2+' – '+p3,reg=/e$/.test(b)?b+'d':b+'ed';
+      const o=b==='be'?['was – were','been – was / were']:[...new Set([p3+' – '+p2,reg+' – '+reg,p2+' – '+reg,b+' – '+p2,p2+' – '+b,b+' – '+reg])].filter(x=>x!==a&&!(v.past.includes(x.split(' – ')[0])&&v.pp.includes(x.split(' – ')[1]))).slice(0,2);
+      return {q:'Кои са 2-рата и 3-тата форма на глагола?',sub:b+' ('+v.bg+')',a:b+' – '+a,o:o.map(x=>b+' – '+x)}}
+    const T=TENSES.find(x=>x[0]===t);if(!T||!inT(v,t))return null;
+    const p=any([persons()[0],persons()[1],P(...any([['He','той'],['She','тя']]),'is',"'s",'was'),P(...any([['He','той'],['She','тя']]),'is',"'s",'was'),persons()[3],THEY]),M=any(MODES),m=M[0],S0=p.en,l=S0==='I'?'I':S0.toLowerCase(),b0=v.b,ed=v.past[0],pp=(v.pp||v.past)[0],g=v.ing[0];
+    const a=full(v,p,t,m),okAll=new Set(answers(v,p,t,m).map(x=>clean(m==='q'?x:S0+(x.charAt(0)==="'"?'':' ')+x)));
+    const D3=p.third?'do':'does',HV=p.third?'have':'has',WS=p.was==='was'?'were':'was',BE=p.be==='is'?'are':'is';let c=[];
+    if(b0==='be'&&(t==='ps'||t==='pa'))c=t==='ps'?{pos:[S0+' '+BE,S0+' be'],neg:[S0+' '+BE+" not",S0+" don't be"],q:[BE+' '+l,'do '+l+' be']}[m]:{pos:[S0+' '+WS,S0+' did'],neg:[S0+' '+WS+"n't",S0+" didn't be"],q:[WS+' '+l,'did '+l+' be']}[m];
+    else if(b0==='can')c=t==='ps'?{pos:[S0+' cans',S0+' am can'],neg:[S0+" don't can",S0+' not can'],q:['do '+l+' can',(p.third?'does ':'are ')+l+' can']}[m]:{pos:[S0+' canned',S0+' did can'],neg:[S0+" didn't can",S0+" don't could"],q:['did '+l+' can','do '+l+' could']}[m];
+    else c=({ps:{pos:[S0+' '+(p.third?b0:v.s),S0+' '+p.be+' '+b0],neg:[S0+' '+D3+"n't "+b0,S0+' '+(p.third?"doesn't "+v.s:'not '+b0)],q:[D3+' '+l+' '+b0,p.third?'does '+l+' '+v.s:p.be+' '+l+' '+b0]},
+      pc:{pos:[S0+' '+g,S0+' '+p.be+' '+b0],neg:[S0+' not '+g,S0+' '+(p.third?"doesn't ":"don't ")+g],q:[(p.third?'does ':'do ')+l+' '+g,p.be+' '+l+' '+b0]},
+      pa:{pos:[...(ed===b0?[]:[S0+' did '+ed]),S0+' was '+b0,S0+' '+b0],neg:[S0+" didn't "+ed,S0+" wasn't "+b0,S0+" not "+ed],q:['did '+l+' '+ed,'was '+l+' '+b0,ed+' '+l]},
+      pf:{pos:[S0+' '+HV+' '+pp,S0+' '+(p.third?'has ':'have ')+g],neg:[S0+' '+HV+"n't "+pp,S0+" didn't have "+pp],q:[HV+' '+l+' '+pp,'did '+l+' have '+pp]},
+      pp:{pos:[S0+' '+WS+' '+g,S0+' '+p.was+' '+b0],neg:[S0+' '+WS+"n't "+g,S0+" didn't "+g],q:[WS+' '+l+' '+g,'did '+l+' '+g]},
+      fw:{pos:[S0+' will to '+b0,S0+' '+p.be+' will '+b0],neg:[S0+" won't to "+b0,S0+" don't will "+b0],q:[(p.third?'does ':'do ')+l+' will '+b0,'will '+l+' to '+b0]},
+      fg:{pos:[S0+' going to '+b0,S0+' '+p.be+' going '+b0],neg:[S0+' not going to '+b0,S0+' '+(p.third?"doesn't":"don't")+' going to '+b0],q:[(p.third?'does ':'do ')+l+' going to '+b0,p.be+' '+l+' going '+b0]}})[t][m];
+    const fin=x=>cap(x)+(m==='q'?'?':'.');
+    const o=[...new Set(c.filter(x=>!okAll.has(clean(x))).map(fin))].filter(x=>x!==a).slice(0,2);
+    return {q:'Изберете правилната форма: '+M[2].toLowerCase()+(m==='q'?'':' изречение')+'.',sub:v.b+' ('+v.bg+') · '+p.bg+' · '+T[2].toLowerCase()+' – „'+T[3]+'"',a,o}};
+  window.__cjTitle=(t,b)=>{const v=VERBS.find(x=>x.b===b),T=TENSES.find(x=>x[0]===t);return v?{a:(b==='can'?'':'to ')+b+' – '+v.bg,b:t==='f3'?'трите форми':T?T[1]:''}:null};
   let CUR=null,LAST=null,RETRY=[];          // текущата задача; сгрешените се връщат след 3 глагола
   function nextTask(){
     const PL=pool();let v=null;
@@ -114,14 +155,14 @@
   function task(o){
     const {v,t,step}=o,ps=persons(),T=TENSES.find(x=>x[0]===t),M=MODES[step]||MODES[0],mode=M[0],isQ=mode==='q',N=ps.length;let checked=false;
     const steps=h('ol',{class:'cjsteps'},MODES.map((m,i)=>h('li',{class:i<step?'past':i===step?'now':null,'aria-current':i===step?'step':null},h('b',null,(i<step?'✓':m[1])+' '+m[2]),h('small',null,m[3]))));
-    const ex=VERBS.find(x=>x.b==='walk')||v;
+    const ex=v.only?v:VERBS.find(x=>x.b==='walk')||v;
     const order=h('div',{class:'cjorder'},h('div',{class:'cjoh'},'Ред на думите · ',h('span',{lang:'en'},T[1]),' · '+M[2].toLowerCase(),h('small',null,'„'+T[3]+'"')),
-      h('div',{class:'cjblocks'},ORDER[t][mode].flatMap(([k,x],i)=>[i&&k!=='e'?h('span',{class:'cjplus','aria-hidden':'true'},'+'):null,h('span',{class:'cjb cjb-'+k},x)])),
+      h('div',{class:'cjblocks'},orderOf(v,t)[mode].flatMap(([k,x],i)=>[i&&k!=='e'?h('span',{class:'cjplus','aria-hidden':'true'},'+'):null,h('span',{class:'cjb cjb-'+k},x)])),
       h('div',{class:'cjex'},'Пример: ',h('b',{lang:'en'},full(ex,HE,t,mode)),' ',h('b',{lang:'en'},full(ex,THEY,t,mode))));
     const inputs=[];
     const card=h('div',{class:'cjcard'},
-      h('div',{class:'cjverb'},h('span',{class:'cjkind'},v.irr?'неправилен глагол':'правилен глагол'),
-        h('strong',{lang:'en'},'to '+v.b),h('span',{class:'cjbg'},v.bg)),
+      h('div',{class:'cjverb'},h('span',{class:'cjkind'},v.kind||(v.irr?'неправилен глагол':'правилен глагол')),
+        h('strong',{lang:'en'},(v.b==='can'?'':'to ')+v.b),h('span',{class:'cjbg'},v.bg)),
       h('div',{class:'cjsubj'},h('b',{lang:'en'},T[1]),' · стъпка '+(step+1)+' от 3: '+M[1]+' '+M[2]));
     const rows=ps.map((pr,i)=>{
       const inp=h('input',{type:'text',id:'cj-'+i,lang:'en',autocomplete:'off',autocapitalize:'none',autocorrect:'off',spellcheck:'false',enterkeyhint:i<N-1?'next':'done','aria-label':pr.en+' ('+pr.bg+')'});
@@ -175,7 +216,7 @@
     const F3=s.d==='f3';
     p.append(...head('Спрегни глагола',F3?'Неправилните глаголи имат три форми, които се учат наизуст. Напишете 2-рата и 3-тата форма и натиснете „Провери".':'Изберете време. Всеки глагол минава сам през три стъпки: положително, отрицателно и въпрос. Напишете формите за всички лица и натиснете „Провери".'));
     const root=h('div',{class:'cj'});
-    root.append(h('div',{class:'cjdrills',role:'group','aria-label':'Упражнение'},[['conj','✍️','Спрягане','всички лица в едно време'],['f3','🔱','Трите форми','60 неправилни глагола']].map(([k,ic,t,d])=>
+    root.append(h('div',{class:'cjdrills',role:'group','aria-label':'Упражнение'},[['conj','✍️','Спрягане','всички лица в едно време'],['f3','🔱','Трите форми','61 неправилни глагола']].map(([k,ic,t,d])=>
       h('button',{type:'button',class:'cjt','aria-pressed':(F3?'f3':'conj')===k?'true':'false',onclick:()=>{s.d=k;save();renderPanel()}},h('b',null,ic+' '+t),h('small',null,d)))));
     if(F3){drawForms(p,root);return}
     root.append(h('details',{class:'cjhelp'},h('summary',null,'❓ Как се играе'),
@@ -194,7 +235,7 @@
       done(ok,N,all){
         const last=CUR.step>=MODES.length-1;if(!all)CUR.miss=true;
         /* глаголът е научен в това време, когато и трите стъпки минат без грешка; иначе се връща след малко */
-        if(last){if(!CUR.miss)s.ok[key(v.b)]=(s.ok[key(v.b)]||0)+1;else RETRY.push({b:v.b,at:3})}
+        if(last){note(s.t+':'+v.b,!CUR.miss);if(!CUR.miss)s.ok[key(v.b)]=(s.ok[key(v.b)]||0)+1;else RETRY.push({b:v.b,at:3})}
         const pr=root.querySelector('.cjprog b');if(pr)pr.textContent=doneN();
         return last?(CUR.miss?' Глаголът ще се върне след малко.':' Глаголът е минат и в трите вида!'):' Следва: '+MODES[CUR.step+1][2].toLowerCase()+'.'},
       next(){if(CUR.step<MODES.length-1)CUR.step++;else nextTask();renderPanel()}});
@@ -202,7 +243,7 @@
     root.append(h('div',{class:'cjbar'},
       h('div',{class:'cjchips',role:'group','aria-label':'Кои глаголи'},[['all','Всички глаголи'],['reg','Правилни'],['irr','Неправилни']].map(([k,t])=>
         h('button',{type:'button',class:'chip','aria-pressed':(s.f||'all')===k?'true':'false',onclick:()=>{s.f=k;CUR=null;RETRY=[];save();renderPanel()}},t))),
-      h('span',{class:'cjprog'},'✓ ',h('b',null,doneN()),' от '+VERBS.length+' глагола в това време')));
+      h('span',{class:'cjprog'},'✓ ',h('b',null,doneN()),' от '+VERBS.filter(v=>inT(v,s.t)).length+' глагола в това време')));
     p.append(root);
   }
 
@@ -213,7 +254,7 @@
     const run=()=>{
       if(!area.isConnected)return;
       const step=ls.cs|0;
-      if(step>=MODES.length){if(ls.first&&ls.firstOk===ls.first){const k=T[0]+':'+v.b,c=st();c.ok[k]=(c.ok[k]||0)+1}finish();return}
+      if(step>=MODES.length){note(T[0]+':'+v.b,!!ls.first&&ls.firstOk===ls.first);if(ls.first&&ls.firstOk===ls.first){const k=T[0]+':'+v.b,c=st();c.ok[k]=(c.ok[k]||0)+1}finish();return}
       const tk=task({v,t:T[0],step,
         done(ok,N){ls.first=(ls.first||0)+N;ls.firstOk=(ls.firstOk||0)+ok;ls.cs=step+1;
           return step<MODES.length-1?' Следва: '+MODES[step+1][2].toLowerCase()+'.':''},
@@ -280,6 +321,7 @@
       rows.forEach(r=>{const good=!show&&formsOk(v,r.f[0],r.inp.value);if(good)ok++;
         r.inp.readOnly=true;r.el.classList.add(good?'ok':'bad');
         r.fb.replaceChildren(h('span',{class:'cjmark','aria-hidden':'true'},good?'✓':'✗'),h('span',{lang:'en'},v[r.f[0]][0]))});
+      note('f3:'+v.b,ok===2);
       const all=ok===2,line=v.b+' – '+v.past[0]+' – '+v.pp[0];
       if(all){s.ok['f3:'+v.b]=(s.ok['f3:'+v.b]||0)+1;S.xp=(S.xp||0)+10;try{sfx('ding')}catch(e){}}
       else{RETRYF.push({b:v.b,at:3});try{buzz([30,40,30])}catch(e){}}

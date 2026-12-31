@@ -2712,3 +2712,22 @@ li.punit .pdict{display:inline-block;margin-top:6px;border-radius:999px;padding:
 .cjroad{margin:0;font-size:14.5px;line-height:1.45}
 .cjcard,.cjrow{grid-template-columns:minmax(0,1fr)}
 .les:has(>.cj){padding:10px}
+/* „Моята граматика", the test and the tasks of gram.js */
+.gtophd{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 0 8px;font-size:15px}
+.gwbox{display:flex;flex-direction:column;gap:10px;width:100%;max-width:520px}
+.gwbox input{font:inherit;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
+.gwbox .btn{flex:1 1 auto}
+.gmsec h3 small{font-weight:400}
+.gmtest{align-self:flex-start;margin-bottom:10px}
+.gmlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.gmrow{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:52px;cursor:pointer}
+.gmrow .gmi{font-size:22px;flex:0 0 28px;text-align:center}
+.gmrow .gmt{flex:1;min-width:0}
+.gmrow b{display:block;font-size:15px;line-height:1.25}
+.gmrow small{color:var(--muted);font-size:12.5px}
+.gmrow .gms{flex:0 0 auto;max-width:92px;font-size:12px;line-height:1.2;font-weight:600;text-align:center;padding:5px 9px;border-radius:12px;background:var(--sunk);color:var(--muted)}
+.gmrow.ok .gms{background:var(--ok-soft);color:var(--ok)}
+.gmrow.weak .gms{background:var(--bad-soft);color:var(--bad)}
+.gmrow.go .gms{background:var(--gold-soft);color:var(--gold)}
+.gmaz .gmcard{width:100%}
+.gweak{text-align:left;width:100%;max-width:360px}
