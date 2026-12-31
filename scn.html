@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Инглишко на шиш · Живи картини</title>
+<title>Инглишко на шиш · Карти с картинки</title>
 <style>
 :root{--bg:#EDF0F3;--sheet:#fff;--ink:#1A2230;--muted:#5B6678;--line:#CBD3DD;--accent:#B3305A;--accent-soft:#F6E1E8;--on:#fff;--red:#B43A27;--red-soft:#F9E3DE;--green:#1B7267;--green-soft:#DDF1EC;--gold:#8F5B09;--gold-soft:#F7ECD6;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201A;--sheet:#25221F;--ink:#F4ECE1;--muted:#B8AC9B;--line:#433D35;--accent:#FF8F70;--accent-soft:#45291F;--on:#1a1410;--red:#F26D6D;--red-soft:#421F21;--green:#86D29A;--green-soft:#1D3826;--gold:#F5C95C;--gold-soft:#3B3119;color-scheme:dark}}
@@ -182,15 +182,19 @@ body.zvs.zvl .sbody .panel{height:calc(100vh - 42px);overflow:auto;padding-botto
 .fcset h4{margin:16px 0 0;font-size:1.02rem}.fcset h4 small{font-weight:500;color:var(--muted);margin-left:4px}.fcset>p{margin:4px 0 0}
 .fcset .chips{margin-top:8px;gap:7px}.fcset .chip{background:var(--sheet);min-height:42px}.fcset .chip small{color:var(--muted);margin-left:2px}
 .fcset .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:650}.fcset .chip[aria-pressed=true] small{color:inherit;opacity:.85}.fcset .chip:disabled{opacity:.45;cursor:default}
-.fcgo{position:sticky;bottom:0;margin:14px -10px 0;padding:10px 10px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}.fcgo .pri{width:100%}
+.fcgo{position:sticky;top:0;z-index:3;margin:8px -10px 4px;padding:10px;background:var(--bg)}.fcgo .pri{width:100%;min-height:56px;font-size:1.1rem}
+.fcset details{border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:0 12px;margin-top:6px}.fcset details[open]{padding-bottom:14px}.fcset .chip{background:var(--bg)!important}.fcset .chip[aria-pressed=true]{background:var(--accent)!important}
+.fcset summary{cursor:pointer;font-weight:650;min-height:48px;padding:12px 2px;line-height:24px}.fcset summary small{font-weight:500;color:var(--muted);margin-left:4px}
+.fcall{text-align:center;margin-top:14px!important}.fclink{appearance:none;border:0;background:none;color:var(--muted);font:600 .95rem system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:8px 12px;cursor:pointer}
+.fctwo{margin-top:12px}.fctwo .pri{width:100%;min-height:54px;font-size:1.05rem}.fctwo small{display:block;margin-top:5px;text-align:center}
 body.zvs #fcStop{min-height:38px;padding:4px 12px;margin-left:4px}
 .fccard{padding-top:9px}.fccard .fcg,body.zvs .fccard .fcg{grid-template-columns:1fr 1fr;gap:8px;max-width:min(560px,62vh);margin:0 auto 10px}
 .fcg .opt{padding:0;overflow:hidden;display:block;min-height:0;border-width:3px;aspect-ratio:400/440;background:#f6f3ec}.fcg .opt img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 .fcg .opt kbd{background:rgba(255,255,255,.85);color:#3b3530}.fcg .opt.right{box-shadow:0 0 0 3px var(--green)}.fcg .opt.wrong{box-shadow:0 0 0 3px var(--red)}.fcem{display:grid;place-items:center;height:100%;font-size:4.5rem}.fcem.t{font-size:1.1rem;color:#3b3530;padding:8px;text-align:center}
-@media (min-width:700px){.fccard .fcg,body.zvs .fccard .fcg{grid-template-columns:repeat(4,1fr);max-width:none}.fcgo .pri{width:auto;min-width:260px}}
+@media (min-width:700px){.fccard .fcg,body.zvs .fccard .fcg{grid-template-columns:repeat(4,1fr);max-width:none}.fcgo .pri,.fctwo .pri{width:auto;min-width:300px}.fctwo small{text-align:left}}
 @media (hover:none){.fcg .opt kbd{display:none}}
 </style></head><body><div class="wrap" id="app">
-<header class="top"><h1>🏞️ Живи картини <small>думите от речника в картини</small></h1>
+<header class="top"><h1>🎴 Карти с картинки <small>картините по места</small></h1>
 <div class="stats"><div class="stat"><b id="hDue">0</b><span>преговор</span></div><div class="stat"><b id="hMiss">0</b><span>грешки</span></div><div class="stat"><b id="hNew">0</b><span>нови</span></div></div>
 <button class="pri today" id="todayBtn">▶ Днес</button><button class="tog2" id="setBg" aria-pressed="true" title="Показвай превод на български">БГ превод</button><button class="tog2" id="setSp" aria-pressed="true">🔊 звук</button></header>
 <nav class="tabs" role="tablist"><button role="tab" data-tab="scenes" id="tab-scenes">🖼 Картини</button><button role="tab" data-tab="review" id="tab-review">🔁 Преговор <span class="n" hidden></span></button><button role="tab" data-tab="words" id="tab-words">📚 Думи</button><button role="tab" data-tab="stats" id="tab-stats">📊 Статистика</button></nav>
@@ -2931,7 +2935,7 @@ var TYPES={feel:'Как се чувства?',state:'Какво е?',see:'Как
 var TYPE_EN={feel:'How do they feel?',state:'What is it like?',see:'What can you see?',find:'Find the object',listen:'Listen and tap',name:'What is this?',type:'Type it',where:'Where is it?',pos:'Left or right?',mid:'What is between them?',count:'How many?',
   color:'What colour is it?',doing:'What is the person doing?',who:'Who is doing it?',tf:'True or false?',emo:'How do they feel?',describe:'Describe the situation',gap:'Fill the gap',say:'What are they saying?',time:'What time is it?',day:'What day is it?'};
 function priority(h,targets){var c=S.cards[h],p=Math.random();if(targets&&targets[h])p+=targets[h]===2?12:10;if(S.miss[h])p+=4;if(!c||c.q)p+=2;else if(isDue(h))p+=3;else p-=Math.min(3,c.i/7);if(!W(h).deck)p-=1.5;return p}
-function buildQuiz(inst,targets,n,allow){n=n||10;var sc=inst.scene;var A=allow||function(){return true};
+function buildQuiz(inst,targets,n,allow,only){n=n||10;var sc=inst.scene;var A=allow||function(){return true};
   var objs=inst.els.filter(function(e){return e.t==='sp'&&(e.uniq||e.dup)&&!e.nohs&&WORDS[e.word]&&!(SP[e.key].zone&&inst.v)&&A(e.word)});
   var ppl=inst.els.filter(function(e){return e.t==='person'&&(e.uniq||inst.ftp)&&WORDS[e.actW]&&A(e.actW)&&!(inst.ftp&&inst.els.some(function(x){return x!==e&&x.t==='person'&&x.ing===e.ing}))});
   var cardsQ=inst.cards.map(function(c,i){return i}).filter(function(i){return A(inst.cards[i].k)&&findIn(cardText(inst.cards[i]),inst.cards[i].k)});
@@ -2945,6 +2949,7 @@ function buildQuiz(inst,targets,n,allow){n=n||10;var sc=inst.scene;var A=allow||
   else if(sc.id==='faces')plan=['emo','find','listen','emo','tf','type','find','emo','listen','tf','name'];
   else plan=['see','find','gap','name','where','doing','color','who','say','describe','count','time','day','tf','pos','gap','listen','mid','type','find','doing','name','count'];
   if(inst.v)plan=['wx'].concat(plan);
+  if(only)plan=only;   /* the caller's own order of tasks; then no extra tasks are added below */
   for(var i=0;i<plan.length&&q.length<n;i++){var t=plan[i];
     if(t==='see'){if(objs.length>3)q.push({type:'see'});continue}
     if(t==='wx'){if(inst.v&&A((sc.vw||WXW)[inst.v]))q.push({type:'wx'});continue}
@@ -2964,7 +2969,7 @@ function buildQuiz(inst,targets,n,allow){n=n||10;var sc=inst.scene;var A=allow||
     if(t==='state'){take(t,inst.els.filter(function(e){return e.t==='sp'&&e.st&&WORDS[ftOpp(e,inst)]&&A(e.st)}),null);continue}
     if(t==='listen'){take(t,objs);continue}
     take(t,objs)}
-  if(q.length<n){used={};var k=0;while(q.length<n&&k<30){k++;take(['find','name','listen','type'][q.length%4],objs)}}
+  if(!only&&q.length<n){used={};var k=0;while(q.length<n&&k<30){k++;take(['find','name','listen','type'][q.length%4],objs)}}
   return q}
 function distract(h,pool,k){pool=pool.filter(function(x){return !ftConf(h,x)});var w=W(h),same=pool.filter(function(x){return x!==h&&disp(x)!==disp(h)&&W(x).t===w.t&&W(x).pos===w.pos}),other=pool.filter(function(x){return x!==h&&disp(x)!==disp(h)&&same.indexOf(x)<0&&W(x).pos===w.pos}),rest=pool.filter(function(x){return x!==h&&disp(x)!==disp(h)&&same.indexOf(x)<0&&other.indexOf(x)<0});
   var out=[];shuffle(same).concat(shuffle(other),shuffle(rest)).forEach(function(x){if(out.length<k&&!out.some(function(o){return disp(o)===disp(x)}))out.push(x)});return out}
@@ -2990,10 +2995,11 @@ var THUMBS={};
 function thumb(sc){if(isFt(sc))return ftImg(sc.ft[0],1);if(!THUMBS[sc.id]){var inst=generate(sc,7+sc.id.length*13,[]);THUMBS[sc.id]=renderScene(inst)+'<g>'+bubbleSvg(inst)+'</g>'}return THUMBS[sc.id]}
 function drawScenes(){var v=$('#v-scenes');if(CUR&&CUR.view==='scene')return;
   var groups={};SCENES.forEach(function(sc){var g=sc.grp||'Вкъщи и около нас';(groups[g]=groups[g]||[]).push(sc)});
-  v.innerHTML=(document.body.classList.contains('inapp')?'<p class="lead">Изберете картина, за да я <b>разгледате</b> и <b>упражните</b>. С 🔄 идва друга картина на мястото — с други предмети, хора и ситуации. Преговорът, новите думи за деня и грешките от картините са в <b>🔁 Преговор</b> в долното меню.</p>':'<p class="lead">Натиснете <b>▶ Днес</b> за дневната смес (преговор, нови думи, грешки) или изберете картина, за да я <b>разгледате</b> и <b>упражните</b> сами. С 🔄 идва друга картина на мястото — с други предмети, хора и ситуации.</p>')+
+  v.innerHTML=(document.body.classList.contains('inapp')?'<p class="lead">Изберете картина, за да я <b>разгледате</b> и <b>упражните</b>. С 🔄 идва друга картина на мястото — с други предмети, хора и ситуации. Преговорът и грешките от картините са в <b>🔁 Преговор и грешки</b> в „Упражнения“.</p><div class="row" style="margin:4px 0 8px"><button type="button" class="ghost" id="fcOpen">🎴 Към картите</button></div>':'<p class="lead">Натиснете <b>▶ Днес</b> за дневната смес (преговор, нови думи, грешки) или изберете картина, за да я <b>разгледате</b> и <b>упражните</b> сами. С 🔄 идва друга картина на мястото — с други предмети, хора и ситуации.</p>')+
     Object.keys(groups).map(function(g){return '<h3>'+esc(g)+'</h3><div class="grid">'+groups[g].map(function(sc){var p=sceneProg(sc.id);
     return '<button class="scard" data-id="'+sc.id+'"><span class="th" data-th="'+sc.id+'"></span><span class="sn"><b>'+esc(sc.icon||'')+' '+esc(sc.bgn||sc.en)+'</b> <small class="en">'+esc(sc.en)+'</small></span><span class="bar"><i style="width:'+Math.round(p.seen/p.n*100)+'%"></i><i class="k" style="width:'+Math.round(p.known/p.n*100)+'%"></i></span><small class="pc">'+p.seen+' / '+p.n+' думи · '+p.known+' познати</small></button>'}).join('')+'</div>'}).join('');
   $$('.scard',v).forEach(function(b){b.addEventListener('click',function(){openScene(b.dataset.id,'explore')})});
+  var fo=$('#fcOpen',v);if(fo)fo.onclick=function(){fcMode()};
   /* thumbnails are drawn lazily so the list opens fast */
   var ths=$$('.th',v),io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){fill(en.target);io.unobserve(en.target)}})},{rootMargin:'200px'}):null;
   function fill(el){if(el.firstChild)return;var sc=sceneById(el.dataset.th);el.innerHTML='<svg preserveAspectRatio="xMidYMid slice" viewBox="'+(isFt(sc)?[0,0,1200,800]:sc.vb||[0,0,1200,760]).join(' ')+'" aria-hidden="true">'+thumb(sc)+'</svg>'}
@@ -3047,14 +3053,14 @@ function quiz(q,done,opt){opt=opt||{};var c=CUR,panel=$('#panel'),pic,i=0,log=[]
   if(c.inst.ftp)c.inst.nob=1;
   pic=Pic($('#picHost'),c.inst,{onTap:function(e,p){if(cur&&cur.tap)cur.tap(e,p)}});c.pic=pic;
   var allW=c.inst.els.filter(function(e){return e.t==='sp'&&e.word&&WORDS[e.word]}).map(function(e){return e.word});
-  function next(){pic.clear();pic.labels(false);pic.bubbles();if(opt.stop&&opt.stop())return opt.stopped();if(i>=q.length)return finish();cur=mk(q[i]);cur.render();if(pic.isFS())pic.exit()}
+  function next(){pic.clear();pic.labels(false);pic.bubbles();if(opt.stop&&opt.stop())return opt.stopped();if(i>=q.length)return opt.flow?opt.flow():finish();if(opt.onQ)opt.onQ(i);cur=mk(q[i]);cur.render();if(pic.isFS())pic.exit()}
   function finish(){var tot=log.length,ok=log.filter(function(x){return x.ok}).length;
     panel.innerHTML='<div class="done"><h3>'+(ok===tot?'Перфектно! 🎉':ok>=tot*.7?'Браво!':'Продължавайте!')+'</h3><p>'+ok+' / '+tot+' верни</p><ul class="rev">'+log.map(function(x){return '<li class="'+(x.ok?'ok':'bad')+'">'+(x.ok?'✓':'✗')+' '+wEn(x.h)+' <small>'+esc(mean(x.h))+'</small></li>'}).join('')+'</ul>'+
       '<div class="row"><button class="pri" id="again">'+(opt.nextLabel||'Следваща картина →')+'</button>'+(done?'':'<button class="ghost" id="ex">Разгледай картината</button>')+'</div></div>';
     $('#again').addEventListener('click',function(){if(done)done();else openScene(c.inst.scene.id,'quiz',c.targets,Math.floor(Math.random()*1e9))});
     var ex=$('#ex');if(ex)ex.addEventListener('click',function(){c.mode='explore';renderSceneView()});pic.labels(true)}
-  function head(t,prompt,sub){return (opt.head||'')+'<div class="qh"><span class="qn">'+(i+1)+' / '+q.length+'</span><span class="qt">'+esc(TYPES[t])+(TYPE_EN[t]?' · <span class="en">'+esc(TYPE_EN[t])+'</span>':'')+'</span></div><div class="qp">'+prompt+'</div>'+(sub?'<div class="qs">'+sub+'</div>':'')}
-  function fb(ok,html){var f=$('#fb',panel);f.className='fb '+(ok?'ok':'bad');f.innerHTML=(ok?'✓ Вярно! ':'✗ Не съвсем. ')+html+(curH&&isLeech(curH)?memHelp(curH):'')+' <button class="pri" id="nx">Напред →</button>';bindSpk(f);$('#nx').addEventListener('click',function(){i++;next()});
+  function head(t,prompt,sub){return (opt.head||'')+'<div class="qh"><span class="qn">'+(i+1+(opt.off||0))+' / '+(opt.tot||q.length)+'</span><span class="qt">'+esc(TYPES[t])+(TYPE_EN[t]?' · <span class="en">'+esc(TYPE_EN[t])+'</span>':'')+'</span></div><div class="qp">'+prompt+'</div>'+(sub?'<div class="qs">'+sub+'</div>':'')}
+  function fb(ok,html){if(opt.onAns)opt.onAns(ok);var f=$('#fb',panel);f.className='fb '+(ok?'ok':'bad');f.innerHTML=(ok?'✓ Вярно! ':'✗ Не съвсем. ')+html+(curH&&isLeech(curH)?memHelp(curH):'')+' <button class="pri" id="nx">Напред →</button>';bindSpk(f);$('#nx').addEventListener('click',function(){i++;next()});
     if(pic.isFS())setTimeout(function(){pic.exit();try{$('#nx').focus({preventScroll:true})}catch(e){}},650);else try{$('#nx').focus({preventScroll:true})}catch(e){}
     try{f.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
   function rec(h,ok,qv,type){if(!h||!AL(h)||!WORDS[h])return;curH=h;log.push({h:h,ok:ok});grade(h,ok,qv,type);if(opt.onRec)opt.onRec(h,ok)}
@@ -3319,7 +3325,7 @@ function gateMode(cfg){document.body.classList.add('gate');
   if(scIds==='auto'){var all=keys.concat(dk);scIds=SCENES.filter(function(s){return SCENEWORDS[s.id]}).map(function(s){return [s.id,all.filter(function(k){return SCENEWORDS[s.id].indexOf(k)>=0}).length+Math.random()*.5]})
     .sort(function(a,b){return b[1]-a[1]}).filter(function(x){return x[1]>=1}).slice(0,3).map(function(x){return x[0]});if(!scIds.length)scIds=['kitchen','street','faces']}
   var need=cfg.need||10,got=0,bad=0,round=0;
-  $('#app').innerHTML='<div class="gatehead"><div><b>🏞️ Живи картини</b><span>'+esc(cfg.title||'')+'</span></div><div class="gatep"><b id="gp">0</b> / <span id="gn">'+need+'</span> верни · грешки: <b id="gx">0</b></div><span class="bar gbar"><i id="gb" style="width:0"></i></span><p class="muted">Отговорете вярно на '+need+' въпроса в картините, за да продължите по пътеката. Всяка грешка се брои и добавя още един въпрос (най-много '+need+').</p></div><section class="view" id="v-scenes"></section>';
+  $('#app').innerHTML='<div class="gatehead"><div><b>🎴 Карти с картинки</b><span>'+esc(cfg.title||'')+'</span></div><div class="gatep"><b id="gp">0</b> / <span id="gn">'+need+'</span> верни · грешки: <b id="gx">0</b></div><span class="bar gbar"><i id="gb" style="width:0"></i></span><p class="muted">Отговорете вярно на '+need+' въпроса в картините, за да продължите по пътеката. Всяка грешка се брои и добавя още един въпрос (най-много '+need+').</p></div><section class="view" id="v-scenes"></section>';
   /* a mistake adds a question, but never more than `need` extra, so a weak learner still gets through */
   var goal=function(){return need+Math.min(bad,need)};
   function bar(){var n=goal();$('#gp').textContent=Math.min(got,n);$('#gn').textContent=n;$('#gx').textContent=bad;$('#gb').style.width=Math.min(100,got/n*100)+'%';phGate(got,n,bad)}
@@ -3425,7 +3431,7 @@ function phBar(){if(!PHON||!CUR)return;var v=$('#v-scenes'),sh=$('.shead',v),td=
   else if(td&&$('#picHost',v)&&!$('.phi',td))$('#tstop',td).insertAdjacentHTML('beforebegin',phIc('phZoom',ICZ,'Увеличи картината'));
   var z=$('#phZoom');if(z)z.onclick=function(){if(PHV)PHV.toggle()}}
 /* the picture check in a lesson */
-function phGateBar(cfg){return '<div class="phb">'+phIc('phBack',ICB,'Излез от урока')+'<div class="pht"><b id="phGs"></b><small>'+esc(cfg.title||'Живи картини')+'</small></div>'+phIc('phZoom',ICZ,'Увеличи картината')+'</div><div class="phgp"><i id="phGi"></i></div>'}
+function phGateBar(cfg){return '<div class="phb">'+phIc('phBack',ICB,'Излез от урока')+'<div class="pht"><b id="phGs"></b><small>'+esc(cfg.title||'Карти с картинки')+'</small></div>'+phIc('phZoom',ICZ,'Увеличи картината')+'</div><div class="phgp"><i id="phGi"></i></div>'}
 function phGate(got,n,bad){var b=$('#phGs');if(!b)return;b.textContent=Math.min(got,n)+' / '+n+' верни'+(bad?' · грешки: '+bad:'');$('#phGi').style.width=Math.min(100,got/n*100)+'%';$('#phBack').onclick=phLeave}
 /* ---------- the sheet: modes and switches ---------- */
 function phSheetClose(){if(PHS){PHS.remove();PHS=null}}
@@ -3458,10 +3464,14 @@ var toReviewBase=toReview;toReview=function(){phOff();toReviewBase()};
      picture, each time to the one with most of the words still to come, so several cards often share a picture;
    – any other word with a small picture (DATA.WPIC and DATA.GPIC, pic/w/): four small pictures, tap the right one.
    Only the core words. The translation comes after the answer. Answers count for the review like in every other picture exercise.
-   Opened by the app with __scnAuto='cards'; the choice is kept in S.set.fc = {lv: 0 | 1 | 2, n: number | 'all', cats: topic ids, none = all}. */
-var FCON=false,FC=null,FCI=null,FCSCR='',WP={},GP={},CATID={};
+   Opened by the app with __scnAuto='cards'; the choice is kept in S.set.fc = {lv: 0 | 1 | 2, n: number | 'all', cats: topic ids, none = all}.
+   This is the only picture exercise in the menu of Упражнения. Step 1: the cards (50 by default). Step 2, offered on the result: about 10 mixed
+   tasks (what is this, listen and tap, where is it…) in the pictures just seen, first those with mistakes. The gallery of places is a link. */
+var FCON=false,FC=null,FC2=null,FCL=null,FCOPEN=false,FCI=null,FCSCR='',WP={},GP={},CATID={};
 TYPES.fc='Карти с картинки';
-function fcO(){var o=S.set.fc=S.set.fc||{};if([0,1,2].indexOf(o.lv)<0)o.lv=0;if(o.n!=='all'&&!(o.n>0))o.n=10;
+function fcO(){var o=S.set.fc=S.set.fc||{};if([0,1,2].indexOf(o.lv)<0)o.lv=0;if(o.n!=='all'&&!(o.n>0))o.n=50;
+  if(!o.v){if(o.n===10)o.n=50;o.v=2}   /* 10 was the old default */
+  
   o.cats=(Array.isArray(o.cats)?o.cats:[]).filter(function(c){return Object.keys(CATID).some(function(t){return CATID[t]===c})});return o}
 /* ---- which words can be asked fairly in a real picture ---- */
 /* names of whole groups: too many things in a picture could be meant */
@@ -3527,30 +3537,35 @@ function fcWrong(h){var w=W(h),out=[],own=FCADJ[disp(h)],G=GP[h];
     L.forEach(function(k){if(out.length<3&&!(i===0&&c>=2)&&f(k)&&out.indexOf(k)<0&&!out.some(function(o){return WP[o][0]===WP[k][0]})){out.push(k);c++}})});return out}
 /* ---- screens ---- */
 function fcScreen(name,html){FCSCR=name;CUR={view:'scene',text:1};TODAY=null;FTRETRY=null;go('scenes');$('#v-scenes').innerHTML=html;phNav();try{window.scrollTo(0,0)}catch(e){}}
-function fcBar(title,sub,zoom){return '<div class="phb">'+phIc('phBack',ICB,'Назад')+'<div class="pht"><b id="fcT">'+title+'</b><small id="fcS">'+sub+'</small></div>'+(zoom?phIc('phZoom',ICZ,'Увеличи картината'):'')+(FC&&FCSCR!=='set'?'<button type="button" class="ghost" id="fcStop">Спри</button>':'')+'</div>'}
+function fcBar(title,sub,zoom){return '<div class="phb">'+phIc('phBack',ICB,'Назад')+'<div class="pht"><b id="fcT">'+title+'</b><small id="fcS">'+sub+'</small></div>'+(zoom?phIc('phZoom',ICZ,'Увеличи картината'):'')+((FC||FC2)&&FCSCR!=='set'?'<button type="button" class="ghost" id="fcStop">Спри</button>':'')+'</div>'}
 function fcProg(ans){var F=FC,d=F.log.length,t=F.all.length-F.skip.length;$('#fcT').textContent='Карта '+Math.min(ans?d:d+1,t)+' от '+t;$('#fcS').textContent=d?'верни: '+F.log.filter(function(x){return x.ok}).length:'Карти с картинки';
   $('#phGi').style.width=Math.min(100,d/t*100)+'%';$('#phBack').onclick=phLeave;$('#fcStop').onclick=fcDone}
 function fcCards(n){return n+(n===1?' карта':' карти')}
-function fcSetup(){var o=fcO();FC=null;
+function fcSetup(){var o=fcO();FC=FC2=null;
   function chip(k,v,t,n,on){return '<button type="button" class="chip" data-'+k+'="'+esc(v)+'" aria-pressed="'+on+'"'+(n===0&&!on?' disabled':'')+'>'+t+(n==null?'':' <small>'+n+'</small>')+'</button>'}
   function draw(t){var y=window.pageYOffset||0,sel=t&&['l','n','c'].filter(function(k){return t.dataset[k]!=null})[0],v=sel&&t.dataset[sel];
     var N=fcCount(o.cats,o.lv),n=o.n==='all'?N:Math.min(o.n,N);
     var cats=Object.keys(CATID).map(function(i){return [CATID[i],CATN[i],fcCount([CATID[i]],o.lv)]}).filter(function(c){return c[2]||o.cats.indexOf(c[0])>=0});
-    $('#fcset').innerHTML='<p class="muted">Показваме ви английска дума. Намерете я в картината и я докоснете. Преводът идва след отговора.</p>'+
+    var pickd=[o.lv?'ниво '+o.lv:''].concat(cats.filter(function(c){return o.cats.indexOf(c[0])>=0}).map(function(c){return c[1]})).filter(Boolean);
+    $('#fcset').innerHTML='<p class="muted">Показваме ви английска дума. Намерете я в картината и я докоснете. Преводът идва след отговора. Накрая упражнявате същите картини.</p>'+
+      '<div class="fcgo"><button type="button" class="pri big" id="fcGo"'+(n?'':' disabled')+'>'+(n?'▶ Начало: '+fcCards(n):'Няма думи за този избор')+'</button></div>'+
+      '<details id="fcMoreSet"'+(FCOPEN?' open':'')+'><summary>Избери ниво и теми'+(pickd.length?' <small>'+esc(pickd.length>3?pickd.slice(0,3).join(', ')+' +'+(pickd.length-3):pickd.join(', '))+'</small>':'')+'</summary>'+
       '<h4>Ниво</h4><div class="chips">'+chip('l',0,'Всички',fcCount(o.cats,0),!o.lv)+chip('l',1,'Ниво 1 – по-лесни',fcCount(o.cats,1),o.lv===1)+chip('l',2,'Ниво 2 – по-трудни',fcCount(o.cats,2),o.lv===2)+'</div>'+
       '<h4>Колко карти</h4><div class="chips">'+[5,10,20,30,50].map(function(x){return chip('n',x,x,null,o.n===x)}).join('')+chip('n','all','Всички',N,o.n==='all')+'</div>'+
-      '<h4>Теми <small>може да изберете няколко</small></h4><div class="chips">'+chip('c','','Всички теми',fcCount([],o.lv),!o.cats.length)+cats.map(function(c){return chip('c',c[0],esc(c[1]),c[2],o.cats.indexOf(c[0])>=0)}).join('')+'</div>'+
-      '<div class="fcgo"><button type="button" class="pri big" id="fcGo"'+(n?'':' disabled')+'>'+(n?'▶ Начало: '+fcCards(n):'Няма думи за този избор')+'</button></div>';
+      '<h4>Теми <small>може да изберете няколко</small></h4><div class="chips">'+chip('c','','Всички теми',fcCount([],o.lv),!o.cats.length)+cats.map(function(c){return chip('c',c[0],esc(c[1]),c[2],o.cats.indexOf(c[0])>=0)}).join('')+'</div></details>'+
+      '<p class="fcall"><button type="button" class="fclink" id="fcAll">🖼 Разгледай картините по места</button></p>';
+    $('#fcMoreSet').addEventListener('toggle',function(){FCOPEN=this.open});
     try{window.scrollTo(0,y)}catch(e){}
     if(sel)$$('#fcset [data-'+sel+']').forEach(function(b){if(b.dataset[sel]===v)b.focus({preventScroll:true})})}
-  fcScreen('set',fcBar('Карти с картинки','Изберете и натиснете „Начало"')+'<div class="fcset" id="fcset"></div>');$('#phBack').onclick=phLeave;draw();
+  fcScreen('set',fcBar('Карти с картинки','Намерете думата в картината')+'<div class="fcset" id="fcset"></div>');$('#phBack').onclick=phLeave;draw();
   $('#fcset').addEventListener('click',function(e){var t=e.target.closest('button');if(!t||t.disabled)return;
     if(t.id==='fcGo')return fcStart();
+    if(t.id==='fcAll'){FCON=false;CUR=null;go('scenes');return}
     if(t.dataset.l!=null)o.lv=+t.dataset.l;else if(t.dataset.n!=null)o.n=t.dataset.n==='all'?'all':+t.dataset.n;
     else{var c=t.dataset.c,i=o.cats.indexOf(c);if(!c)o.cats=[];else if(i<0)o.cats.push(c);else o.cats.splice(i,1)}
     save();draw(t)})}
 function fcStart(words){var o=fcO(),pool=fcPool(o.cats,o.lv);words=words||fcPick(pool,o.n==='all'?pool.length:o.n,o.cats);if(!words.length)return fcSetup();
-  FC={all:words,rem:words.slice(),log:[],skip:[],last:null,big:false};fcNext()}
+  FC2=null;FC={all:words,rem:words.slice(),log:[],skip:[],last:null,big:false,pics:{},used:{}};fcNext()}
 /* big pictures and small cards take turns, so that both last until the end */
 function fcNext(){var F=FC;if(!F)return;var by=fcIndex(),A=F.rem.filter(function(h){return by[h]}),B=F.rem.filter(function(h){return !by[h]&&WP[h]});
   F.rem.forEach(function(h){if(!by[h]&&!WP[h])F.skip.push(h)});F.rem=A.concat(B);
@@ -3570,7 +3585,7 @@ function fcBig(A,by){var F=FC,rem={},score={},best=null,bn=0;A.forEach(function(
   fcScreen('play','');CUR={view:'scene',mode:'quiz',targets:null,inst:inst};inst.cards=[];FTRETRY=function(){if(FC===F&&FCSCR==='play')fcNext()};
   $('#v-scenes').innerHTML=fcBar('','',1)+'<div class="phgp"><i id="phGi"></i></div><div class="sbody"><div id="picHost"></div><div id="panel" class="panel"></div></div>';fcProg();
   quiz(items.map(function(it){return {type:'fc',fc:function(q){var h=it.h,e=it.e,T=it.kind==='thing'?inst.els.filter(function(x){return x.t==='sp'&&x.word===h&&x.box}):[e],again=false;
-    function answer(how,x){if(q.panel.dataset.lock)return;q.panel.dataset.lock=1;q.rec(h,how===1,1,'fc');fcRec(h,how===1);done++;q.pic.mark(e,how===1?'good':'ring');if(!how&&x)q.pic.add(x,'badr');
+    function answer(how,x){if(q.panel.dataset.lock)return;q.panel.dataset.lock=1;q.rec(h,how===1,1,'fc');fcRec(h,how===1);(F.pics[best]=F.pics[best]||{})[h]=how===1?1:2;done++;q.pic.mark(e,how===1?'good':'ring');if(!how&&x)q.pic.add(x,'badr');
       var w=!how&&x?nameOf(x):null;fcFb(h,how,q.next,w&&WORDS[w]&&disp(w)!==disp(h)?w:null)}
     return {render:function(){q.panel.innerHTML=fcAsk(h,it.kind==='act'?'Докоснете човека, който прави това.':it.kind==='role'?'Докоснете този човек в картината.':'Докоснете го в картината.')+FCNO+'<div id="fb" class="fb"></div>';fcProg();bindSpk(q.panel);$('#fcno').onclick=function(){answer(-1)};if(S.set.speak)say(disp(h))},
       tap:function(x,p){if(q.panel.dataset.lock)return;var r=T.filter(function(t){return q.pic.inside(t,p,it.kind==='thing'?8:4)})[0];if(r){e=r;return answer(1)}
@@ -3588,15 +3603,51 @@ function fcSmall(L){FC.big=false;FCSCR='play';var i=0;   /* set before fcBar, or
       fcFb(h,how,card,how?null:k)}
     $$('.fcg .opt',v).forEach(function(b){b.onclick=function(){answer(b.dataset.v===h?1:0,b.dataset.v)}});$('#fcno').onclick=function(){answer(-1)}}
   card()}
-function fcDone(){var F=FC;if(!F)return;try{speechSynthesis.cancel()}catch(e){}if(!F.log.length)return fcSetup();
-  var tot=F.log.length,ok=F.log.filter(function(x){return x.ok}).length,bad=F.log.filter(function(x){return !x.ok}).map(function(x){return x.h});FC=null;
-  fcScreen('done',fcBar('Карти с картинки','Готово')+'<div class="panel done"><h3>'+(ok===tot?'Перфектно! 🎉':ok>=tot*.7?'Браво!':'Продължавайте!')+'</h3><p>'+ok+' от '+tot+' верни'+(bad.length?'. Сгрешените думи ще дойдат пак в преговора.':'')+'</p>'+
-    '<div class="row"><button class="pri big" id="fcMore">Още карти →</button>'+(bad.length?'<button class="ghost" id="fcBad">Само грешките ('+bad.length+')</button>':'')+'<button class="ghost" id="fcNew">Друг избор</button></div>'+
-    '<ul class="rev">'+F.log.map(function(x){return '<li class="'+(x.ok?'ok':'bad')+'">'+(x.ok?'✓':'✗')+' '+wEn(x.h)+' <small>'+esc(mean(x.h))+'</small></li>'}).join('')+'</ul></div>');
-  $('#phBack').onclick=phLeave;$('#fcMore').onclick=function(){fcStart()};$('#fcNew').onclick=fcSetup;if(bad.length)$('#fcBad').onclick=function(){fcStart(shuffle(bad))}}
+function fcDone(){var F=FC;if(!F)return;try{speechSynthesis.cancel()}catch(e){}if(!F.log.length)return fcSetup();FC=null;FCL=F;fcResult()}
+function fcList(L){return '<ul class="rev">'+L.map(function(x){return '<li class="'+(x.ok?'ok':'bad')+'">'+(x.ok?'✓':'✗')+' '+wEn(x.h)+' <small>'+esc(mean(x.h))+'</small></li>'}).join('')+'</ul>'}
+function fcPraise(ok,tot){return ok===tot?'Перфектно! 🎉':ok>=tot*.7?'Браво!':'Продължавайте!'}
+/* the result of the cards: the main button leads to step 2 (only when there were big pictures) */
+function fcResult(){var F=FCL;if(!F)return fcSetup();FC=FC2=null;
+  var tot=F.log.length,ok=F.log.filter(function(x){return x.ok}).length,bad=F.log.filter(function(x){return !x.ok}).map(function(x){return x.h}),two=!FTOFF&&Object.keys(F.pics).length;
+  fcScreen('done',fcBar('Карти с картинки','Готово')+'<div class="panel done"><h3>'+fcPraise(ok,tot)+'</h3><p>'+ok+' от '+tot+' верни'+(bad.length?'. Сгрешените думи ще дойдат пак в преговора.':'')+'</p>'+
+    (two?'<div class="fctwo"><button class="pri big" id="fcTwo">Напред: упражни същите картини →</button><small class="muted">Около 10 кратки въпроса с думите от картините.</small></div>':'')+
+    '<div class="row"><button class="'+(two?'ghost':'pri big')+'" id="fcMore">Още карти'+(two?'':' →')+'</button>'+(bad.length?'<button class="ghost" id="fcBad">Само грешките ('+bad.length+')</button>':'')+'<button class="ghost" id="fcNew">Друг избор</button></div>'+fcList(F.log)+'</div>');
+  $('#phBack').onclick=phLeave;$('#fcMore').onclick=function(){fcStart()};$('#fcNew').onclick=fcSetup;if(bad.length)$('#fcBad').onclick=function(){fcStart(shuffle(bad))};if(two)$('#fcTwo').onclick=fcTwo}
+/* ---- step 2: the tasks of the picture exercises, in the pictures of the round ----
+   No „find" (that was step 1) and no typing. In each picture the words that were wrong come first, each in a task that asks for that very word;
+   the rest is mixed, and every picture starts with other kinds of tasks. */
+var FC2N=10,FC2REST=['where','feel','doing','state','name','listen','say','count','who','see','tf','pos','gap','mid','listen','name','time','day','listen','name'],
+  FC2PLAN=[['where','listen','name'],['color','feel','doing'],['see','where','listen'],['doing','state','name']];
+function fcLead(inst,m,c){var P=inst.els.filter(function(e){return e.t==='person'}),used=[],out=[];
+  shuffle(fcItems(inst).filter(function(it){return m[it.h]===2})).forEach(function(it){var e=it.e,t=null;if(used.indexOf(e)>=0)return;
+    if(it.kind==='thing'){if(SP[e.key].zone&&inst.v)return;var L=['listen','name'];if(e.uniq&&e.rel&&e.relKind!=='b'&&!(e.n>1))L.push('where');t=L[c.k++%L.length]}
+    else if(e.ing&&WORDS[e.actW]&&!P.some(function(x){return x!==e&&x.ing===e.ing}))t=it.kind==='act'?'doing':'who';
+    if(t){used.push(e);out.push({type:t,e:e})}});
+  return out}
+function fcPlan2(F){var n=0,out=[],c={k:Math.floor(Math.random()*6)},L=Object.keys(F.pics).map(function(k){var m=F.pics[k],w=Object.keys(m);return {k:k,m:m,u:F.used[k]||0,w:w.filter(function(h){return m[h]===2}).length,n:w.length,r:Math.random()}})
+    .sort(function(a,b){return a.u-b.u||b.w-a.w||b.n-a.n||a.r-b.r}),per=L.length>3?3:Math.ceil(FC2N/L.length);
+  L.forEach(function(x){if(n>=FC2N)return;var p=x.k.split('|'),inst=ftMake(sceneById(p[0]),+p[1],Math.floor(Math.random()*1e9),Object.keys(x.m)),
+      lead=fcLead(inst,x.m,c),N=Math.min(Math.max(per,lead.length),FC2N-n),
+      q=lead.concat(buildQuiz(inst,x.m,N+lead.length,null,FC2PLAN[out.length%FC2PLAN.length].concat(FC2REST)).filter(function(y){return !y.e||!lead.some(function(z){return z.e===y.e})})).slice(0,N);if(!q.length)return;
+    out.push({k:x.k,m:x.m,inst:inst,q:q,off:n});n+=q.length});
+  out.tot=n;return out}
+function fcTwo(){var F=FCL;if(!F)return fcSetup();var P=fcPlan2(F),j=0;if(!P.length)return fcStart();
+  var G=FC2={ans:0,ok:0,log:[]};
+  function bar(){$('#fcT').textContent='Същите картини';$('#fcS').textContent=G.ans?'верни: '+G.ok+' от '+G.ans:'въпроси с думите от картите';$('#phGi').style.width=Math.min(100,G.ans/P.tot*100)+'%'}
+  function pic(){if(FC2!==G)return;if(j>=P.length)return fcTwoDone();var x=P[j++];F.used[x.k]=(F.used[x.k]||0)+1;
+    fcScreen('two','');CUR={view:'scene',mode:'quiz',targets:x.m,inst:x.inst};FTRETRY=function(){if(FC2===G)fcTwoDone()};
+    $('#v-scenes').innerHTML=fcBar('','',1)+'<div class="phgp"><i id="phGi"></i></div><div class="sbody"><div id="picHost"></div><div id="panel" class="panel"></div></div>';
+    $('#phBack').onclick=phLeave;$('#fcStop').onclick=fcTwoDone;bar();
+    quiz(x.q,null,{off:x.off,tot:P.tot,flow:pic,onAns:function(ok){G.ans++;if(ok)G.ok++;bar()},
+      onRec:function(h,ok){var o=G.log.filter(function(y){return y.h===h})[0];if(!o)G.log.push({h:h,ok:ok});else if(!ok)o.ok=false}})}
+  pic()}
+function fcTwoDone(){var G=FC2;if(!G)return;try{speechSynthesis.cancel()}catch(e){}FC2=null;if(!G.ans)return fcResult();
+  fcScreen('two2',fcBar('Карти с картинки','Готово')+'<div class="panel done"><h3>'+fcPraise(G.ok,G.ans)+'</h3><p>'+G.ok+' от '+G.ans+' верни със същите картини.</p>'+
+    '<div class="row"><button class="pri big" id="fcMore">Още карти →</button><button class="ghost" id="fcTwo">Още въпроси с картините</button><button class="ghost" id="fcNew">Друг избор</button></div>'+fcList(G.log)+'</div>');
+  $('#phBack').onclick=phLeave;$('#fcMore').onclick=function(){fcStart()};$('#fcTwo').onclick=fcTwo;$('#fcNew').onclick=fcSetup}
 /* „‹", Esc and the phone's Back button: from the cards to the result, from the result to the choice, from there to Упражнения */
 var phLeaveCards=phLeave;phLeave=function(){if(!FCON)return phLeaveCards();try{speechSynthesis.cancel()}catch(e){}
-  if(FCSCR==='play')return fcDone();if(FCSCR==='done')return fcSetup();FCON=false;CUR=null;phOff();try{window.parent.__scnCardsBack()}catch(e){go('scenes')}};
+  if(FCSCR==='play')return fcDone();if(FCSCR==='two')return fcTwoDone();if(FCSCR==='done'||FCSCR==='two2')return fcSetup();FCON=false;CUR=null;phOff();try{window.parent.__scnCardsBack()}catch(e){go('scenes')}};
 function fcMode(){FCON=true;fcSetup()}
 
 if(typeof CARDS==="undefined")window.CARDS=[];
