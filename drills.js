@@ -1133,7 +1133,7 @@ G:[
 
 /* ===== Граматични тренировки на „Пътят напред" =====
    After every listening block of the road there is a training unit (units 200–207 in app.js) with:
-     Z:g-<id>  a grammar topic of „Царски пищови" (all 18 topics over the 8 units)
+     Z:g-<id>  a grammar topic of „Царски пищови" (18 topics over the 8 units, each after the road lesson that explains it)
      Z:c<u>    verb forms in gaps (conjugation)
      Z:t<u>    transformations: negative, question, back to positive
      Z:m<u>    modal verbs
@@ -1248,12 +1248,14 @@ G:[
     return _so(k)};
   /* ---- choosing the tasks of a stop ---- */
   const miss=k=>!!(S.miss&&S.miss[k]),seen=k=>!!(S.sr&&S.sr[k]);
-  const keyOf=sp=>sp.k==='zt'?'§ZT'+sp.i:sp.k==='zg'?'§ZG'+sp.i:sp.k==='za'?'§ZA'+sp.i:sp.k==='gf'?'§SG'+sp.i+'|'+sp.j:sp.k==='ord'?'§SO'+sp.i:
+  const keyOf=sp=>sp.k==='gl'?'§J'+sp.a+'|'+sp.i:sp.k==='zt'?'§ZT'+sp.i:sp.k==='zg'?'§ZG'+sp.i:sp.k==='za'?'§ZA'+sp.i:sp.k==='gf'?'§SG'+sp.i+'|'+sp.j:sp.k==='ord'?'§SO'+sp.i:
     sp.k==='multi'?'§M'+sp.i:sp.k==='trans'?'§T'+sp.i:sp.k==='fill'?'§F'+sp.i:sp.k==='bt'?'§B'+sp.t+sp.id:'';
   const pick=(list,n,used)=>{const fr=list.filter(x=>!used.has(keyOf(x)));
     const w=shuffle(fr.filter(x=>miss(keyOf(x)))),u=shuffle(fr.filter(x=>!miss(keyOf(x))&&!seen(keyOf(x)))),r=shuffle(fr.filter(x=>!miss(keyOf(x))&&seen(keyOf(x))));
     const out=[...w,...u,...r].slice(0,Math.max(0,n));out.forEach(x=>used.add(keyOf(x)));return out};
-  const tIdx=f=>T.map((x,i)=>[x,i]).filter(([x])=>f(x)).map(([,i])=>({k:'zt',i}));
+  /* a text of two sentences cannot become one question */
+  const badQ=x=>x[0]==='q'&&/[.!?] /.test(x[3]);window.__ztBad=badQ;
+  const tIdx=f=>T.map((x,i)=>[x,i]).filter(([x])=>!badQ(x)&&f(x)).map(([,i])=>({k:'zt',i}));
   const gIdx=f=>G.map((x,i)=>[x,i]).filter(([x])=>f(x)).map(([,i])=>({k:'zg',i}));
   const sxGaps=(kinds,f)=>{const o=[];SXS.forEach((r,i)=>r[2].forEach((g,j)=>{if(kinds.includes(g[1])&&(!f||f(r,g)))o.push({k:'gf',i,j})}));return o};
   const tokAt=(r,g)=>(r[0].replace(/[.?!]$/,'').split(' ')[g[0]]||'').replace(/,$/,'').toLowerCase();
@@ -1261,41 +1263,57 @@ G:[
   const lesItems=id=>{const l=(DATA.LES||[]).find(x=>x.id===id);if(!l||typeof lessonItems!=='function')return [];
     return lessonItems(l).filter(sp=>sp.k==='multi'?OKS.M.has(sp.i):sp.k==='trans'?OKS.TR.has(sp.i):sp.k==='fill'?OKS.F.has(sp.i):sp.k==='bt'?OKS.BT.has(sp.id):false)};
   /* grammar structures of the transformations, unit by unit (each unit adds the grammar of its part) */
-  const TS=[['be','pres'],['there','modal'],['cont'],['bepast','past'],['perf','pc'],['will','going']];
+  const TS=[['be','pres'],['there','can'],['cont'],['bepast','past','therepast'],['perf','pc'],['will','going','modal']];
+  /* can is learned in „Първи стъпки", must and should only in the sixth part */
+  const stOf=x=>x[4]==='modal'&&/\b(can|can't|cannot)\b/i.test(x[1])?'can':x[4]==='there'&&/\b(was|were|wasn't|weren't)\b/i.test(x[3])?'therepast':x[4];
   const tsUpTo=u=>TS.slice(0,Math.min(u+1,TS.length)).flat();
   const tsNew=u=>u<TS.length?TS[u]:tsUpTo(u);
+  /* sentences of the lesson banks (DATA.J), task kind gl in gram.js */
+  const jIdx=(...ids)=>ids.flatMap(a=>((window.__G2&&__G2[a]&&__G2[a][2])||(DATA.J||{})[a]||[]).map((_,i)=>({k:'gl',a,i})));
+  const isDid=(r,g)=>/^(did|didn't)$/.test(tokAt(r,g)),isNow=(r,g)=>['am','is','are'].includes(tokAt(r,g));
+  /* pronouns: half of the ready sentences ask only for „I", so a stop takes 4 × me / him / them…, 3 × my / his / their… and 3 × I / he / she… with at most one „I" */
+  const PRO={o:['me','him','us','them'],p:['my','your','his','our','their'],s:['i','he','she','it','we','they']};
+  const proKind=x=>{const w=x[3].toLowerCase();return w==='her'?(/___([.?!,]| (to|on|at|in|a|the|some)\b)/.test(x[2])?'o':'p'):PRO.o.includes(w)?'o':PRO.p.includes(w)?'p':'s'};
+  const proPick=used=>{const g=(k,f)=>gIdx(x=>x[0]==='pron'&&proKind(x)===k&&(!f||f(x)));
+    const a=[...pick([...g('o'),...jIdx('obj')],4,used),...pick(g('p'),3,used),...pick(g('s',x=>x[3].toLowerCase()!=='i'),2,used),...pick(g('s',x=>x[3].toLowerCase()==='i'),1,used)];return a};
+  /* prepositions: in / on / at, and as many of the others (by, with, for, from, before, until…) */
+  const prepPick=used=>[...pick(gIdx(x=>x[0]==='prep'&&x[3]==='at'),2,used),...pick(gIdx(x=>x[0]==='prep'&&x[3]!=='at'),3,used),...pick(jIdx('prep'),5,used)];
   /* the generated tasks that belong to a „Царски пищови" topic */
-  const LESX={pron:()=>gIdx(x=>x[0]==='pron'),be:()=>sxGaps([0]),art:()=>sxGaps([7]),prep:()=>gIdx(x=>x[0]==='prep'),
-    quest:()=>[...tIdx(x=>x[0]==='q'),...SXS.map((r,i)=>[r,i]).filter(([r])=>r[0].endsWith('?')&&r[3].includes('o')).map(([,i])=>({k:'ord',i}))],
-    pres:()=>sxGaps([1,2,3]),cont:()=>sxGaps([5],(r,g)=>!['was','were'].includes(prevTok(r,g))),past:()=>sxGaps([4]),comp:()=>gIdx(x=>x[0]==='comp'),count:()=>gIdx(x=>x[0]==='count'),
+  const LESX={be:()=>sxGaps([0],isNow),art:()=>[...jIdx('art'),...pick(sxGaps([7]),20,new Set())],
+    quest:()=>[...jIdx('quest','quest'),...tIdx(x=>x[0]==='q'&&tsUpTo(3).includes(x[4])),...SXS.map((r,i)=>[r,i]).filter(([r])=>r[0].endsWith('?')&&r[3].includes('o')&&!/\b(will|going to|should|must|would|ever|yet)\b/i.test(r[0])).map(([,i])=>({k:'ord',i}))],
+    pres:()=>sxGaps([1,2,3],(r,g)=>!isDid(r,g)),cont:()=>sxGaps([5],(r,g)=>!['was','were'].includes(prevTok(r,g))),past:()=>sxGaps([4]),comp:()=>[...gIdx(x=>x[0]==='comp'),...jIdx('sup')],count:()=>[...gIdx(x=>x[0]==='count'),...jIdx('much','count')],
     fut:()=>[...gIdx(x=>x[0]==='fut'),...tIdx(x=>x[4]==='will'||x[4]==='going')],modal:()=>[...gIdx(x=>x[0]==='modal'),...sxGaps([6])],perf:()=>[...gIdx(x=>x[0]==='perf'),...tIdx(x=>x[4]==='perf')],
     pc:()=>[...gIdx(x=>x[0]==='pc'),...sxGaps([5],(r,g)=>['was','were'].includes(prevTok(r,g))),...tIdx(x=>x[4]==='pc')],cond:()=>gIdx(x=>x[0]==='cond'),
-    inf:()=>[],rel:()=>gIdx(x=>x[0]==='rel'),pass:()=>gIdx(x=>x[0]==='pass')};
+    inf:()=>jIdx('inf'),rel:()=>gIdx(x=>x[0]==='rel'),pass:()=>gIdx(x=>x[0]==='pass')};
   const N=10;
   function specs(code){
     const used=new Set();let m;
-    if((m=/^Z:g-(\w+)$/.exec(code))){const id=m[1],a=lesItems(id),b=LESX[id]?LESX[id]():[];
+    if((m=/^Z:g-(\w+)$/.exec(code))){const id=m[1];
+      if(id==='pron'||id==='prep')return shuffle((id==='pron'?proPick:prepPick)(used)).slice(0,N);
+      /* „съм" comes first in the present only: was / were has its own lessons later */
+      const a=lesItems(id).filter(sp=>id!=='be'||!(sp.k==='trans'&&/\b(was|were|wasn't|weren't)\b/i.test(DATA.TR[sp.i][4])||sp.k==='multi'&&/\{(was|were|will be|been|would|have|must)/.test(DATA.M[sp.i][2])||sp.k==='fill'&&/^(was|were)$/.test(DATA.F[sp.i][3]))),b=LESX[id]?LESX[id]():[];
       const nb=Math.min(b.length,Math.max(N-a.length,N>>1));return shuffle([...pick(b,nb,used),...pick(a,N-nb,used),...pick(b,N,used)].slice(0,N))}
     if(!(m=/^Z:([tcmospvd])(\d)$/.exec(code)))return [];
     const k=m[1],u=+m[2]-1;
-    if(k==='t'){const all=tsUpTo(u),nw=new Set(tsNew(u)),inU=x=>all.includes(x[4]);
-      const part=(f,n)=>{const p1=tIdx(x=>inU(x)&&f(x)&&nw.has(x[4]));const a=pick(p1,Math.ceil(n/2),used);return [...a,...pick(tIdx(x=>inU(x)&&f(x)),n-a.length,used)]};
+    if(k==='t'){const all=tsUpTo(u),nw=new Set(tsNew(u)),inU=x=>all.includes(stOf(x));
+      const part=(f,n)=>{const p1=tIdx(x=>inU(x)&&f(x)&&nw.has(stOf(x)));const a=pick(p1,Math.ceil(n/2),used);return [...a,...pick(tIdx(x=>inU(x)&&f(x)),n-a.length,used)]};
       let o=[...part(x=>x[0]==='n',4),...part(x=>x[0]==='q',3),...part(x=>'pPa'.includes(x[0]),3)];
       if(o.length<N)o=[...o,...pick(tIdx(inU),N-o.length,used)];return shuffle(o).slice(0,N)}
     if(k==='c'){const src=[
-        [sxGaps([0,3],(r,g)=>g[1]!==0||['am','is','are'].includes(tokAt(r,g))),sxGaps([1,2])],
-        [sxGaps([1,2,3]),sxGaps([0])],
-        [sxGaps([5],(r,g)=>!['was','were'].includes(prevTok(r,g))),sxGaps([0,1,3])],
+        [sxGaps([0,3],(r,g)=>g[1]!==0||isNow(r,g)),sxGaps([1,2],(r,g)=>!isDid(r,g))],
+        [sxGaps([1,2,3],(r,g)=>!isDid(r,g)),sxGaps([0],isNow)],
+        [sxGaps([5],(r,g)=>!['was','were'].includes(prevTok(r,g))),sxGaps([0,1,3],(r,g)=>g[1]===0?isNow(r,g):!isDid(r,g))],
         [sxGaps([4]),sxGaps([0],(r,g)=>['was','were'].includes(tokAt(r,g)))],
         [[...gIdx(x=>x[0]==='perf'),...gIdx(x=>x[0]==='pc')],sxGaps([4,5])],
         [[...gIdx(x=>x[0]==='fut'),...sxGaps([6])],sxGaps([3,4,5])],
         [[...gIdx(x=>x[0]==='pc'||x[0]==='perf'),...sxGaps([4,5])],sxGaps([0,1,2,3,6])],
         [[...gIdx(x=>x[0]==='cond'||x[0]==='pass')],sxGaps([0,1,2,3,4,5,6])]][Math.min(u,7)];
       const a=pick(src[0],6,used);return shuffle([...a,...pick(src[1],N-a.length,used),...pick(src[0],N,used)].slice(0,N))}
-    if(k==='m'){const mean=gIdx(x=>x[0]==='modal'),form=sxGaps([6]),tr=tIdx(x=>x[4]==='modal'),les=lesItems('modal');
-      const lv=u<2?(sp=>sp.k!=='zg'||/\b(can|Can)\b/.test(G[sp.i][3])):()=>true;
+    if(k==='m'){/* only can until must, should and will are explained (part 6) */
+      const early=u<5,mean=gIdx(x=>x[0]==='modal'),form=sxGaps([6],(r,g)=>!early||/\bcan('t)?\b|\bcannot\b/i.test(r[0])&&!/\b(must|should|will|could)\b/i.test(r[0])),tr=tIdx(x=>early?stOf(x)==='can':x[4]==='modal'),les=early?[]:lesItems('modal');
+      const lv=early?(sp=>sp.k!=='zg'||/\b(can|Can)\b/.test(G[sp.i][3])):()=>true;
       const a=[...pick(mean.filter(lv),4,used),...pick(form,3,used),...pick(tr,1,used),...pick(les,2,used)];
-      return shuffle([...a,...pick([...mean,...form],N-a.length,used)].slice(0,N))}
+      return shuffle([...a,...pick([...mean.filter(lv),...form],N-a.length,used)].slice(0,N))}
     if(k==='o'){const ant=A.map((x,i)=>[x,i]).filter(([x])=>x[2]==='ant').map(([,i])=>({k:'za',i})),syn=A.map((x,i)=>[x,i]).filter(([x])=>x[2]==='syn').map(([,i])=>({k:'za',i}));
       const inS=gIdx(x=>x[0]==='opp');const a=[...pick(ant,u>=2?4:5,used),...pick(inS,4,used),...pick(syn,u>=2?2:0,used)];
       return shuffle([...a,...pick([...ant,...inS],N-a.length,used)].slice(0,N))}
