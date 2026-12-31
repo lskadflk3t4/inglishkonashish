@@ -2908,6 +2908,9 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   const RM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   if(!S.lw||typeof S.lw!=='object')S.lw={};
   const GAMES=['path','stories','pics','mix','phr','blitz','cat','det','tour','trap','drill','gram'];
+  /* not shown in the Упражнения menu (the same content is elsewhere); the exercises themselves stay – the road and Смесена тренировка use them.
+     To show one again, take it out of this list (games: GAMES, drills: CHAIN). */
+  const MENU_OFF=window.__menuOff=['path','stories','pics','trans','dlg'];
   const GICON={trap:'🪤',stories:'📖',path:'👣',pics:'🖼️',mix:'🔀',phr:'🧳',blitz:'⚡',cat:'🗂️',det:'🕵️',tour:'🧭',gram:'💡'};
   const GCOL={trap:'var(--tab-red-soft)',stories:'var(--tab-blue-soft)',path:'var(--rose-soft)',pics:'var(--tab-red-soft)',mix:'var(--rose-soft)',phr:'var(--tab-green-soft)',blitz:'var(--gold-soft)',cat:'var(--gold-soft)',det:'var(--tab-blue-soft)',tour:'var(--tab-green-soft)',gram:'var(--gold-soft)'};
   GNAME.today='Днес';
@@ -2954,7 +2957,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
       let dot=false;
       try{
         if(k==='today')dot=!!(window.__sessOpen&&window.__sessOpen());
-        else if(k==='games')dot=GAMES.some(g=>{const n=TABS.some(t=>t[0]===g)&&tabNote(g);return !!(n&&n.classList&&n.classList.contains('go'))});
+        else if(k==='games')dot=GAMES.some(g=>{if(MENU_OFF.includes(g))return false;const n=TABS.some(t=>t[0]===g)&&tabNote(g);return !!(n&&n.classList&&n.classList.contains('go'))});
       }catch(e){}
       return h('button',{type:'button','aria-label':lb,'aria-current':curNav===k?'page':null,
         onclick:()=>{if(k==='games'&&GAMES.includes(S.tab)&&curNav==='games'){go('games');return}go(k)}},
@@ -2980,7 +2983,7 @@ window.__BOOT=()=>{migrate();renderStats();renderManual();renderLevels();renderT
   });
   function gGames(p){
     p.append(...head('Игри','Изберете игра. Всяка пази незавършения си рунд.',null));
-    p.append(h('div',{class:'ghub'},GAMES.filter(g=>TABS.some(t=>t[0]===g)).map(g=>{
+    p.append(h('div',{class:'ghub'},GAMES.filter(g=>!MENU_OFF.includes(g)&&TABS.some(t=>t[0]===g)).map(g=>{
       const c=h('button',{type:'button',class:'gmcard',onclick:()=>go(g)},
         h('span',{class:'gi','aria-hidden':'true'},GICON[g]||'•'),
         h('span',{class:'gt'},h('b',null,tabName(g)),h('span',null,TABINFO[g]||''),tabNote(g)));
@@ -4470,7 +4473,7 @@ function baiSVG(mood,lvl){
       const last=g=>{for(let i=S.log.length-1;i>=0;i--){const e=S.log[i];if(e.g==='drill'&&e.k===g)return e}return null};
       const sec=h('section',{class:'drsec'},h('h3',null,'Упражненията от Смесена тренировка'),
         h('p',null,'Изберете едно упражнение и тренирайте само него. В „Смесена тренировка" те идват всички заедно.'),
-        h('div',{class:'drgrid'},CHAIN.filter(([k])=>DR[k]).map(([k,n])=>{const e=last(k);
+        h('div',{class:'drgrid'},CHAIN.filter(([k])=>DR[k]&&!(window.__menuOff||[]).includes(k)).map(([k,n])=>{const e=last(k);
           return h('button',{type:'button',class:'drcard',onclick:()=>goK(k)},h('span',{class:'di','aria-hidden':'true'},DR[k][0]),
             h('span',{class:'dt'},h('b',null,n),e?h('span',{class:'tn'+(e.d===today()?' ok':'')},(e.d===today()?'✓ днес · ':'посл. ')+e.p+'%'):h('small',null,LISTEN_K.includes(k)?'слушане':' ')))})));
       hub.after(sec);
@@ -6985,7 +6988,7 @@ const LS_GQ={
       const c=h('button',{type:'button',class:'gmcard scncard',onclick:()=>goS('scn')},h('span',{class:'gi','aria-hidden':'true'},'🏞️'),
         h('span',{class:'gt'},h('b',null,'Живи картини'),h('span',null,TABINFO.scn),n?h('span',{class:'tn go'},n+(n===1?' дума чака':' думи чакат')):null));
       c.style.setProperty('--gc','var(--tab-green-soft)');
-      const pc=[...hub.children].find(x=>/Думи и картинки/.test(x.textContent));if(pc)pc.after(c);else hub.prepend(c);
+      const pc=[...hub.children].find(x=>/Думи и картинки/.test(x.textContent))||hub.querySelector('.lscard');if(pc)pc.after(c);else hub.prepend(c);
       const c2=h('button',{type:'button',class:'gmcard scncard',onclick:()=>goS('pcards')},h('span',{class:'gi','aria-hidden':'true'},'🎴'),
         h('span',{class:'gt'},h('b',null,'Карти с картинки'),h('span',null,TABINFO.pcards)));
       c2.style.setProperty('--gc','var(--tab-green-soft)');c.after(c2)}}catch(e){}}
